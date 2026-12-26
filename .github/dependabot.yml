@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Asia/Bangkok }
+    # Gives a compromised release time to be caught before it reaches us.
+    cooldown: { default-days: 5 }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support 6.1 or later yet.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Follows the Node version in .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly, timezone: Asia/Bangkok }
+    commit-message: { prefix: ci }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly, timezone: Asia/Bangkok }
+    commit-message: { prefix: build }
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]

@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+.next
+coverage
+playwright-report
+test-results
+AGENTS.md
+supabase/config.jsonc
+supabase/README.md
+src/lib/supabase/database.types.ts

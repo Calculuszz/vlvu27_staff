@@ -1,0 +1,124 @@
+# Vid Luv Vid U
+
+Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign-in gives access to two systems:
+
+- **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
+- **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
+
+> **Status:** The project foundation is in place. Sign-in and the features above have not been built yet.
+
+## Tech Stack
+
+| Area           | Tools                                              |
+| -------------- | -------------------------------------------------- |
+| Application    | Next.js 16, React 19, TypeScript 6, Tailwind CSS 4 |
+| Backend        | Supabase (Postgres, Auth, Realtime)                |
+| Code quality   | ESLint, Prettier, Knip, Husky, commitlint          |
+| Testing        | Vitest, Testing Library, MSW, Playwright, pgTAP    |
+| Monitoring     | Sentry, Pino                                       |
+| Infrastructure | Docker, GitHub Actions, Dependabot                 |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24
+- pnpm 12
+- Docker Desktop, which runs Supabase on your machine
+
+### Installation
+
+1. Install the dependencies.
+
+   ```bash
+   pnpm install
+   ```
+
+2. Start Supabase locally. The first run downloads several images and takes a few minutes.
+
+   ```bash
+   pnpm db:start
+   ```
+
+3. Create your environment file. The default values already work with the local Supabase.
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. Start the development server.
+
+   ```bash
+   pnpm dev
+   ```
+
+The application runs at <http://localhost:3000>. API documentation is available at <http://localhost:3000/api/docs> during development only.
+
+### Using a Hosted Supabase Project
+
+Skip step 2, then replace the URL and publishable key in `.env.local` with the values from your Supabase project settings.
+
+## Environment Variables
+
+Variables are validated in `src/env.ts`. The build stops if a required value is missing or invalid.
+
+| Variable                                            | Required | Description                                            |
+| --------------------------------------------------- | -------- | ------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`                          | Yes      | Supabase project URL                                   |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`              | Yes      | Supabase publishable key                               |
+| `SUPABASE_INTERNAL_URL`                             | No       | Supabase URL used by the server when running in Docker |
+| `LOG_LEVEL`                                         | No       | Server log level. Defaults to `info`                   |
+| `NEXT_PUBLIC_SENTRY_DSN`                            | No       | Turns on error reporting when set                      |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | No       | Upload source maps to Sentry during the build          |
+
+## Available Commands
+
+| Command         | Description                                                     |
+| --------------- | --------------------------------------------------------------- |
+| `pnpm dev`      | Start the development server                                    |
+| `pnpm build`    | Create a production build                                       |
+| `pnpm check`    | Run linting, formatting, type, unused code and unit test checks |
+| `pnpm test:e2e` | Run browser tests against the production build                  |
+| `pnpm test:db`  | Run database access tests. Requires `pnpm db:start`             |
+| `pnpm db:reset` | Rebuild the local database from its migrations                  |
+| `pnpm db:types` | Generate TypeScript types from the local database               |
+
+Before running the browser tests for the first time, install the browser with `pnpm exec playwright install chromium`. Run `pnpm build` before each `pnpm test:e2e`.
+
+## Running with Docker
+
+The following command builds and runs the production image:
+
+```bash
+docker compose --env-file .env.local up --build
+```
+
+If Supabase is running on the same machine, first set `SUPABASE_INTERNAL_URL=http://host.docker.internal:54321` in `.env.local`.
+
+## Project Structure
+
+```text
+src/app/          Pages and API routes
+src/lib/          Supabase clients, logging, and shared code
+src/env.ts        Environment variable validation
+src/test/         Unit test setup
+e2e/              Browser tests
+supabase/         Local Supabase configuration and database tests
+```
+
+## Contributing
+
+1. Create a branch from `main`.
+2. Run `pnpm check` before opening a pull request.
+3. Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) format, such as `feat: add the missions page`.
+
+Git hooks check changed files and the commit message on every commit, and check types on every push.
+
+## Privacy and Security
+
+Anonymous answers must stay anonymous, including in the database and logs. Please follow these rules:
+
+- Enable row level security on every table in the `public` schema. A database test checks this.
+- Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
+- Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
+- Never commit `.env.local` or any secret key.

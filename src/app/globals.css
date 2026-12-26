@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Values come from the "Vid Luv Vid U" design system. */
+:root {
+  --ground: #fff9ea;
+  --accent: var(--color-ci-sun);
+  --accent-press: #e3a51f;
+  --accent-soft: #fdefcb;
+}
+
+/* Set data-system on a layout's wrapper to switch between the two systems. */
+[data-system="buddy"] {
+  --ground: #fdf3f1;
+  --accent: var(--color-ci-coral);
+  --accent-press: #de7053;
+  --accent-soft: #fbe3dc;
+}
+
+[data-system="care"] {
+  --ground: #f1f7f6;
+  --accent: var(--color-ci-teal);
+  --accent-press: #639b9a;
+  --accent-soft: #dcebea;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-accent: var(--accent);
+  --color-accent-press: var(--accent-press);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-noto-sans-thai), sans-serif;
+  --font-head:
+    var(--font-berkshire-swash), var(--font-noto-sans-thai), sans-serif;
+  --font-script: var(--font-niconne), cursive;
+  --font-hand: var(--font-sriracha), var(--font-noto-sans-thai), cursive;
+}
+
+@theme static {
+  --color-surface: #ffffff;
+  --color-ink: #3a2230;
+  --color-ink-muted: #6b5260;
+  --color-navy: #005d85;
+  --color-line: #e3d6dc;
+  --color-line-strong: #8a7280;
+  --color-ci-lilac: #b794b2;
+  --color-ci-blush: #e7b6bc;
+  --color-ci-coral: #e77c60;
+  --color-ci-sun: #f5bb34;
+  --color-ci-lime: #dad490;
+  --color-ci-rose: #f4a0a0;
+  --color-ci-teal: #70a8a7;
+  --color-ok: #1f6462;
+  --color-ok-soft: #dcebea;
+  --color-danger: #a3341b;
+  --color-danger-soft: #fbe3dc;
+
+  --radius-paper: 4px;
+  --radius-control: 12px;
+  --radius-card: 18px;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans leading-7 font-medium text-ink;
+  }
+}
