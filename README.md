@@ -95,6 +95,25 @@ docker compose --env-file .env.local up --build
 
 If Supabase is running on the same machine, first set `SUPABASE_INTERNAL_URL=http://host.docker.internal:54321` in `.env.local`.
 
+## Database Migrations
+
+Every database change is a migration file in `supabase/migrations`.
+
+1. Create a file with `pnpm exec supabase migration new <name>` and write the SQL in it.
+2. Test it locally with `pnpm db:reset` and `pnpm test:db`.
+3. Open a pull request. CI applies all migrations to a temporary database and runs the access tests.
+4. After the merge into `main`, CI applies new migrations to production once every other check has passed.
+
+Step 4 needs the following values under **Settings > Secrets and variables > Actions** in GitHub. The step is skipped until `SUPABASE_PROJECT_ID` is set.
+
+| Name                    | Type     | Description                                 |
+| ----------------------- | -------- | ------------------------------------------- |
+| `SUPABASE_PROJECT_ID`   | Variable | Project ID from the Supabase dashboard URL  |
+| `SUPABASE_ACCESS_TOKEN` | Secret   | Supabase personal access token              |
+| `SUPABASE_DB_PASSWORD`  | Secret   | Database password of the production project |
+
+Do not edit a migration after it has been merged. Add a new one instead.
+
 ## Project Structure
 
 ```text
