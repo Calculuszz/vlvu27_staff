@@ -10,6 +10,7 @@ const pages = [
   { segment: "results", name: "ผลสรุป" },
   { segment: "feedback", name: "ความเห็นนิรนาม" },
   { segment: "support", name: "คำขอคุยกับ HR" },
+  { segment: "data-questions", name: "คำถามเรื่องข้อมูล" },
   { segment: "thanks", name: "คำขอบคุณ" },
   { segment: "changes", name: "You Said, We Did" },
 ];

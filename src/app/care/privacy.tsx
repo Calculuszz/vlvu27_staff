@@ -1,12 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
 import { useId } from "react";
-
-/**
- * How Staff reach the people who look after their data. HR has to give this
- * before the notice goes live. This repository is public, so use a contact of
- * the team and never of one person.
- */
-const contact = "[ช่องทางจาก HR]";
 
 // People delete this data at /admin/deletion and nothing makes them do it in
 // time, so these say what is planned and who does it.
@@ -38,6 +32,13 @@ const notices = {
       "HR 2 คนที่รับเรื่องเท่านั้นที่เปิดดูคำขอในเว็บนี้ได้ และระบบบันทึกทุกครั้งที่เปิดดูช่องทางติดต่อ",
     kept: `ตั้งใจลบ 30 วันหลังปิดเรื่อง และไม่เกิน 30 วันหลังจบโครงการ ${byHand} ถ้าคุณยกเลิกคำขอก่อนปิดเรื่อง ระบบลบให้ทันที`,
   },
+  question: {
+    purpose: "ให้แอดมินตอบคำถามเรื่องข้อมูลของคุณ",
+    data: "บัญชีของคุณ คำถาม คำตอบ และวันที่ เก็บบัญชีไว้เพื่อให้คำตอบกลับมาหาคุณ เก็บแยกจาก Mood Check ความเห็นนิรนาม และคำขอคุยกับ HR และไม่เก็บว่าคุณมาจากหน้าไหน",
+    readers:
+      "แอดมิน Mental Health ทุกคนเห็นคำถามกับวันที่ถาม แต่หน้าแอดมินไม่แสดงชื่อ ถ้าพิมพ์เรื่องที่บอกได้ว่าเป็นใคร แอดมินจะรู้",
+    kept: `ตั้งใจลบทั้งหมดภายใน 30 วันหลังจบโครงการ ${byHand}`,
+  },
 };
 
 /** Goes above the button that sends, on every form of the Mental Health system. */
@@ -68,13 +69,32 @@ export function PrivacyNotice({
           ["เก็บอะไร", data],
           ["ใครเห็น", readers],
           ["เก็บถึงเมื่อไร", kept],
-          ["ถามเรื่องข้อมูล", contact],
         ].map(([term, text]) => (
           <div key={term}>
             <dt className="inline font-bold">{term}: </dt>
             <dd className="inline">{text}</dd>
           </div>
         ))}
+        {form !== "question" && (
+          <div>
+            <dt className="inline font-bold">ถามเรื่องข้อมูล: </dt>
+            <dd className="inline">
+              {/* A new tab keeps what is typed in the form. Nothing may tell the
+                  next page which form this was: not the address, not the
+                  referrer, and no request before someone presses it. */}
+              <Link
+                href="/care/data-questions"
+                target="_blank"
+                rel="noopener noreferrer"
+                prefetch={false}
+                className="-my-2.5 inline-block py-2.5 font-bold text-navy underline underline-offset-4"
+              >
+                ติดต่อแอดมิน
+                <span className="font-normal"> (เปิดแท็บใหม่)</span>
+              </Link>
+            </dd>
+          </div>
+        )}
       </dl>
       {children}
     </section>

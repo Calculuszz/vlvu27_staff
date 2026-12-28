@@ -30,7 +30,8 @@ const item = z
       participants: `รายการว่าใครตอบ Mood Check รอบที่ ${round}`,
       requests: `คำขอคุยกับ HR ที่ปิดเรื่องแล้ว ${requests} เรื่อง`,
       leftovers: `คำขอคุยกับ HR ที่เหลือ ${requests} เรื่อง`,
-      project: "คำตอบ Mood Check ความเห็นนิรนาม คำขอบคุณ และร่าง You Said, We Did",
+      project:
+        "คำตอบ Mood Check ความเห็นนิรนาม คำขอบคุณ คำถามเรื่องข้อมูล และร่าง You Said, We Did",
     };
     const open = rest.open_requests;
     const notes = {
@@ -77,8 +78,8 @@ const record = z
       participants: `รายการว่าใครตอบ Mood Check รอบที่ ${round} (${counts.people} คน)`,
       requests: `คำขอคุยกับ HR ${counts.requests} เรื่อง`,
       leftovers: `คำขอคุยกับ HR ที่เหลือ ${counts.requests} เรื่อง`,
-      // Deletions before 20261229060000 have no count of the last three.
-      project: `คำตอบ Mood Check ${counts.answers} ชุด ความเห็นนิรนาม ${counts.messages} ข้อความ คำขอบคุณ ${counts.thanks ?? 0} ข้อความ (${counts.pictures ?? 0} รูป) และร่าง You Said, We Did ${counts.drafts ?? 0} ร่าง`,
+      // Deletions before 20261229070000 lack some of the later counts.
+      project: `คำตอบ Mood Check ${counts.answers} ชุด ความเห็นนิรนาม ${counts.messages} ข้อความ คำขอบคุณ ${counts.thanks ?? 0} ข้อความ (${counts.pictures ?? 0} รูป) คำถามเรื่องข้อมูล ${counts.questions ?? 0} ข้อ และร่าง You Said, We Did ${counts.drafts ?? 0} ร่าง`,
     }[kind],
     approver,
     deleter,
