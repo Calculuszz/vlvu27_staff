@@ -142,7 +142,7 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 | Role                | Can open                                                       |
 | ------------------- | -------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the Staff list                            |
+| Buddy–Budder Admin  | `/buddy/admin`, with the missions and the Staff list           |
 | Mental Health Admin | `/care/admin`                                                  |
 | Main system admin   | `/admin/roles` to give and take back roles, and the Staff list |
 
