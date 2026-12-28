@@ -218,3 +218,13 @@
     ),
     var(--ground);
 }
+
+/* Lettering like the wordmark: a solid fill, a dark outline and a pale glow. */
+@utility outlined-lettering {
+  color: var(--color-ci-teal);
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 5px var(--color-ink);
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 2px #fffdf5) drop-shadow(0 0 3px #fffdf5);
+}
