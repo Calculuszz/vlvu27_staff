@@ -91,7 +91,7 @@ select columns_are(
   'the list of who answered holds no time and no answer ID'
 );
 select columns_are(
-  'public', 'survey_responses', array['id', 'survey_id', 'answers'],
+  'public', 'survey_responses', array['id', 'survey_id', 'answers', 'department'],
   'answers hold no user ID and no time'
 );
 

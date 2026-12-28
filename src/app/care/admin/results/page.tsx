@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { isCareAdmin } from "@/lib/surveys/data";
 import {
+  forDepartment,
   levelsOf,
   listResults,
-  MIN_RESPONSES,
   type QuestionResult,
   type RoundResults,
   trendOf,
@@ -14,7 +14,7 @@ import {
 import type { Question } from "@/lib/surveys/schema";
 import { mainButton, NoAccess } from "../surveys/ui";
 import { Columns, Rows, Trend } from "./charts";
-import { RoundPicker } from "./round-picker";
+import { ResultPicker } from "./result-picker";
 
 export const metadata: Metadata = {
   title: "ผลสรุป Mood Check | Vid Luv Vid U",
@@ -141,9 +141,11 @@ function QuestionCard({
 function Trends({
   round,
   rounds,
+  department,
 }: {
   round: RoundResults;
   rounds: RoundResults[];
+  department: string;
 }) {
   const scales = round.questions.flatMap((question) => {
     const levels = levelsOf(question);
@@ -158,7 +160,7 @@ function Trends({
   if (rounds.length === 1) {
     return (
       <Notice title={`แนวโน้มจะขึ้นเมื่อปิดรอบที่ ${round.round + 1}`}>
-        ตอนนี้มีผลเพียงรอบเดียว จึงยังเทียบไม่ได้
+        ตอนนี้มีผลเพียงรอบเดียว จึงยังเทียบไม่ได้ และรอบแรกไม่แยกตามฝ่าย
       </Notice>
     );
   }
@@ -172,7 +174,7 @@ function Trends({
   if (ready.length === 0) {
     return (
       <Notice title="ยังเทียบแนวโน้มไม่ได้">
-        ต้องมีอย่างน้อย 2 รอบที่ถามคำถามเดียวกัน และมีผู้ตอบรอบละ {MIN_RESPONSES} คนขึ้นไป
+        ต้องมีอย่างน้อย 2 รอบที่ถามคำถามเดียวกัน และมีคนตอบทั้งสองรอบ
       </Notice>
     );
   }
@@ -183,7 +185,8 @@ function Trends({
     >
       <h2 className={cardTitle}>แนวโน้ม {question.prompt}</h2>
       <p className="text-sm leading-[22px] text-ink-muted">
-        ค่าเฉลี่ยจาก 1 ถึง {levels.length} ของแต่ละรอบ
+        {department && `${department} `}ค่าเฉลี่ยจาก 1 ถึง {levels.length}{" "}
+        ของแต่ละรอบ
         {rounds.length > points.length && ` แสดง ${points.length} รอบล่าสุด`}
       </p>
       <Trend points={points} levels={levels} current={round.round} />
@@ -191,7 +194,7 @@ function Trends({
   ));
 }
 
-function TooFew() {
+function Unanswered() {
   return (
     <div className="mt-6 max-w-[624px] lg:ml-14">
       <div className="relative mx-2 flex justify-between px-[4%] pt-7">
@@ -212,16 +215,22 @@ function TooFew() {
       </div>
       <div className="relative -mt-3 px-6 py-7 surface-paper sm:mr-8">
         <h2 className="text-[26px] leading-[44px] font-bold sm:text-[30px]">
-          ยังแสดงผลไม่ได้
+          ไม่มีคนตอบรอบนี้
         </h2>
-        <p className="mt-1">
-          มีคนตอบน้อยกว่า {MIN_RESPONSES} คน ถ้าแสดงผลอาจเดาได้ว่าใครตอบอะไร
-          ระบบเลยไม่เปิดให้ใครดู รวมถึงผู้ดูแล
-        </p>
-        <p className="mt-2">รอบหน้าลองเปิดนานขึ้น หรือชวนใน Overview อีกครั้ง</p>
+        <p className="mt-1">รอบหน้าลองเปิดนานขึ้น หรือชวนใน Overview อีกครั้ง</p>
       </div>
     </div>
   );
+}
+
+function departmentNote(round: RoundResults, department: string) {
+  if (department) {
+    return "ข้อความที่พิมพ์ตอบไม่แยกตามฝ่าย เพื่อไม่ให้เดาได้ว่าใครเขียน ดูได้ในภาพรวมทุกฝ่าย";
+  }
+  if (round.round === 1) return "รอบแรกไม่แยกตามฝ่าย";
+  const known = round.departments.reduce((sum, d) => sum + d.responses, 0);
+  if (known === round.responses) return "เลือกฝ่ายด้านบนเพื่อดูผลแยก";
+  return "บางคำตอบไม่มีข้อมูลฝ่าย จึงนับในภาพรวมอย่างเดียว";
 }
 
 async function Results({
@@ -229,24 +238,36 @@ async function Results({
 }: Pick<PageProps<"/care/admin/results">, "searchParams">) {
   if (!(await isCareAdmin())) return <NoAccess />;
   const rounds = await listResults();
-  const wanted = Number((await searchParams).round);
-  const round = rounds.find((r) => r.round === wanted) ?? rounds[0];
-  if (!round) {
+  const query = await searchParams;
+  const everyone =
+    rounds.find((r) => r.round === Number(query.round)) ?? rounds[0];
+  if (!everyone) {
     return (
       <>
         <Header summary="ยังไม่มีรอบที่ปิดแล้ว" />
         <div className="mt-6">
           <Notice title="ผลสรุปจะขึ้นหลังปิดรอบแรก">
-            แสดงผลเมื่อมีผู้ตอบอย่างน้อย {MIN_RESPONSES} คน
+            จะเห็นจำนวนผู้ตอบ คำตอบแต่ละข้อ และแนวโน้มของแต่ละรอบ
           </Notice>
         </div>
       </>
     );
   }
 
+  const departments = everyone.departments.map(({ name }) => name);
+  const wanted = typeof query.department === "string" ? query.department : "";
+  const department = departments.includes(wanted) ? wanted : "";
+  const view = (r: RoundResults) =>
+    department ? forDepartment(r, department) : r;
+  const round = view(everyone);
   const { results, responses } = round;
   const picker = (
-    <RoundPicker rounds={rounds.map((r) => r.round)} current={round.round} />
+    <ResultPicker
+      rounds={rounds.map((r) => r.round)}
+      round={round.round}
+      departments={departments}
+      department={department}
+    />
   );
   if (!results || responses === null) {
     return (
@@ -257,7 +278,7 @@ async function Results({
             ตั้งรอบหน้า
           </Link>
         </Header>
-        <TooFew />
+        <Unanswered />
       </>
     );
   }
@@ -265,10 +286,15 @@ async function Results({
     <>
       <Header
         round={round.round}
-        summary={`ปิดรอบแล้ว มีผู้ตอบ ${responses} คน แสดงผลเมื่อมีผู้ตอบอย่างน้อย ${MIN_RESPONSES} คน`}
+        summary={`ปิดรอบแล้ว ${department && `${department} `}มีผู้ตอบ ${responses} คน`}
       >
         {picker}
       </Header>
+      {wanted && !department && (
+        <p role="status" className="mt-4 font-bold">
+          รอบนี้ไม่มีผลแยกของ {wanted} จึงแสดงภาพรวมทุกฝ่าย
+        </p>
+      )}
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[5fr_4fr]">
         {round.questions.map((question) => {
           const result = results[question.id];
@@ -285,11 +311,16 @@ async function Results({
         })}
       </div>
       <div className="mt-8 flex flex-col gap-6">
-        <Trends round={round} rounds={rounds} />
+        <Trends
+          round={round}
+          rounds={rounds.map(view)}
+          department={department}
+        />
       </div>
-      <p className="mt-6 text-sm leading-[22px] text-ink-muted">
-        ผลสรุปไม่มีชื่อผู้ตอบ และไม่แสดงว่าคำตอบไหนมาจากคนเดียวกัน
-      </p>
+      <div className="mt-6 flex max-w-[720px] flex-col gap-1 text-sm leading-[22px] text-ink-muted">
+        <p>{departmentNote(everyone, department)}</p>
+        <p>ผลสรุปไม่มีชื่อผู้ตอบ แต่ถ้ามีคนตอบน้อยอาจเดาได้ว่าเป็นใคร ช่วยเก็บเป็นความลับด้วย</p>
+      </div>
     </>
   );
 }

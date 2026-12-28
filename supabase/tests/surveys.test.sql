@@ -89,14 +89,14 @@ select throws_ok(
   $$ select public.save_survey('00000000-0000-0000-0000-000000000001', '2026-01-01', '2026-01-02', '18:00', pg_temp.questions('Again')) $$,
   '55000', null, 'questions are locked after the first answer'
 );
-select lives_ok(
+select throws_ok(
   $$ select public.save_survey('00000000-0000-0000-0000-000000000001', '2026-01-01', '2026-02-02', '17:00', pg_temp.questions('Changed')) $$,
-  'the dates can still change after the first answer'
+  '55006', null, 'the dates are locked once a closed round has an answer'
 );
 
 reset role;
 select columns_are(
-  'public', 'survey_responses', array['id', 'survey_id', 'answers'],
+  'public', 'survey_responses', array['id', 'survey_id', 'answers', 'department'],
   'answers hold no user ID and no time'
 );
 

@@ -16,10 +16,12 @@ select id::uuid, round, pg_temp.today() + opens, pg_temp.today() + closes, '18:0
 from (values
   ('00000000-0000-0000-0000-000000000001', 1, -40, -27),
   ('00000000-0000-0000-0000-000000000002', 2, -20, -7),
-  ('00000000-0000-0000-0000-000000000003', 3, -6, 7)
+  ('00000000-0000-0000-0000-000000000003', 3, -6, 7),
+  ('00000000-0000-0000-0000-000000000004', 4, -60, -47)
 ) as rounds (id, round, opens, closes);
 
--- Round 1 has 5 answers, round 2 has 4 and round 3 is still open with 6.
+-- Round 1 has 5 answers, round 2 has 4, round 3 is still open with 6 and
+-- nobody answered round 4.
 insert into public.survey_responses (survey_id, answers) values
   ('00000000-0000-0000-0000-000000000001', '{"mood":"low","why":["work","study"],"score":2}'),
   ('00000000-0000-0000-0000-000000000001', '{"mood":"low","why":["work"]}'),
@@ -41,8 +43,8 @@ select throws_ok('select * from public.survey_results()', '42501', null, 'other 
 select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["care_admin"]}}', true);
 select results_eq(
   'select round, response_count, results is not null from public.survey_results()',
-  'values (2, null::integer, false), (1, 5, true)',
-  'only closed rounds are listed, and results need 5 answers'
+  'values (4, null::integer, false), (2, 4, true), (1, 5, true)',
+  'only closed rounds are listed, however few people answered'
 );
 select is(
   (select results from public.survey_results() where round = 1),
@@ -55,7 +57,7 @@ select is(
 );
 select throws_ok(
   $$ select private.question_tally('00000000-0000-0000-0000-000000000002', '{"id":"mood"}') $$,
-  '42501', null, 'an admin cannot count a hidden round directly'
+  '42501', null, 'an admin cannot count a round directly'
 );
 select throws_ok(
   $$ select public.save_survey('00000000-0000-0000-0000-000000000001', pg_temp.today() - 40, pg_temp.today() + 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000001'))) $$,
@@ -66,21 +68,21 @@ select lives_ok(
   'saving such a round without a change is fine'
 );
 select lives_ok(
-  $$ select public.save_survey('00000000-0000-0000-0000-000000000002', pg_temp.today() - 20, pg_temp.today() + 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000002'))) $$,
-  'a round with hidden results can reopen'
+  $$ select public.save_survey('00000000-0000-0000-0000-000000000004', pg_temp.today() - 60, pg_temp.today() + 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000004'))) $$,
+  'a round nobody answered can reopen'
 );
 select is(
-  (select count(*)::integer from public.survey_results() where round = 2), 0,
+  (select count(*)::integer from public.survey_results() where round = 4), 0,
   'a reopened round is no longer listed'
 );
 
--- One more answer, and round 2 closes again
+-- One answer, and round 4 closes again
 reset role;
 insert into public.survey_responses (survey_id, answers)
-values ('00000000-0000-0000-0000-000000000002', '{"mood":"low"}');
+values ('00000000-0000-0000-0000-000000000004', '{"mood":"low"}');
 set local role authenticated;
 select lives_ok(
-  $$ select public.save_survey('00000000-0000-0000-0000-000000000002', pg_temp.today() - 20, pg_temp.today() - 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000002'))) $$,
+  $$ select public.save_survey('00000000-0000-0000-0000-000000000004', pg_temp.today() - 60, pg_temp.today() - 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000004'))) $$,
   'an open round can close early'
 );
 select is(
@@ -90,7 +92,7 @@ select is(
 );
 select is(
   (select results #> '{mood,counts}' from public.survey_results() where round = 2),
-  '{"low": 5}'::jsonb,
+  '{"low": 4}'::jsonb,
   'an option nobody picked is left out'
 );
 select is_empty('select * from public.survey_responses', 'an admin still cannot read single answers');

@@ -36,5 +36,5 @@ test("the trend can be read as a table", () => {
     "row",
   );
   expect(first).toHaveTextContent("รอบที่ 13.123 คน");
-  expect(second).toHaveTextContent("รอบที่ 2ไม่มีผลน้อยเกินไป");
+  expect(second).toHaveTextContent("รอบที่ 2ไม่มีผลไม่มีผล");
 });
