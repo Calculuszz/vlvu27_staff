@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(11);
 
 create function pg_temp.today() returns date language sql as $$
   select (now() at time zone 'Asia/Bangkok')::date;
@@ -63,8 +63,7 @@ select results_eq(
 select set_config('request.jwt.claims', '{}', true);
 select is(private.my_department(), null, 'someone without a department has none');
 
--- 2: two large departments. 3: a small one that subtracting would reveal.
--- 4: two small ones that are 5 together. 5: too few answers for any result.
+-- 3 and 4 have small departments, and 5 has only a few answers.
 select pg_temp.fill(2, 'A', 5), pg_temp.fill(2, 'B', 6);
 select pg_temp.fill(3, 'A', 5), pg_temp.fill(3, 'B', 6), pg_temp.fill(3, 'C', 1);
 select pg_temp.fill(4, 'A', 5), pg_temp.fill(4, 'B', 2), pg_temp.fill(4, null, 3);
@@ -72,35 +71,14 @@ select pg_temp.fill(5, 'A', 4);
 
 set local role authenticated;
 select pg_temp.sign_in('{"app_metadata":{"roles":["care_admin"]}}');
-select is(pg_temp.shown(2), 'B 6, A 5', 'departments with 5 answers are shown');
-select is(pg_temp.shown(3), 'B 6', 'the smallest one is hidden too when subtracting would reveal a small one');
-select is(pg_temp.shown(4), 'A 5', 'small departments can hide among 5 answers');
-select is(pg_temp.shown(5), null, 'a round with hidden results shows no department');
+select is(pg_temp.shown(2), 'B 6, A 5', 'departments are listed in the order of the chart');
+select is(pg_temp.shown(3), 'B 6, A 5, C 1', 'a department with one answer is shown');
+select is(pg_temp.shown(4), 'B 2, A 5', 'answers without a department are only in the total');
+select is(pg_temp.shown(5), 'A 4', 'a round with few answers is split too');
 select is(
   (select departments #> '{1,results}' from public.survey_results() where round = 2),
   '{"score": {"answered": 5, "counts": {"4": 5}}}'::jsonb,
   'a department counts its own answers and leaves out short texts'
 );
-select throws_ok(
-  'select private.clear_small_departments()', '42501', null, 'an admin cannot run the nightly job'
-);
-
-reset role;
-select lives_ok('select private.clear_small_departments()', 'the nightly job runs');
-select results_eq(
-  $$ select s.round, r.department, count(*)::integer
-     from public.survey_responses r join public.surveys s on s.id = r.survey_id
-     where s.round > 1 group by 1, 2 order by 1, 2 $$,
-  $$ values (2, 'A', 5), (2, 'B', 6), (3, 'B', 6), (3, null, 6), (4, 'A', 5), (4, null, 5), (5, null, 4), (6, 'Workshop', 1), (6, 'ทีมบริหาร', 1), (6, null, 1) $$,
-  'the departments that cannot be shown are forgotten once a round closes'
-);
-set local role authenticated;
-select is(pg_temp.shown(3), 'B 6', 'the job changes nothing an admin sees');
-reset role;
-select is(
-  (select count(*)::integer from cron.job where jobname = 'clear-small-departments'), 1,
-  'the job is scheduled'
-);
-
 select * from finish();
 rollback;

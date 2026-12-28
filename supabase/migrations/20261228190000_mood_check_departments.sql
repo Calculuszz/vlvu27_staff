@@ -1,7 +1,19 @@
--- C8: splits the results by department as well, without pointing to anyone.
+-- C8: splits the results by department as well, and shows every closed round
+-- however few people answered. In a small group an admin may be able to work out
+-- who answered what, so the Mood Check says so before someone sends.
 
--- The departments in the VLVU27 organisation chart, in its order. Those too
--- small to ever reach 5 answers are counted together, as part of one group.
+create or replace function private.results_ready(survey public.surveys)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select private.survey_status(survey) = 'closed'
+    and exists (select from public.survey_responses r where r.survey_id = survey.id);
+$$;
+
+-- The departments in the VLVU27 organisation chart, in its order. The
+-- smallest ones are counted together, as part of one group.
 create table private.departments (
   name text primary key,
   position integer not null unique,
@@ -59,9 +71,7 @@ where name in (
   'Stage'
 );
 
--- Which department, or group of small ones, an answer came from, when known. In a small department this
--- could point to one person, so it is only shown through shown_departments and
--- clear_small_departments deletes the rest.
+-- Which department, or group of small ones, an answer came from, when known.
 alter table public.survey_responses
   add column department text references private.departments (name) on update cascade;
 
@@ -139,56 +149,6 @@ begin
 end;
 $$;
 
--- The departments whose results can be shown: at least 5 answers each. If the
--- answers left over are fewer than 5, subtracting would reveal them, so the
--- smallest department that qualifies is hidden along with them.
-create function private.shown_departments(survey public.surveys)
-returns table (name text, response_count integer)
-language sql
-stable
-set search_path = ''
-as $$
-  with large as (
-    select
-      r.department,
-      count(*)::integer as size,
-      row_number() over (order by count(*), r.department) as size_rank
-    from public.survey_responses r
-    where r.survey_id = survey.id and r.department is not null
-    group by r.department
-    having count(*) >= 5
-  ),
-  rest as (
-    select
-      (select count(*) from public.survey_responses r where r.survey_id = survey.id)
-        - (select coalesce(sum(size), 0) from large) as size
-  )
-  select large.department, large.size
-  from large, rest
-  where private.results_ready(survey)
-    and not (rest.size between 1 and 4 and large.size_rank = 1);
-$$;
-revoke execute on function private.shown_departments(public.surveys) from public;
-
--- Forgets the department of every answer in a closed round that cannot be shown.
-create function private.clear_small_departments()
-returns void
-language sql
-set search_path = ''
-as $$
-  update public.survey_responses r
-  set department = null
-  from public.surveys s
-  where s.id = r.survey_id
-    and r.department is not null
-    and private.survey_status(s) = 'closed'
-    and r.department not in (select shown.name from private.shown_departments(s) shown);
-$$;
-revoke execute on function private.clear_small_departments() from public;
-
--- 17:10 UTC is 00:10 in Thailand.
-select cron.schedule('clear-small-departments', '10 17 * * *', 'select private.clear_small_departments()');
-
 -- Both are replaced below to add the departments.
 drop function public.survey_results();
 drop function private.question_tally(uuid, jsonb);
@@ -236,8 +196,8 @@ as $$
 $$;
 revoke execute on function private.question_tally(uuid, jsonb, text) from public;
 
--- Every closed round, newest first. results is null, and the number of answers
--- is left out, when fewer than 5 people answered. departments looks like
+-- Every closed round, newest first. results and the number of answers are null
+-- when nobody answered. departments looks like
 -- [{"name": "...", "responses": 7, "results": {...}}] without short texts, which
 -- could give away who wrote them.
 create function public.survey_results()
@@ -290,7 +250,12 @@ begin
           ),
           '[]'
         )
-        from private.shown_departments(s) shown
+        from (
+          select r.department as name, count(*)::integer as response_count
+          from public.survey_responses r
+          where r.survey_id = s.id and r.department is not null
+          group by r.department
+        ) shown
         join private.departments department on department.name = shown.name
       )
     from public.surveys s
