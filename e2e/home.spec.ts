@@ -1,15 +1,71 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("home page loads without accessibility violations", async ({ page }) => {
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Vid Luv Vid U" }),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "เข้าสู่ระบบแอดมิน" })).toBeVisible();
+const pages = [
+  { path: "/", heading: "สวัสดี" },
+  { path: "/profile", heading: "ยังไม่ได้เข้าสู่ระบบ" },
+  { path: "/profile/data", heading: "ข้อมูลของฉัน" },
+  { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
+];
 
+for (const { path, heading } of pages) {
+  test(`${path} loads without accessibility violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: heading }).first(),
+    ).toBeVisible();
+
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
+test("both systems are in sight without scrolling on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  for (const name of ["Buddy–Budder", "Mental Health"]) {
+    await expect(page.getByText(name)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("no page scrolls sideways", async ({ page }) => {
+  for (const width of [360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of [
+      "/",
+      "/profile",
+      "/profile/data",
+      "/care",
+      "/admin/deletion",
+    ]) {
+      await page.goto(path);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("a link opens by itself once the connection is back", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("dialog")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await page.getByRole("link", { name: /Mental Health/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "อินเทอร์เน็ตหลุด" }),
+  ).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
+
+  await context.setOffline(false);
+  await expect(page).toHaveURL(/\/care$/);
 });
 
 test("Mental Health page loads without accessibility violations", async ({

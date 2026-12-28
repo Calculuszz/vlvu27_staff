@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Loading } from "@/components/state-screen";
 import { quietButton } from "@/components/ui";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { CarePage, Notice } from "../ui";
@@ -110,7 +111,7 @@ async function MoodCheck() {
 export default function MoodCheckPage() {
   return (
     <CarePage title={<span className="font-head font-normal">Mood Check</span>}>
-      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+      <Suspense fallback={<Loading />}>
         <MoodCheck />
       </Suspense>
     </CarePage>

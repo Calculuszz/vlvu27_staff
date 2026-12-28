@@ -1,18 +1,18 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
-import { useEffect } from "react";
+import { ErrorScreen } from "@/components/error-screen";
+import { fonts } from "./fonts";
+import "./globals.css";
 
-export default function GlobalError({ error }: { error: Error }) {
-  useEffect(() => {
-    Sentry.captureException(error);
-  }, [error]);
-
+/** For when the layout itself fails, so it brings its own document. */
+export default function GlobalError(
+  props: React.ComponentProps<typeof ErrorScreen>,
+) {
   return (
-    <html lang="th">
+    <html lang="th" data-system="main" className={fonts}>
       <body>
-        <h1>ขออภัย ระบบมีปัญหา</h1>
-        <p>ลองโหลดหน้านี้ใหม่อีกครั้ง</p>
+        <title>เว็บขัดข้อง | Vid Luv Vid U</title>
+        <ErrorScreen {...props} />
       </body>
     </html>
   );

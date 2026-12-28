@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { SendButton } from "@/components/send-button";
 import {
   arrow,
   Choice,
@@ -553,13 +554,9 @@ export function ThanksForm({
                 </div>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={sending}
-              className={`${mainButton} w-full`}
-            >
-              {sending ? "กำลังส่ง…" : problem ? "ส่งอีกครั้ง" : "ส่งคำขอบคุณ"}
-            </button>
+            <SendButton sending={sending}>
+              {problem ? "ส่งอีกครั้ง" : "ส่งคำขอบคุณ"}
+            </SendButton>
           </div>
         </>
       )}

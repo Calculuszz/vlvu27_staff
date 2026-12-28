@@ -35,6 +35,8 @@ const currentSurvey = z
       answered: survey.answered,
       /** True when the pop-up is due: once per round, and once more if skipped. */
       remind: survey.remind,
+      /** The day it closes, such as "วันศุกร์". */
+      weekday: weekdayFormat.format(day),
       closes: `${weekdayFormat.format(day)}ที่ ${dayFormat.format(day)} ${time} น.`,
       nextOpens:
         survey.next_opens_on &&

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
+import { Loading } from "@/components/state-screen";
 import { createClient } from "@/lib/supabase/server";
 import { CarePage, Notice } from "../ui";
 import { FeedbackForm } from "./form";
@@ -29,7 +30,7 @@ async function Feedback() {
 export default function FeedbackPage() {
   return (
     <CarePage title="ความเห็นนิรนาม">
-      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+      <Suspense fallback={<Loading />}>
         <Feedback />
       </Suspense>
     </CarePage>

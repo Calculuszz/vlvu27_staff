@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useId } from "react";
+import { OfflineStrip } from "./offline-strip";
 
 export const mainButton =
   "surface-label-main flex min-h-[58px] items-center justify-center gap-2 px-6 leading-6 font-bold disabled:opacity-60";
@@ -34,7 +35,7 @@ export function Page({
 }) {
   return (
     <div className="flex min-h-dvh flex-col overflow-clip">
-      <header className="h-[70px] bg-(image:--bar) bg-size-[100%_100%] px-2 pt-1">
+      <header className="h-[70px] bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px]">
         <div className="mx-auto flex max-w-[480px] items-center gap-1">
           <Link
             href={back.href}
@@ -43,9 +44,10 @@ export function Page({
           >
             <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />
           </Link>
-          <p className="text-[21px] leading-8 font-bold">{title}</p>
+          <div className="text-[21px] leading-8 font-bold">{title}</div>
         </div>
       </header>
+      <OfflineStrip />
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-7 pb-6">
         {children}
       </main>
@@ -71,10 +73,7 @@ export function Paper({
 
 const overview = { href: "/", label: "กลับไปหน้า Overview" };
 
-/**
- * A page that belongs to neither system, such as the profile.
- * @public
- */
+/** A page that belongs to neither system, such as the profile. */
 export function MainPage({
   back = overview,
   ...page

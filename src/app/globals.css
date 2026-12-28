@@ -65,6 +65,30 @@
   --color-danger: #a3341b;
   --color-danger-soft: #fbe3dc;
 
+  /* Loading: nothing for half a second, and a way out after ten. */
+  --animate-appear-late: appear 1ms 0.5s both;
+  --animate-appear-slow: appear-slow 1ms 10s both;
+  @keyframes appear {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+  /* Takes no room while it waits. */
+  @keyframes appear-slow {
+    from {
+      visibility: hidden;
+      height: 0;
+      overflow: hidden;
+    }
+    to {
+      visibility: visible;
+      height: auto;
+    }
+  }
+
   --radius-paper: 4px;
   --radius-control: 12px;
   --radius-card: 18px;

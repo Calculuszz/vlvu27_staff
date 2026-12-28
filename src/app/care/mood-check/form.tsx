@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { SendButton } from "@/components/send-button";
 import {
   Chip,
   ErrorText,
   Field,
   focusRing,
-  mainButton,
   quietButton,
 } from "@/components/ui";
 import {
@@ -341,13 +341,7 @@ export function MoodCheckForm({
             <p className="mb-3 text-sm leading-[22px]">ส่งแล้วแก้ไม่ได้</p>
           </>
         )}
-        <button
-          type="submit"
-          disabled={sending}
-          className={`${mainButton} w-full`}
-        >
-          {sending ? "กำลังส่ง…" : last ? "ส่งคำตอบ" : "ข้อต่อไป"}
-        </button>
+        <SendButton sending={sending}>{last ? "ส่งคำตอบ" : "ข้อต่อไป"}</SendButton>
         <p className="mt-2.5 text-sm leading-[22px] text-ink-muted">
           ปิดรับ{closes}
         </p>
