@@ -12,46 +12,15 @@ import {
 import { imageUrl } from "@/lib/surveys/image-url";
 import type { Question } from "@/lib/surveys/schema";
 import { ErrorText, mainButton } from "../admin/surveys/ui";
+import { Chip, focusRing, quietButton } from "../ui";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";
-
-const focusRing =
-  "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy";
-const quietButton =
-  "min-h-12 bg-[url(/textures/crayon-underline.png)] bg-size-[calc(100%-20px)_9px] bg-position-[center_bottom_4px] bg-no-repeat px-3 font-bold disabled:opacity-60";
 
 type AnswerProps<Q extends Question = Question> = {
   question: Q;
   answer: Answer | undefined;
   onChange: (answer: Answer) => void;
 };
-
-function Chip({
-  children,
-  ...input
-}: React.ComponentProps<"input"> & { checked: boolean }) {
-  return (
-    <label
-      className={`flex min-h-[52px] min-w-[52px] cursor-pointer items-center justify-center gap-1.5 rounded-card px-[18px] py-[13px] leading-6 ${focusRing} ${
-        input.checked
-          ? "font-bold surface-label-sun"
-          : "font-semibold surface-label-plain"
-      }`}
-    >
-      <input {...input} className="sr-only" />
-      {input.checked && (
-        <Image
-          src="/textures/crayon-check.png"
-          alt=""
-          width={20}
-          height={18}
-          className="shrink-0"
-        />
-      )}
-      {children}
-    </label>
-  );
-}
 
 function PictureAnswer({
   question,

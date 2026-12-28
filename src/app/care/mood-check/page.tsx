@@ -3,36 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
-import { mainButton } from "../admin/surveys/ui";
+import { CarePage, Notice, quietButton } from "../ui";
 import { nextRound } from "./done";
 import { MoodCheckForm } from "./form";
 
 export const metadata: Metadata = { title: "Mood Check | Vid Luv Vid U" };
 
 const battery = "relative w-auto drop-shadow-[0_5px_4px_#3a223059]";
-
-function Notice({
-  title,
-  picture,
-  children,
-}: {
-  title: string;
-  picture?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-1 flex-col gap-8">
-      {picture}
-      <div className="-mx-3 px-7 py-8 surface-paper">
-        <h1 className="text-[28px] leading-10 font-bold">{title}</h1>
-        <p className="mt-1">{children}</p>
-      </div>
-      <Link href="/" className={`${mainButton} mt-auto w-full`}>
-        กลับไปหน้าแรก
-      </Link>
-    </div>
-  );
-}
 
 function AnsweredPicture() {
   return (
@@ -95,7 +72,15 @@ async function MoodCheck() {
   }
   if (survey.status === "closed") {
     return (
-      <Notice title="รอบนี้ปิดแล้ว" picture={<ClosedPicture />}>
+      <Notice
+        title="รอบนี้ปิดแล้ว"
+        picture={<ClosedPicture />}
+        more={
+          <Link href="/care/feedback" className={quietButton}>
+            ส่งความเห็นนิรนาม
+          </Link>
+        }
+      >
         ปิดรับเมื่อ{survey.closes} {nextRound(survey.nextOpens)}
       </Notice>
     );
@@ -121,24 +106,10 @@ async function MoodCheck() {
 
 export default function MoodCheckPage() {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <header className="h-[70px] bg-[url(/textures/bar-care.png)] bg-size-[100%_100%] px-2 pt-1">
-        <div className="mx-auto flex max-w-[480px] items-center gap-1">
-          <Link
-            href="/"
-            aria-label="กลับไปหน้าแรก"
-            className="grid size-11 place-items-center rounded-control"
-          >
-            <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />
-          </Link>
-          <p className="font-head text-[21px] leading-8">Mood Check</p>
-        </div>
-      </header>
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-7 pb-6">
-        <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
-          <MoodCheck />
-        </Suspense>
-      </main>
-    </div>
+    <CarePage title={<span className="font-head font-normal">Mood Check</span>}>
+      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+        <MoodCheck />
+      </Suspense>
+    </CarePage>
   );
 }

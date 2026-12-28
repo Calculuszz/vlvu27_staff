@@ -142,3 +142,20 @@
   border-image: url("/textures/label-sun.png") 40 44 fill / 20px 22px round
     stretch;
 }
+
+/* A page torn from a notebook, with torn strips along the top and the bottom. */
+@utility surface-page {
+  background:
+    url("/textures/page-top.png") top / 100% 62px no-repeat,
+    url("/textures/page-end.png") bottom / 100% 16px no-repeat,
+    linear-gradient(#f4f0e3, #f4f0e3) 1px 60px / calc(100% - 2px)
+      calc(100% - 74px) no-repeat;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+/* Ruled lines that move with the text of a textarea. */
+@utility ruled-lines {
+  background: repeating-linear-gradient(transparent 0 32px, #a9c1cc 32px 34px)
+    local;
+  line-height: 34px;
+}

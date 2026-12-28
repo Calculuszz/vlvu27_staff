@@ -10,6 +10,15 @@ import { cookieOptions } from "@/lib/supabase/config";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Checking the session can send a request that names the person, and Supabase
+  // would log it next to the anonymous message they are sending.
+  if (
+    request.method === "POST" &&
+    request.nextUrl.pathname === "/care/feedback"
+  ) {
+    return response;
+  }
+
   const supabase = createServerClient(
     env.SUPABASE_INTERNAL_URL ?? env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
