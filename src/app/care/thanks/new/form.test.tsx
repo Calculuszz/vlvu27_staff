@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Person } from "@/lib/thanks/schema";
 import { redrawPicture } from "@/lib/thanks/picture";
@@ -42,9 +42,10 @@ test("sends a signed message to the chosen person", async () => {
   press(/บีม/);
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณ");
-  expect(
-    await screen.findByRole("heading", { name: "ส่งถึง บีม แล้ว" }),
-  ).toHaveFocus();
+  const heading = await screen.findByRole("heading", {
+    name: "ส่งถึง บีม แล้ว",
+  });
+  await waitFor(() => expect(heading).toHaveFocus());
   expect(sendThanks).toHaveBeenCalledWith({
     pass,
     id: expect.any(String),
