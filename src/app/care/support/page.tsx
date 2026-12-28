@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Loading } from "@/components/state-screen";
 import { getMySupportRequest } from "@/lib/support/data";
 import { CarePage, Notice } from "../ui";
 import { Support } from "./support";
@@ -40,7 +41,9 @@ export default function SupportPage() {
         fallback={
           // The hotline must not wait for anything to load.
           <div className="flex items-start justify-between">
-            <p role="status">กำลังโหลด…</p>
+            <div>
+              <Loading />
+            </div>
             <Hotline />
           </div>
         }

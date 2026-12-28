@@ -4,15 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { SendButton } from "@/components/send-button";
+import { Chip, Field, mainButton, quietButton } from "@/components/ui";
 import {
   categories,
   type Category,
   MAX_MESSAGE,
   MAX_TOPIC,
 } from "@/lib/feedback/schema";
-import { Field, mainButton } from "../admin/surveys/ui";
 import { PrivacyNotice } from "../privacy";
-import { Chip, quietButton } from "../ui";
 import { submitFeedback } from "./actions";
 
 const mailbox = "h-auto drop-shadow-[0_5px_4px_#3a223059]";
@@ -224,16 +224,12 @@ export function FeedbackForm({ pass }: { pass: string }) {
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={sending}
-        className={`${mainButton} w-full`}
-      >
-        {problem && !sending && (
+      <SendButton sending={sending} sendingText="กำลังหย่อน…">
+        {problem && (
           <Image src="/icons/retry.svg" alt="" width={24} height={24} />
         )}
-        {sending ? "กำลังหย่อน…" : problem ? "หย่อนอีกครั้ง" : "หย่อนลงกล่อง"}
-      </button>
+        {problem ? "หย่อนอีกครั้ง" : "หย่อนลงกล่อง"}
+      </SendButton>
       {problem && (
         <button
           type="button"

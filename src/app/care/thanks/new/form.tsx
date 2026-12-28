@@ -4,18 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { SendButton } from "@/components/send-button";
+import {
+  arrow,
+  Choice,
+  ErrorText,
+  Field,
+  focusRing,
+  mainButton,
+  plainButton,
+  quietButton,
+  sticker,
+} from "@/components/ui";
 import { keepThanks } from "@/lib/thanks/kept";
 import { findPeople, similarPeople } from "@/lib/thanks/match";
 import { redrawPicture } from "@/lib/thanks/picture";
 import { MAX_MESSAGE, type Person } from "@/lib/thanks/schema";
 import { songLink } from "@/lib/thanks/song";
-import {
-  ErrorText,
-  Field,
-  mainButton,
-  plainButton,
-} from "../../admin/surveys/ui";
-import { arrow, Choice, focusRing, quietButton, sticker } from "../../ui";
 import { sendThanks } from "../actions";
 
 const MAX_SHOWN = 6;
@@ -549,13 +554,9 @@ export function ThanksForm({
                 </div>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={sending}
-              className={`${mainButton} w-full`}
-            >
-              {sending ? "กำลังส่ง…" : problem ? "ส่งอีกครั้ง" : "ส่งคำขอบคุณ"}
-            </button>
+            <SendButton sending={sending}>
+              {problem ? "ส่งอีกครั้ง" : "ส่งคำขอบคุณ"}
+            </SendButton>
           </div>
         </>
       )}

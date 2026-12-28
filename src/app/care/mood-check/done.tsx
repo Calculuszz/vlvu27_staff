@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mainButton, plainButton } from "../admin/surveys/ui";
-import { arrow, quietButton } from "../ui";
+import { arrow, mainButton, plainButton, quietButton } from "@/components/ui";
 
 /** Stays reachable whatever someone answered: this web app is not for emergencies. */
 function HotlineCard() {

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { SendButton } from "@/components/send-button";
+import { ErrorText } from "@/components/ui";
 import { MAX_QUESTION } from "@/lib/data-questions/schema";
-import { ErrorText, mainButton } from "../admin/surveys/ui";
 import { PrivacyNotice } from "../privacy";
 import { askDataQuestion } from "./actions";
 
@@ -76,13 +77,9 @@ export function QuestionForm() {
       <div id="question-problem" role="alert" className="mt-4 empty:hidden">
         {problem && <ErrorText>{problem}</ErrorText>}
       </div>
-      <button
-        type="submit"
-        disabled={sending}
-        className={`${mainButton} mt-4 w-full`}
-      >
-        {sending ? "กำลังส่ง…" : "ส่งคำถาม"}
-      </button>
+      <SendButton sending={sending} className="mt-4">
+        ส่งคำถาม
+      </SendButton>
       <div role="status" className="mt-3 font-bold empty:hidden">
         {sent && "ส่งถึงแอดมินแล้ว กลับมาดูคำตอบที่หน้านี้"}
       </div>

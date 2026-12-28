@@ -14,6 +14,7 @@ const survey = {
   questions: [],
   answered: false,
   remind: false,
+  weekday: "วันศุกร์",
   closes: "วันศุกร์ที่ 8 ม.ค. 18.00 น.",
   nextOpens: "9 ม.ค.",
 };

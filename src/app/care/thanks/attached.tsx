@@ -1,6 +1,6 @@
 import Image from "next/image";
+import { quietButton } from "@/components/ui";
 import { songService } from "@/lib/thanks/song";
-import { quietButton } from "../ui";
 
 /** The picture and the song of a message. */
 export function Attached({

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { OfflineStrip } from "@/components/offline-strip";
 
 /** Every admin page: the logo, the name of the system and its menu on the left. */
 export function AdminShell({
@@ -27,6 +28,7 @@ export function AdminShell({
         {nav}
       </aside>
       <main className="min-w-0 flex-1 px-4 pt-6 pb-16 lg:pt-7 lg:pr-9 lg:pl-2">
+        <OfflineStrip />
         {children}
       </main>
     </div>

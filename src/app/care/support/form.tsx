@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { SendButton } from "@/components/send-button";
+import { Chip, ErrorText, Field, quietButton } from "@/components/ui";
 import type { OpenRequest } from "@/lib/support/data";
 import {
   channels,
@@ -12,8 +14,6 @@ import {
   supportInput,
   topics,
 } from "@/lib/support/schema";
-import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
-import { Chip, quietButton } from "../ui";
 import { PrivacyNotice } from "../privacy";
 import { requestSupport } from "./actions";
 import { Hotline } from "./ui";
@@ -104,14 +104,9 @@ function Failed({
       <p>{problem}</p>
       <Hotline className="my-6! self-start" />
       <div className="mt-auto flex flex-col items-center gap-1">
-        <button
-          type="button"
-          disabled={sending}
-          className={`${mainButton} w-full`}
-          onClick={onAgain}
-        >
-          {sending ? "กำลังส่ง…" : "ส่งอีกครั้ง"}
-        </button>
+        <SendButton type="button" sending={sending} onClick={onAgain}>
+          ส่งอีกครั้ง
+        </SendButton>
         <button
           type="button"
           disabled={sending}
@@ -301,13 +296,9 @@ export function SupportForm({
       </fieldset>
 
       <div className="mt-auto flex flex-col items-center gap-1">
-        <button
-          type="submit"
-          disabled={sending}
-          className={`${mainButton} w-full`}
-        >
-          {sending ? "กำลังส่ง…" : request ? "บันทึก" : "ส่งให้ HR"}
-        </button>
+        <SendButton sending={sending}>
+          {request ? "บันทึก" : "ส่งให้ HR"}
+        </SendButton>
         {onBack && (
           <button
             type="button"

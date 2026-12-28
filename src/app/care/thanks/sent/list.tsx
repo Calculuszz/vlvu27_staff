@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { ErrorText, plainButton, quietButton } from "@/components/ui";
 import { shortDay } from "@/lib/support/days";
 import { forgetThanks, useKeptThanks } from "@/lib/thanks/kept";
 import type { SentThanks as Signed } from "@/lib/thanks/schema";
-import { ErrorText, plainButton } from "../../admin/surveys/ui";
-import { quietButton } from "../../ui";
 import { takeBackThanks, takeBackUnnamedThanks } from "../actions";
 import { Attached } from "../attached";
 

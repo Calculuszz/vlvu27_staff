@@ -3,9 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  ErrorText,
+  mainButton,
+  plainButton,
+  quietButton,
+} from "@/components/ui";
 import type { OpenRequest } from "@/lib/support/data";
-import { ErrorText, mainButton, plainButton } from "../admin/surveys/ui";
-import { quietButton } from "../ui";
 import { cancelSupportRequest } from "./actions";
 import { SupportForm } from "./form";
 import { Hotline } from "./ui";

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ErrorText, Field, Picker, plainButton, Tag } from "@/components/ui";
 import {
   categories,
   type FeedbackItem,
@@ -10,7 +11,6 @@ import {
   MAX_TOPIC,
   statuses,
 } from "@/lib/feedback/schema";
-import { ErrorText, Field, Picker, plainButton, Tag } from "../surveys/ui";
 import { reviewFeedback } from "./actions";
 
 const looks = {

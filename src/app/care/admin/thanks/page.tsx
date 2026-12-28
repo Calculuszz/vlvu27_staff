@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
+import { sticker } from "@/components/ui";
 import { isCareAdmin } from "@/lib/surveys/data";
 import { countThanks, listReportedThanks } from "@/lib/thanks/data";
-import { sticker } from "../../ui";
 import { NoAccess } from "../surveys/ui";
 import { ThanksBoard } from "./board";
 

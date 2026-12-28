@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Loading } from "@/components/state-screen";
+import { mainButton, quietButton, sticker } from "@/components/ui";
 import { listMyThanks } from "@/lib/thanks/data";
-import { mainButton } from "../admin/surveys/ui";
-import { CarePage, Notice, quietButton, sticker } from "../ui";
+import { CarePage, Notice } from "../ui";
 import { ThanksList } from "./list";
 
 export const metadata: Metadata = { title: "ขอบคุณกัน | Vid Luv Vid U" };
@@ -85,7 +86,7 @@ async function MyThanks() {
 export default function ThanksPage() {
   return (
     <CarePage title="ขอบคุณกัน">
-      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+      <Suspense fallback={<Loading />}>
         <MyThanks />
       </Suspense>
     </CarePage>

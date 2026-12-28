@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Loading } from "@/components/state-screen";
+import { Tag } from "@/components/ui";
 import { listMyDataQuestions } from "@/lib/data-questions/data";
-import { Tag } from "../admin/surveys/ui";
 import { CarePage, Notice } from "../ui";
 import { QuestionForm } from "./form";
 
@@ -59,7 +60,7 @@ async function DataQuestions() {
 export default function DataQuestionsPage() {
   return (
     <CarePage title="ถามเรื่องข้อมูล">
-      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+      <Suspense fallback={<Loading />}>
         <DataQuestions />
       </Suspense>
     </CarePage>

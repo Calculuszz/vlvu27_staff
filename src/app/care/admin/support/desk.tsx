@@ -2,10 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ErrorText, plainButton, quietButton, Tag } from "@/components/ui";
 import type { DeskRequest, SupportView } from "@/lib/support/desk";
 import { type SupportStep, topics } from "@/lib/support/schema";
-import { quietButton } from "../../ui";
-import { ErrorText, plainButton, Tag } from "../surveys/ui";
 import { moveRequest, openContact, type OpenedContact } from "./actions";
 
 const contactNames = { line: "LINE ID", instagram: "ชื่อ IG" };

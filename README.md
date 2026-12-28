@@ -183,6 +183,7 @@ No new Mood Check round opens after the last day. The record of who opened a con
 
 ```text
 src/app/          Pages and API routes
+src/components/   Buttons, forms, pages and states that both systems use
 src/lib/          Supabase clients, logging, and shared code
 src/env.ts        Environment variable validation
 src/test/         Unit test setup
@@ -190,6 +191,8 @@ e2e/              Browser tests
 docs/             Database design
 supabase/         Local Supabase configuration and database tests
 ```
+
+Import buttons, forms and pages from `src/components/ui.tsx`. A Buddy–Budder page is a `BuddyPage`, which sets `data-system="buddy"`, and the bar, the main button and the paper take the colors of that system. `TabBar` is its menu at the bottom, `SendButton` the button of a form, and `state-screen.tsx` has what to show while something loads.
 
 ## Contributing
 

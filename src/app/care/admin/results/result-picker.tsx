@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Picker } from "../surveys/ui";
+import { Picker } from "@/components/ui";
 
 export function ResultPicker({
   rounds,

@@ -1,18 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { ErrorText, Field, plainButton, Tag } from "@/components/ui";
 import type {
   DeletionDuty,
   DeletionItem,
   DeletionRecord,
 } from "@/lib/deletion/data";
 import { confirmWord } from "@/lib/deletion/schema";
-import {
-  ErrorText,
-  Field,
-  plainButton,
-  Tag,
-} from "../../care/admin/surveys/ui";
 import { approveDeletion, deleteData } from "./actions";
 
 const statusTags = {

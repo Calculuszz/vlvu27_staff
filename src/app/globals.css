@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
 /* Values come from the "Vid Luv Vid U" design system. */
-:root {
+:root,
+[data-system="main"] {
   --ground: #fff9ea;
   --accent: var(--color-ci-sun);
   --accent-press: #e3a51f;
   --accent-soft: #fdefcb;
+  --bar: url("/textures/bar-main.png");
+  --label: url("/textures/label-sun.png");
+  --page: url("/textures/page-main.webp") 0 0 / 711px 504px;
 }
 
 /* Set data-system on a layout's wrapper to switch between the two systems. */
@@ -14,6 +18,9 @@
   --accent: var(--color-ci-coral);
   --accent-press: #de7053;
   --accent-soft: #fbe3dc;
+  --bar: url("/textures/bar-buddy.png");
+  --label: url("/textures/label-coral.png");
+  --page: url("/textures/page-buddy.webp") 0 0 / 512px 575px;
 }
 
 [data-system="care"] {
@@ -21,6 +28,9 @@
   --accent: var(--color-ci-teal);
   --accent-press: #639b9a;
   --accent-soft: #dcebea;
+  --bar: url("/textures/bar-care.png");
+  --label: url("/textures/label-care.png");
+  --page: url("/textures/page-care.png") 0 0 / 600px 210px;
 }
 
 @theme inline {
@@ -54,6 +64,30 @@
   --color-ok-soft: #dcebea;
   --color-danger: #a3341b;
   --color-danger-soft: #fbe3dc;
+
+  /* Loading: nothing for half a second, and a way out after ten. */
+  --animate-appear-late: appear 1ms 0.5s both;
+  --animate-appear-slow: appear-slow 1ms 10s both;
+  @keyframes appear {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+  /* Takes no room while it waits. */
+  @keyframes appear-slow {
+    from {
+      visibility: hidden;
+      height: 0;
+      overflow: hidden;
+    }
+    to {
+      visibility: visible;
+      height: auto;
+    }
+  }
 
   --radius-paper: 4px;
   --radius-control: 12px;
@@ -105,8 +139,7 @@
 /* Stitches mean it can be pressed. Use the main label once per page. */
 @utility surface-label-main {
   border: 1px solid transparent;
-  border-image: url("/textures/label-care.png") 40 44 fill / 20px 22px round
-    stretch;
+  border-image: var(--label) 40 44 fill / 20px 22px round stretch;
   filter: drop-shadow(0 3px 2px #3a223052);
 }
 
@@ -134,9 +167,9 @@
   }
 }
 
-@utility texture-care {
-  background-image: url("/textures/page-care.png");
-  background-size: 600px 210px;
+/* The paper behind a page, in the color of its system. */
+@utility texture-page {
+  background: var(--page) var(--ground);
 }
 
 @utility surface-paper-mist {
@@ -160,6 +193,12 @@
 @utility surface-paper-teal {
   border: 1px solid transparent;
   border-image: url("/textures/paper-teal.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-paper-coral {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-coral.png") 60 fill / 30px stretch;
   filter: drop-shadow(0 3px 2px #3a223052);
 }
 

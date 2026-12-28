@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { mainButton, Tag } from "@/components/ui";
 import { isCareAdmin, listSurveys } from "@/lib/surveys/data";
-import { mainButton, NoAccess, PageHeader, statusLabels, Tag } from "./ui";
+import { NoAccess, PageHeader, statusLabels } from "./ui";
 
 export const metadata: Metadata = { title: "จัดการแบบสอบถาม | Vid Luv Vid U" };
 
