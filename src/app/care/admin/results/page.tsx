@@ -1,0 +1,305 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { isCareAdmin } from "@/lib/surveys/data";
+import {
+  levelsOf,
+  listResults,
+  MIN_RESPONSES,
+  type QuestionResult,
+  type RoundResults,
+  trendOf,
+} from "@/lib/surveys/results";
+import type { Question } from "@/lib/surveys/schema";
+import { mainButton, NoAccess } from "../surveys/ui";
+import { Columns, Rows, Trend } from "./charts";
+import { RoundPicker } from "./round-picker";
+
+export const metadata: Metadata = {
+  title: "ผลสรุป Mood Check | Vid Luv Vid U",
+};
+
+const cardTitle = "text-[21px] leading-8 font-bold wrap-break-word";
+
+function Header({
+  round,
+  summary,
+  children,
+}: {
+  round?: number;
+  summary: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div>
+        <h1 className="text-[28px] leading-[48px] font-bold sm:text-[34px]">
+          ผลสรุป{" "}
+          {round ? (
+            <>
+              รอบที่ <span className="font-head font-normal">{round}</span>
+            </>
+          ) : (
+            <span className="font-head font-normal">Mood Check</span>
+          )}
+        </h1>
+        <p>{summary}</p>
+      </div>
+      {children && (
+        <div className="flex flex-wrap items-end gap-3">{children}</div>
+      )}
+    </header>
+  );
+}
+
+function Notice({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex max-w-[720px] gap-3 px-5 py-5 surface-paper">
+      <Image
+        src="/icons/info.svg"
+        alt=""
+        width={24}
+        height={24}
+        className="shrink-0 self-start"
+      />
+      <div className="text-[15px] leading-[23px]">
+        <h2 className="text-base leading-6 font-bold">{title}</h2>
+        <p className="mt-0.5">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+function QuestionCard({
+  question,
+  result,
+  responses,
+}: {
+  question: Question;
+  result: QuestionResult;
+  responses: number;
+}) {
+  const levels = levelsOf(question);
+  const { answered, counts, texts } = result;
+  const notes = [
+    answered < responses && `ข้อนี้มีคนตอบ ${answered} คน`,
+    question.type === "choice" &&
+      question.multiple &&
+      "เลือกได้หลายข้อ จำนวนรวมจึงมากกว่าผู้ตอบ",
+    question.type === "score" && `1 คือน้อยที่สุด ${question.max} คือมากที่สุด`,
+    question.type === "text" &&
+      texts.length > 0 &&
+      "เรียงตามตัวอักษร ไม่ได้เรียงตามเวลาที่ส่ง",
+  ].filter(Boolean);
+
+  return (
+    <section
+      className={`flex min-w-0 flex-col gap-4 px-7 py-6 ${
+        levels || question.type === "text"
+          ? "surface-paper"
+          : "surface-paper-mist lg:rotate-[0.5deg]"
+      }`}
+    >
+      <h2 className={cardTitle}>{question.prompt}</h2>
+      {levels ? (
+        <Columns levels={levels} counts={counts} />
+      ) : question.type === "image" || question.type === "choice" ? (
+        <Rows options={question.options} counts={counts} />
+      ) : texts.length > 0 ? (
+        <ul
+          className="flex max-h-96 flex-col gap-2 overflow-y-auto"
+          tabIndex={0}
+        >
+          {texts.map((text, index) => (
+            <li
+              key={index}
+              className="border-b border-line pb-2 wrap-break-word whitespace-pre-line last:border-0"
+            >
+              {text}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>รอบนี้ไม่มีใครเขียนข้อนี้</p>
+      )}
+      {notes.length > 0 && (
+        <p className="text-sm leading-[22px] text-ink-muted">
+          {notes.join(" ")}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Trends({
+  round,
+  rounds,
+}: {
+  round: RoundResults;
+  rounds: RoundResults[];
+}) {
+  const scales = round.questions.flatMap((question) => {
+    const levels = levelsOf(question);
+    return levels
+      ? [{ question, levels, points: trendOf(question, rounds) }]
+      : [];
+  });
+  const ready = scales.filter(
+    ({ points }) => points.filter((p) => p.average !== null).length >= 2,
+  );
+
+  if (rounds.length === 1) {
+    return (
+      <Notice title={`แนวโน้มจะขึ้นเมื่อปิดรอบที่ ${round.round + 1}`}>
+        ตอนนี้มีผลเพียงรอบเดียว จึงยังเทียบไม่ได้
+      </Notice>
+    );
+  }
+  if (scales.length === 0) {
+    return (
+      <Notice title="รอบนี้ไม่มีแนวโน้ม">
+        แนวโน้มแสดงเฉพาะคำถามแบบแบตเตอรี่และแบบคะแนน
+      </Notice>
+    );
+  }
+  if (ready.length === 0) {
+    return (
+      <Notice title="ยังเทียบแนวโน้มไม่ได้">
+        ต้องมีอย่างน้อย 2 รอบที่ถามคำถามเดียวกัน และมีผู้ตอบรอบละ {MIN_RESPONSES} คนขึ้นไป
+      </Notice>
+    );
+  }
+  return ready.map(({ question, levels, points }) => (
+    <section
+      key={question.id}
+      className="max-w-[720px] px-7 py-6 surface-paper"
+    >
+      <h2 className={cardTitle}>แนวโน้ม {question.prompt}</h2>
+      <p className="text-sm leading-[22px] text-ink-muted">
+        ค่าเฉลี่ยจาก 1 ถึง {levels.length} ของแต่ละรอบ
+        {rounds.length > points.length && ` แสดง ${points.length} รอบล่าสุด`}
+      </p>
+      <Trend points={points} levels={levels} current={round.round} />
+    </section>
+  ));
+}
+
+function TooFew() {
+  return (
+    <div className="mt-6 max-w-[624px] lg:ml-14">
+      <div className="relative mx-2 flex justify-between px-[4%] pt-7">
+        <div className="absolute inset-x-0 top-0 -bottom-6 -rotate-1 surface-paper-mist" />
+        {["-rotate-8", "-rotate-4", "", "rotate-4", "rotate-8"].map(
+          (turn, index) => (
+            <Image
+              key={index}
+              src={`/batteries/battery-${index + 1}.png`}
+              alt=""
+              width={92}
+              height={193}
+              loading="eager"
+              className={`relative h-auto w-[16%] drop-shadow-[0_5px_4px_#3a223059] ${turn}`}
+            />
+          ),
+        )}
+      </div>
+      <div className="relative -mt-3 px-6 py-7 surface-paper sm:mr-8">
+        <h2 className="text-[26px] leading-[44px] font-bold sm:text-[30px]">
+          ยังแสดงผลไม่ได้
+        </h2>
+        <p className="mt-1">
+          มีคนตอบน้อยกว่า {MIN_RESPONSES} คน ถ้าแสดงผลอาจเดาได้ว่าใครตอบอะไร
+          ระบบเลยไม่เปิดให้ใครดู รวมถึงผู้ดูแล
+        </p>
+        <p className="mt-2">รอบหน้าลองเปิดนานขึ้น หรือชวนใน Overview อีกครั้ง</p>
+      </div>
+    </div>
+  );
+}
+
+async function Results({
+  searchParams,
+}: Pick<PageProps<"/care/admin/results">, "searchParams">) {
+  if (!(await isCareAdmin())) return <NoAccess />;
+  const rounds = await listResults();
+  const wanted = Number((await searchParams).round);
+  const round = rounds.find((r) => r.round === wanted) ?? rounds[0];
+  if (!round) {
+    return (
+      <>
+        <Header summary="ยังไม่มีรอบที่ปิดแล้ว" />
+        <div className="mt-6">
+          <Notice title="ผลสรุปจะขึ้นหลังปิดรอบแรก">
+            แสดงผลเมื่อมีผู้ตอบอย่างน้อย {MIN_RESPONSES} คน
+          </Notice>
+        </div>
+      </>
+    );
+  }
+
+  const { results, responses } = round;
+  const picker = (
+    <RoundPicker rounds={rounds.map((r) => r.round)} current={round.round} />
+  );
+  if (!results || responses === null) {
+    return (
+      <>
+        <Header round={round.round} summary="ปิดรอบแล้ว">
+          {picker}
+          <Link href="/care/admin/surveys" className={mainButton}>
+            ตั้งรอบหน้า
+          </Link>
+        </Header>
+        <TooFew />
+      </>
+    );
+  }
+  return (
+    <>
+      <Header
+        round={round.round}
+        summary={`ปิดรอบแล้ว มีผู้ตอบ ${responses} คน แสดงผลเมื่อมีผู้ตอบอย่างน้อย ${MIN_RESPONSES} คน`}
+      >
+        {picker}
+      </Header>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[5fr_4fr]">
+        {round.questions.map((question) => {
+          const result = results[question.id];
+          return (
+            result && (
+              <QuestionCard
+                key={question.id}
+                question={question}
+                result={result}
+                responses={responses}
+              />
+            )
+          );
+        })}
+      </div>
+      <div className="mt-8 flex flex-col gap-6">
+        <Trends round={round} rounds={rounds} />
+      </div>
+      <p className="mt-6 text-sm leading-[22px] text-ink-muted">
+        ผลสรุปไม่มีชื่อผู้ตอบ และไม่แสดงว่าคำตอบไหนมาจากคนเดียวกัน
+      </p>
+    </>
+  );
+}
+
+export default function ResultsPage({
+  searchParams,
+}: PageProps<"/care/admin/results">) {
+  return (
+    <Suspense fallback={<Header summary="กำลังโหลด…" />}>
+      <Results searchParams={searchParams} />
+    </Suspense>
+  );
+}

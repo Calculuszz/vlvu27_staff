@@ -2,23 +2,15 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { env } from "@/env";
 import { createClient } from "@/lib/supabase/client";
+import { BUCKET, imageUrl } from "@/lib/surveys/image-url";
 
-const BUCKET = "survey-images";
 const MAX_BYTES = 2 * 1024 * 1024;
 const extensions: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
 };
-
-/** Where the browser loads an option's picture from. */
-export function imageUrl(image: string) {
-  return image.startsWith("battery-")
-    ? `/batteries/${image}.png`
-    : `${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${image}`;
-}
 
 /** Uploads a picture as soon as it is chosen and reports its file name. */
 export function ImagePicker({
