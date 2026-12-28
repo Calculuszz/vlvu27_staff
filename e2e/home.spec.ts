@@ -6,6 +6,7 @@ test("home page loads without accessibility violations", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Vid Luv Vid U" }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "เข้าสู่ระบบแอดมิน" })).toBeVisible();
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
