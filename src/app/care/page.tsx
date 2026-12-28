@@ -70,7 +70,11 @@ export default function CareHome() {
       back={{ href: "/", label: "กลับไปหน้าแรก" }}
     >
       <div className="flex items-start justify-between gap-2">
-        <h1 className="text-[34px] leading-[48px] font-bold max-[360px]:text-[28px]">
+        {/* The label reads as one phrase, without a space at the line break. */}
+        <h1
+          aria-label="เล่าได้ทุกเรื่อง"
+          className="text-[34px] leading-[48px] font-bold max-[360px]:text-[28px]"
+        >
           เล่าได้
           <br />
           ทุกเรื่อง
