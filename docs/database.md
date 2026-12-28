@@ -1,0 +1,205 @@
+# Database Design
+
+How the tables of both systems fit together. The Staff list and the Mental Health tables exist. The Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
+
+## Rules for Every Table
+
+- Turn on row level security, in `public` and in `private`. A database test checks both.
+- Give no direct access. Pages call functions, which check who is asking.
+- Functions use `private.my_staff_id()` to find out who that is. They never take a person or a pair from the page.
+- Buddy–Budder tables refer to `private.staff`, not to `auth.users`, so people can be paired before they first sign in.
+- Anonymous answers never refer to either one, and never hold a time.
+
+## Staff and Roles
+
+| Table                 | Holds                                                                         |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `private.staff`       | One row per person on HR's list. `user_id` is filled in at the first sign-in  |
+| `private.staff_roles` | `buddy_admin`, `care_admin` or `system_admin`. Ordinary Staff have no row     |
+| `private.departments` | The departments in the organisation chart, shared with the Mood Check results |
+
+Someone who leaves is turned off with `active`, not deleted, because pairs and scores refer to the row.
+
+The import checks each row before saving it. When a table constraint refuses a row, Postgres writes the whole row to its log, names included.
+
+## Buddy–Budder (Draft)
+
+```mermaid
+erDiagram
+  staff ||--o{ staff_roles : has
+  staff ||--o| buddy_profiles : writes
+  staff ||--o{ pair_members : "is in"
+  pairs ||--|{ pair_members : "has two"
+  pair_members ||--o{ messages : sends
+  pair_members ||--o{ letters : sends
+  pair_members ||--o{ mission_confirmations : confirms
+  missions ||--o{ mission_confirmations : "is confirmed in"
+  messages ||--o| message_reports : "is reported in"
+  letters ||--o| message_reports : "is reported in"
+  pairs ||--o{ leaderboard_snapshots : "is ranked in"
+
+  staff {
+    uuid id PK
+    text student_id UK
+    text email UK
+    boolean active
+    uuid user_id UK
+  }
+  staff_roles {
+    uuid staff_id PK
+    text role PK
+  }
+  pairs {
+    uuid id PK
+    timestamptz started_at
+    timestamptz ended_at "empty while active"
+  }
+  pair_members {
+    uuid pair_id PK
+    uuid staff_id PK
+    text role "buddy or budder"
+    boolean active
+  }
+  buddy_profiles {
+    uuid staff_id PK
+    text alias UK
+    text hint
+    text[] favourite_foods
+    text expectation
+    date birthday
+    timestamptz updated_at
+  }
+  messages {
+    uuid id PK
+    uuid pair_id FK
+    uuid sender_id FK
+    text body
+    timestamptz sent_at
+    boolean hidden
+  }
+  letters {
+    uuid id PK
+    uuid pair_id FK
+    uuid sender_id FK
+    text signed_as
+    text body
+    boolean show_real_name
+    timestamptz sent_at
+    timestamptz opened_at
+    boolean hidden
+  }
+  message_reports {
+    uuid id PK
+    uuid message_id FK "this or letter_id"
+    uuid letter_id FK
+    uuid reporter_id FK
+    text reason
+    timestamptz reported_at
+    text review "hidden or cleared"
+    uuid reviewed_by FK
+    timestamptz reviewed_at
+  }
+  missions {
+    uuid id PK
+    text title
+    text details
+    text kind "weekly or special"
+    integer week_no UK "weekly only"
+    date starts_on
+    date ends_on
+    boolean published
+  }
+  mission_confirmations {
+    uuid mission_id PK
+    uuid pair_id PK
+    uuid staff_id PK
+    timestamptz confirmed_at
+  }
+  leaderboard_snapshots {
+    timestamptz published_at PK
+    uuid pair_id PK
+    integer score
+    integer rank
+  }
+  announcements {
+    uuid id PK
+    text kind "news or event"
+    text title
+    text body
+    timestamptz starts_at
+    timestamptz previous_starts_at
+    timestamptz ends_at
+    text place
+    timestamptz published_at
+    timestamptz cancelled_at
+    timestamptz updated_at
+  }
+```
+
+| Table                                   | Created in                                                                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pairs`, `pair_members`                 | [VLV-99](https://linear.app/vlvu2027/issue/VLV-99)                                                         |
+| `buddy_profiles`                        | [VLV-102](https://linear.app/vlvu2027/issue/VLV-102)                                                       |
+| `messages`, `message_reports`           | [VLV-108](https://linear.app/vlvu2027/issue/VLV-108), [VLV-112](https://linear.app/vlvu2027/issue/VLV-112) |
+| `letters`                               | [VLV-121](https://linear.app/vlvu2027/issue/VLV-121)                                                       |
+| `missions`                              | [VLV-114](https://linear.app/vlvu2027/issue/VLV-114)                                                       |
+| `mission_confirmations`                 | [VLV-116](https://linear.app/vlvu2027/issue/VLV-116)                                                       |
+| `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
+| `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
+| `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
+
+### Rules the Tables Enforce
+
+- `messages`, `letters` and `mission_confirmations` refer to `pair_members` by pair **and** person, so nobody can write in a pair they are not in.
+- A pair has at most one buddy and one budder: `pair_members` is unique on `(pair_id, role)`.
+- Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
+- `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy.
+
+### One Pair or Two per Person
+
+HR has not decided this yet ([VLV-3](https://linear.app/vlvu2027/issue/VLV-3)). The tables work for both. Only this index and the functions that look up a pair differ:
+
+|                      | One pair     | A buddy and a budder               |
+| -------------------- | ------------ | ---------------------------------- |
+| Index on active rows | `(staff_id)` | `(staff_id, role)`                 |
+| `my_pair_id()`       | No argument  | Takes the role                     |
+| Pages                | As designed  | Need a way to switch between pairs |
+
+### Changing a Pair
+
+Messages, letters and confirmations belong to the pair, not to the person. A change ends the old pair and starts a new one, and never edits its members. The new pair starts empty and cannot read what the old one wrote.
+
+### When Data Is Deleted
+
+This is a proposal, for HR to confirm in [VLV-39](https://linear.app/vlvu2027/issue/VLV-39).
+
+| Data                              | Deleted                                       |
+| --------------------------------- | --------------------------------------------- |
+| Messages, letters and reports     | Within 30 days after the project              |
+| Profiles                          | Within 30 days after the project              |
+| Pairs, confirmations and rankings | Within 30 days after the project              |
+| Staff list and roles              | Last, because everything above refers to them |
+
+## Mental Health
+
+These tables were made before the Staff list, so three database functions and one in the app still read `app_metadata`. Each can be replaced without touching the tables.
+
+| Function                                     | Reads now                                | Will read             | Changed in                                         |
+| -------------------------------------------- | ---------------------------------------- | --------------------- | -------------------------------------------------- |
+| `private.is_care_admin()`                    | `app_metadata.roles`                     | `private.staff_roles` | [VLV-85](https://linear.app/vlvu2027/issue/VLV-85) |
+| `isCareAdmin()` in `src/lib/surveys/data.ts` | `app_metadata.roles`                     | `private.staff_roles` | [VLV-85](https://linear.app/vlvu2027/issue/VLV-85) |
+| `private.my_department()`                    | `app_metadata.department`                | `private.staff`       | [VLV-93](https://linear.app/vlvu2027/issue/VLV-93) |
+| `private.staff_people()`                     | `app_metadata.nickname` and `department` | `private.staff`       | [VLV-93](https://linear.app/vlvu2027/issue/VLV-93) |
+
+`private.support_handlers` and `private.data_keepers` stay as they are.
+
+Who answered and what they answered are kept apart:
+
+| Data                    | Table                        | Person                  | Time         |
+| ----------------------- | ---------------------------- | ----------------------- | ------------ |
+| Mood Check answers      | `public.survey_responses`    | No                      | No           |
+| What people typed in it | `private.survey_texts`       | No                      | No           |
+| Who has answered        | `public.survey_participants` | Yes                     | No           |
+| Anonymous messages      | `public.feedback`            | No                      | No           |
+| Requests to talk to HR  | `public.support_requests`    | Yes                     | Yes          |
+| Questions about data    | `public.data_questions`      | Yes, hidden from admins | Only the day |
