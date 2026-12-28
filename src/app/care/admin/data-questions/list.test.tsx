@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { answerDataQuestion } from "./actions";
 import { QuestionList } from "./list";
@@ -9,6 +9,7 @@ const waiting = {
   id: "00000000-0000-4000-8000-000000000001",
   question: "ลบเมื่อไร",
   asked: "11 ม.ค.",
+  week: "11 ม.ค. – 17 ม.ค.",
   answer: null,
   answered: null,
 };
@@ -52,4 +53,26 @@ test("an answer can be corrected", () => {
   expect(screen.queryByLabelText("คำตอบ")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "แก้คำตอบ" }));
   expect(screen.getByLabelText("คำตอบ")).toHaveValue("ภายใน 3 วัน");
+});
+
+test("groups the questions by week and points to the one waiting longest", () => {
+  render(
+    <QuestionList
+      items={[
+        { ...waiting, id: "a", week: "4 ม.ค. – 10 ม.ค.", answer: "ใช่" },
+        { ...waiting, id: "b" },
+        { ...waiting, id: "c" },
+      ]}
+    />,
+  );
+  const weeks = screen.getAllByRole("region");
+  expect(
+    weeks.map((week) => within(week).getAllByRole("listitem").length),
+  ).toEqual([1, 2]);
+  expect(weeks[0]).toHaveTextContent("สัปดาห์ 4 ม.ค. – 10 ม.ค.ตอบครบแล้ว");
+  expect(weeks[1]).toHaveTextContent("รอคำตอบ 2 ข้อ");
+  expect(screen.getByRole("link", { name: /รอคำตอบนานที่สุด/ })).toHaveAttribute(
+    "href",
+    "#b",
+  );
 });

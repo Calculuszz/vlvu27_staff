@@ -28,6 +28,17 @@ export function shortDay(date: string) {
   return `${part("day")} ${part("month")}`;
 }
 
+/** The Monday to Sunday around a day: "28 ธ.ค. – 3 ม.ค." */
+export function weekOf(date: string) {
+  const day = new Date(date);
+  const edge = (weekday: number) => {
+    const at = new Date(day);
+    at.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7) + weekday);
+    return shortDay(at.toISOString());
+  };
+  return `${edge(0)} – ${edge(6)}`;
+}
+
 /** "วันนี้ 09.12 น." or "11 ม.ค. 09.12 น." */
 export function moment(time: string) {
   const at = new Date(time);

@@ -35,6 +35,7 @@ function Question({ item }: { item: DataQuestion }) {
 
   return (
     <li
+      id={item.id}
       className={`px-7 py-6 ${item.answer ? "surface-paper-mist" : "surface-paper"}`}
     >
       <div className="-ml-1 flex flex-wrap items-center gap-x-3">
@@ -100,12 +101,42 @@ function Question({ item }: { item: DataQuestion }) {
   );
 }
 
+/** Oldest first, under a heading for each week from Monday to Sunday. */
 export function QuestionList({ items }: { items: DataQuestion[] }) {
+  const weeks = Map.groupBy(items, ({ week }) => week);
+  const waiting = items.filter(({ answer }) => !answer);
+
   return (
-    <ul className="mt-6 flex max-w-3xl flex-col gap-5">
-      {items.map((item) => (
-        <Question key={item.id} item={item} />
-      ))}
-    </ul>
+    <>
+      <p className="text-sm leading-[22px] text-ink-muted">
+        ทั้งหมด {items.length} ข้อ รอคำตอบ {waiting.length} ข้อ
+      </p>
+      {waiting[0] && (
+        <a
+          href={`#${waiting[0].id}`}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          ไปข้อที่รอคำตอบนานที่สุด
+        </a>
+      )}
+      {[...weeks].map(([week, questions]) => {
+        const left = questions.filter(({ answer }) => !answer).length;
+        return (
+          <section key={week} aria-label={`สัปดาห์ ${week}`} className="mt-7">
+            <h2 className="text-[21px] leading-8 font-bold">
+              สัปดาห์ {week}
+              <span className="ml-3 text-base font-normal">
+                {left ? `รอคำตอบ ${left} ข้อ` : "ตอบครบแล้ว"}
+              </span>
+            </h2>
+            <ul className="mt-3 flex max-w-3xl flex-col gap-5">
+              {questions.map((item) => (
+                <Question key={item.id} item={item} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </>
   );
 }

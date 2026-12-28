@@ -15,6 +15,8 @@ create table public.data_questions (
   user_id uuid not null references auth.users (id) on delete cascade,
   question text not null,
   asked_on date not null default private.bangkok_today(),
+  -- The order within a day, without the time.
+  number bigint generated always as identity,
   answer text,
   answered_on date
 );
@@ -72,11 +74,10 @@ as $$
   select q.id, q.question, q.asked_on, q.answer, q.answered_on
   from public.data_questions q
   where q.user_id = auth.uid()
-  order by q.asked_on desc, q.id;
+  order by q.asked_on desc, q.number desc;
 $$;
 
--- Those without an answer first, the longest waiting on top. Says nothing about
--- who asked, nor whether two questions came from the same person.
+-- Oldest first. Says nothing about who asked, nor whether two questions came from the same person.
 create function public.list_data_questions()
 returns table (id uuid, question text, asked_on date, answer text, answered_on date)
 language plpgsql
@@ -91,9 +92,7 @@ begin
   return query
     select q.id, q.question, q.asked_on, q.answer, q.answered_on
     from public.data_questions q
-    order by q.answer is not null,
-      case when q.answer is null then q.asked_on end,
-      q.answered_on desc, q.id;
+    order by q.asked_on, q.number;
 end;
 $$;
 

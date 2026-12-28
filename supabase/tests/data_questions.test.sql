@@ -20,7 +20,7 @@ insert into private.data_keepers values ('approver', pg_temp.id(5), 'Head'), ('a
 delete from public.surveys;
 
 select columns_are(
-  'public', 'data_questions', array['id', 'user_id', 'question', 'asked_on', 'answer', 'answered_on'],
+  'public', 'data_questions', array['id', 'user_id', 'question', 'asked_on', 'number', 'answer', 'answered_on'],
   'nothing says which page someone came from'
 );
 select col_type_is('public', 'data_questions', 'asked_on', 'date', 'only the day is kept');
@@ -66,8 +66,8 @@ select public.answer_data_question(pg_temp.id(1), 'First');
 select public.answer_data_question(pg_temp.id(1), ' Within 30 days. ');
 select results_eq(
   'select question, answer from public.list_data_questions()',
-  $$ values ('Who reads this?', null::text), ('When is my data deleted after the project?', 'Within 30 days.') $$,
-  'those without an answer come first'
+  $$ values ('When is my data deleted after the project?', 'Within 30 days.'), ('Who reads this?', null::text) $$,
+  'the oldest comes first'
 );
 select is_empty(
   $$ select from public.list_data_questions() q where to_jsonb(q)::text ~ '"user' $$,

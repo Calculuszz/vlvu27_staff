@@ -2,7 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { shortDay } from "@/lib/support/days";
+import { shortDay, weekOf } from "@/lib/support/days";
 
 const dataQuestion = z
   .object({
@@ -16,6 +16,7 @@ const dataQuestion = z
     id,
     question,
     asked: shortDay(asked_on),
+    week: weekOf(asked_on),
     answer,
     answered: answered_on && shortDay(answered_on),
   }));
@@ -41,5 +42,5 @@ export async function listMyDataQuestions() {
   return session && list("my_data_questions");
 }
 
-/** For the admins: those without an answer first. Nothing says who asked. */
+/** For the admins: oldest first. Nothing says who asked. */
 export const listDataQuestions = () => list("list_data_questions");
