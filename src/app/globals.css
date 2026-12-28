@@ -192,3 +192,39 @@
     local;
   line-height: 34px;
 }
+
+/* The colors of the project logo, softened, one from each corner of the page. */
+@utility home-gradient {
+  background:
+    radial-gradient(
+      ellipse 62% 62% at 0% 0%,
+      color-mix(in srgb, var(--color-ci-sun) 60%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 62% 62% at 100% 0%,
+      color-mix(in srgb, var(--color-ci-coral) 55%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 62% 62% at 100% 100%,
+      color-mix(in srgb, var(--color-ci-lilac) 80%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 62% 62% at 0% 100%,
+      color-mix(in srgb, var(--color-ci-teal) 75%, transparent),
+      transparent
+    ),
+    var(--ground);
+}
+
+/* Lettering like the wordmark: a solid fill, a dark outline and a pale glow. */
+@utility outlined-lettering {
+  color: var(--color-ci-teal);
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 5px var(--color-ink);
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 2px #fffdf5) drop-shadow(0 0 3px #fffdf5);
+}

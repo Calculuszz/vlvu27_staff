@@ -7,6 +7,6 @@ vi.mock("./care/mood-check/prompt", () => ({ MoodCheckPrompt: () => null }));
 test("shows the project name", () => {
   render(<Home />);
   expect(
-    screen.getByRole("heading", { name: "Vid Luv Vid U" }),
+    screen.getByRole("heading", { name: "Vid Luv Vid U 2027" }),
   ).toBeInTheDocument();
 });
