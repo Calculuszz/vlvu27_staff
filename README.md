@@ -114,6 +114,24 @@ Step 4 needs the following values under **Settings > Secrets and variables > Act
 
 Do not edit a migration after it has been merged. Add a new one instead.
 
+## Who Answers Requests to HR
+
+Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
+
+Both people need to have signed in once. Then run this in the SQL editor of the Supabase dashboard, with their real details. Never commit those.
+
+```sql
+begin;
+delete from private.support_handlers;
+insert into private.support_handlers (duty, user_id, name)
+select 'main', id, 'Name to show' from auth.users where email = 'main@example.com';
+insert into private.support_handlers (duty, user_id, name)
+select 'backup', id, 'Name to show' from auth.users where email = 'backup@example.com';
+commit;
+```
+
+The backup sees a notice on the home page when a request has waited more than two working days. Public holidays count as working days. Nothing is sent by email or LINE.
+
 ## Project Structure
 
 ```text
@@ -139,5 +157,6 @@ Anonymous answers must stay anonymous, including in the database and logs. Pleas
 
 - Enable row level security on every table in the `public` schema. A database test checks this.
 - Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
+- Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
 - Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
 - Never commit `.env.local` or any secret key.

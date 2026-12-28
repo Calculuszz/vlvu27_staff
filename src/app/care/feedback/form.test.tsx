@@ -31,6 +31,10 @@ test("sends the message and its category, then says it arrived", async () => {
     message: "อยากให้ประชุมเริ่มตรงเวลา",
     category: "work",
   });
+  // Nothing in the address may say where the person came from.
+  expect(
+    screen.getByRole("link", { name: "อยากให้ HR ติดต่อกลับ" }),
+  ).toHaveAttribute("href", "/care/support");
 });
 
 test("sends a topic only with the other category", async () => {

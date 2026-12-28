@@ -97,6 +97,11 @@
   border-image: url("/textures/paper-mist.png") 60 fill / 14px stretch;
 }
 
+@utility surface-slip-lilac {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-lilac.png") 60 fill / 14px stretch;
+}
+
 /* Stitches mean it can be pressed. Use the main label once per page. */
 @utility surface-label-main {
   border: 1px solid transparent;
@@ -155,6 +160,12 @@
 @utility surface-paper-teal {
   border: 1px solid transparent;
   border-image: url("/textures/paper-teal.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-paper-blush {
+  border: 1px solid transparent;
+  border-image: url("/textures/slip-danger.png") 60 fill / 30px stretch;
   filter: drop-shadow(0 3px 2px #3a223052);
 }
 

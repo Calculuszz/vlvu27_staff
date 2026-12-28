@@ -75,13 +75,15 @@ async function MoodCheck() {
       <Notice
         title="รอบนี้ปิดแล้ว"
         picture={<ClosedPicture />}
+        main={{ href: "/care/support", label: "อยากคุยกับ HR" }}
         more={
           <Link href="/care/feedback" className={quietButton}>
             ส่งความเห็นนิรนาม
           </Link>
         }
       >
-        ปิดรับเมื่อ{survey.closes} {nextRound(survey.nextOpens)}
+        ปิดรับเมื่อ{survey.closes} {nextRound(survey.nextOpens)} ถ้ามีเรื่องอยากบอกตอนนี้
+        ไม่ต้องรอ
       </Notice>
     );
   }

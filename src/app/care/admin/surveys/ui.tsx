@@ -39,6 +39,7 @@ export function PageHeader({
 const tagTones = {
   plain: "surface-slip",
   danger: "surface-slip-danger text-danger",
+  busy: "surface-slip-lilac",
   ok: "surface-slip-mist text-ok",
 };
 

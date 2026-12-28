@@ -81,6 +81,11 @@ test("offers the hotline after an empty battery", async () => {
     "href",
     "tel:1323",
   );
+  // Nothing in the address may say where the person came from.
+  expect(screen.getByRole("link", { name: /ติดต่อกลับ/ })).toHaveAttribute(
+    "href",
+    "/care/support",
+  );
 });
 
 test("asks for a required answer and keeps answers when going back", () => {

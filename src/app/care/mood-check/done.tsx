@@ -1,6 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { mainButton, plainButton } from "../admin/surveys/ui";
+import { quietButton } from "../ui";
+
+const ring = (
+  <span className="grid size-10 shrink-0 place-items-center bg-[url(/textures/crayon-ring.png)] bg-contain">
+    <Image src="/icons/caret-right.svg" alt="" width={18} height={18} />
+  </span>
+);
 
 /** Stays reachable whatever someone answered: this web app is not for emergencies. */
 function HotlineCard() {
@@ -18,10 +25,35 @@ function HotlineCard() {
           สายด่วนสุขภาพจิต โทรได้ตลอด 24 ชั่วโมง
         </span>
       </span>
-      <span className="grid size-10 shrink-0 place-items-center bg-[url(/textures/crayon-ring.png)] bg-contain">
-        <Image src="/icons/caret-right.svg" alt="" width={18} height={18} />
-      </span>
+      {ring}
     </a>
+  );
+}
+
+/** Asks for contact on another page, which knows nothing about the answers. */
+function SupportCard() {
+  return (
+    <Link
+      href="/care/support"
+      className="flex items-center gap-4 py-4 pr-8 pl-5 surface-paper-lilac"
+    >
+      <Image
+        src="/headphones.png"
+        alt=""
+        width={78}
+        height={77}
+        className="h-auto w-[78px] -rotate-6"
+      />
+      <span className="flex-1">
+        <span className="block text-xl leading-[30px] font-bold">
+          ให้ <span className="font-head font-normal">HR</span> ติดต่อกลับ
+        </span>
+        <span className="block text-[15px] leading-[23px]">
+          ภายใน 2 วันทำการ
+        </span>
+      </span>
+      {ring}
+    </Link>
   );
 }
 
@@ -66,12 +98,17 @@ export function Done({
         </h1>
         <p className="mt-1">
           {low
-            ? "คำตอบไม่ผูกกับชื่อของคุณ ถ้าอยากให้มีคนอยู่ข้าง ๆ โทรหาสายด่วนได้เลย"
+            ? "คำตอบไม่ผูกกับชื่อของคุณ ถ้าอยากให้มีคนอยู่ข้าง ๆ เลือกทางไหนก็ได้"
             : `คำตอบไม่ผูกกับชื่อของคุณ ${nextRound(nextOpens)}`}
         </p>
       </div>
-      {low && <HotlineCard />}
-      <div className="mt-auto">
+      {low && (
+        <div className="-mx-2.5 flex flex-col">
+          <HotlineCard />
+          <SupportCard />
+        </div>
+      )}
+      <div className="mt-auto flex flex-col items-center gap-1">
         {onClose ? (
           <button type="button" className={buttonClass} onClick={onClose}>
             {label}
@@ -79,6 +116,11 @@ export function Done({
         ) : (
           <Link href="/" className={buttonClass}>
             {label}
+          </Link>
+        )}
+        {!low && (
+          <Link href="/care/support" className={quietButton}>
+            อยากคุยกับ HR
           </Link>
         )}
       </div>
