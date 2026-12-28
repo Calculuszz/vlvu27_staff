@@ -65,3 +65,61 @@
     @apply bg-ground font-sans leading-7 font-medium text-ink;
   }
 }
+
+/*
+ * Paper and fabric surfaces from the Figma components. Each picture is stretched
+ * from its corners, so a surface can take any size from about 60px.
+ */
+@utility surface-paper {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-white.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-paper-sun {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-sun.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-slip {
+  border: 1px solid transparent;
+  border-image: url("/textures/slip.png") 60 fill / 14px stretch;
+}
+
+/* Stitches mean it can be pressed. Use the main label once per page. */
+@utility surface-label-main {
+  border: 1px solid transparent;
+  border-image: url("/textures/label-care.png") 40 44 fill / 20px 22px round
+    stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-label-plain {
+  border: 1px solid transparent;
+  border-image: url("/textures/label-plain.png") 40 44 fill / 20px 22px round
+    stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-outline {
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background-clip: padding-box;
+  border-image: url("/textures/outline.png") 34 / 17px round stretch;
+
+  &:focus-visible {
+    border-image-source: url("/textures/outline-focus.png");
+  }
+  &[aria-invalid="true"] {
+    border-image-source: url("/textures/outline-error.png");
+  }
+  &:disabled {
+    border-image-source: url("/textures/outline-disabled.png");
+  }
+}
+
+@utility texture-care {
+  background-image: url("/textures/page-care.png");
+  background-size: 600px 210px;
+}
