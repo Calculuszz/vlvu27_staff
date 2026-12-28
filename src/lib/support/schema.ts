@@ -37,3 +37,11 @@ export const supportInput = z.object({
 export type SupportInput = z.infer<typeof supportInput>;
 /** What the form holds before every choice is made. */
 export type SupportDraft = Partial<SupportInput>;
+
+/** What HR can do with a request. Mirrors update_support_request. */
+export const supportStep = z.object({
+  id: z.uuid(),
+  step: z.enum(["take", "contacted", "waiting", "close"]),
+});
+
+export type SupportStep = z.infer<typeof supportStep>;

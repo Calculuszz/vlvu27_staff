@@ -121,6 +121,36 @@ const nextStep = {
   instagram: "ติดต่อกลับทาง IG",
 };
 
+function Progress({ request }: { request: OpenRequest }) {
+  const { requested, opened, contacted, overdue, due, channel } = request;
+  return (
+    <ol className="relative -mx-1 mt-8 flex flex-col gap-3.5 px-5 py-6 surface-paper">
+      <Step done title="ส่งคำขอแล้ว">
+        {requested}
+      </Step>
+      {opened && (
+        <Step done title="HR เปิดอ่านแล้ว">
+          {opened}
+        </Step>
+      )}
+      {overdue && (
+        <Step done title="ขึ้นเตือน HR คนสำรองแล้ว">
+          เพราะเลยกำหนด{due}
+        </Step>
+      )}
+      {contacted ? (
+        <Step done title={nextStep[channel]}>
+          {contacted}
+        </Step>
+      ) : (
+        <Step title={nextStep[channel]}>
+          {overdue ? "ยังรอ HR ติดต่อ" : `ภายใน${due}`}
+        </Step>
+      )}
+    </ol>
+  );
+}
+
 function Status({
   request,
   focus,
@@ -153,9 +183,19 @@ function Status({
         <div className="absolute -top-3 -right-16 -bottom-6 left-[122px] rotate-4 surface-paper-lilac" />
         <div className="relative">
           <Title focus={focus}>
-            {hr} กำลังดูแล
-            <br />
-            คำขอของคุณ
+            {request.overdue ? (
+              <>
+                {hr} ติดต่อ
+                <br />
+                ช้ากว่ากำหนด
+              </>
+            ) : (
+              <>
+                {hr} กำลังดูแล
+                <br />
+                คำขอของคุณ
+              </>
+            )}
           </Title>
         </div>
         <Image
@@ -167,14 +207,13 @@ function Status({
           className={`${sticker} -mr-2 w-[140px] min-w-0 shrink`}
         />
       </div>
-      <ol className="relative -mx-1 mt-8 flex flex-col gap-3.5 px-5 py-6 surface-paper">
-        <Step done title="ส่งคำขอแล้ว">
-          {request.requested}
-        </Step>
-        <Step title={nextStep[request.channel]}>ภายใน{request.due}</Step>
-      </ol>
+      <Progress request={request} />
       <div className="my-8 flex items-center justify-between gap-4">
-        <p className="leading-[25px]">ถ้าเร่งด่วน โทรได้ตลอด 24 ชั่วโมง</p>
+        <p className="leading-[25px]">
+          {request.overdue
+            ? "ถ้ารอไม่ไหว โทรได้เลย ไม่ต้องรอ HR"
+            : "ถ้าเร่งด่วน โทรได้ตลอด 24 ชั่วโมง"}
+        </p>
         <Hotline />
       </div>
       <div className="mt-auto flex flex-col items-center gap-1">

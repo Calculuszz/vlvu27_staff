@@ -16,6 +16,9 @@ const open: OpenRequest = {
   details: "หลังหกโมง",
   requested: "จันทร์ 11 ม.ค.",
   due: "พุธ 13 ม.ค.",
+  opened: null,
+  contacted: null,
+  overdue: false,
 };
 const pick = (name: string) =>
   fireEvent.click(screen.getByRole("radio", { name }));
@@ -111,4 +114,24 @@ test("asks before cancelling a request", async () => {
   press("ยืนยันยกเลิกและลบ");
   await screen.findByRole("heading", { name: "ยกเลิกคำขอแล้ว" });
   expect(cancelSupportRequest).toHaveBeenCalledOnce();
+});
+
+test("says when HR has read the request and got in touch", () => {
+  render(
+    <Support
+      request={{ ...open, opened: "อังคาร 12 ม.ค.", contacted: "พุธ 13 ม.ค." }}
+    />,
+  );
+  expect(screen.getByText("HR เปิดอ่านแล้ว")).toBeInTheDocument();
+  expect(screen.getAllByAltText("เสร็จแล้ว")).toHaveLength(3);
+  expect(screen.queryByAltText("รออยู่")).not.toBeInTheDocument();
+});
+
+test("admits it when HR is late", () => {
+  render(<Support request={{ ...open, overdue: true }} />);
+  expect(
+    screen.getByRole("heading", { name: /ช้ากว่ากำหนด/ }),
+  ).toBeInTheDocument();
+  expect(screen.getByText("เพราะเลยกำหนดพุธ 13 ม.ค.")).toBeInTheDocument();
+  expect(screen.getByText(/ไม่ต้องรอ HR/)).toBeInTheDocument();
 });

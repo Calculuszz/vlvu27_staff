@@ -11,7 +11,8 @@ create function pg_temp.sign_in(n integer, roles text[] default '{staff}') retur
   )::text, true);
 $$;
 
-insert into auth.users (id) values (pg_temp.id(1)), (pg_temp.id(2)), (pg_temp.id(3));
+insert into auth.users (id) values (pg_temp.id(1)), (pg_temp.id(2)), (pg_temp.id(3)), (pg_temp.id(4));
+insert into private.support_handlers values ('main', pg_temp.id(3), 'Main'), ('backup', pg_temp.id(4), 'Backup');
 
 -- Signed out
 set local role anon;
@@ -37,13 +38,13 @@ update public.support_requests set requested_at = '2027-01-08 18:00+07';
 set local role authenticated;
 select lives_ok($$ select public.request_support('unsure', 'line', 'someone', ' ') $$, 'the request can be changed');
 select results_eq(
-  'select * from public.my_support_request()',
+  'select topic, channel, contact, details, requested_on, due_on from public.my_support_request()',
   $$ values ('unsure', 'line', 'someone', null::text, '2027-01-08'::date, '2027-01-12'::date) $$,
   'changing keeps the date, and HR has two working days from a Friday'
 );
 select is_empty('select * from public.support_requests', 'the table itself cannot be read');
 
--- Someone else, even an admin, until HR has a page of their own
+-- Someone else, even an admin
 reset role;
 select pg_temp.sign_in(2, '{staff,care_admin}');
 set local role authenticated;
@@ -72,7 +73,7 @@ select results_eq(
 );
 select columns_are(
   'public', 'support_requests',
-  array['id', 'user_id', 'topic', 'channel', 'contact', 'details', 'requested_at', 'closed_at'],
+  array['id', 'user_id', 'topic', 'channel', 'contact', 'details', 'requested_at', 'closed_at', 'updated_at', 'taken_by', 'contacted_at'],
   'nothing points to a Mood Check answer or an anonymous message'
 );
 

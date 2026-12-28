@@ -2,20 +2,8 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { dayName } from "./days";
 import { channels, topics } from "./schema";
-
-const dayFormat = new Intl.DateTimeFormat("th-TH", {
-  weekday: "long",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-/** "จันทร์ 11 ม.ค." */
-function dayName(date: string) {
-  const parts = dayFormat.formatToParts(new Date(date));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value;
-  return `${part("weekday")?.replace(/^วัน/, "")} ${part("day")} ${part("month")}`;
-}
 
 const openRequest = z
   .object({
@@ -25,18 +13,37 @@ const openRequest = z
     details: z.string().nullable(),
     requested_on: z.string(),
     due_on: z.string(),
+    opened_on: z.string().nullable(),
+    contacted_on: z.string().nullable(),
+    overdue: z.boolean(),
   })
-  .transform(({ requested_on, due_on, details, ...request }) => ({
-    ...request,
-    details: details ?? "",
-    requested: dayName(requested_on),
-    due: dayName(due_on),
-  }));
+  .transform(
+    ({
+      requested_on,
+      due_on,
+      opened_on,
+      contacted_on,
+      details,
+      ...request
+    }) => ({
+      ...request,
+      details: details ?? "",
+      requested: dayName(requested_on),
+      due: dayName(due_on),
+      opened: opened_on && dayName(opened_on),
+      contacted: contacted_on && dayName(contacted_on),
+    }),
+  );
 
 export type OpenRequest = z.infer<typeof openRequest>;
 
-/** Returns "signed-out", or null when this person has no open request. */
-export async function getMySupportRequest() {
+/**
+ * Returns "signed-out", null when this person has no open request, or
+ * "not-ready" when they have none and nobody in HR could answer a new one.
+ */
+export async function getMySupportRequest(): Promise<
+  OpenRequest | "signed-out" | "not-ready" | null
+> {
   // Supabase compares the session's expiry with the clock.
   await io();
   const supabase = await createClient();
@@ -50,5 +57,13 @@ export async function getMySupportRequest() {
   if (!parsed.success) {
     throw new Error("my_support_request returned unknown data");
   }
-  return parsed.data[0] ?? null;
+  return parsed.data[0] ?? ((await isSupportReady()) ? null : "not-ready");
+}
+
+/** Whether both people in HR who answer requests are set up. */
+export async function isSupportReady() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("support_is_ready");
+  if (error) throw new Error(`support_is_ready failed: ${error.code}`);
+  return data === true;
 }

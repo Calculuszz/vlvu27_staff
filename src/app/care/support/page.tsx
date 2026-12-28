@@ -16,6 +16,14 @@ async function MySupport() {
       </Notice>
     );
   }
+  if (request === "not-ready") {
+    return (
+      <Notice title="ยังไม่เปิดรับคำขอ" picture={<Hotline className="self-end" />}>
+        ตอนนี้ยังไม่มี HR ที่รับเรื่องครบ 2 คน เราเลยยังไม่เปิดให้ส่ง
+        เพื่อไม่ให้คำขอของคุณค้างโดยไม่มีใครเห็น ถ้าอยากคุยตอนนี้โทร 1323 ได้ตลอด 24 ชั่วโมง
+      </Notice>
+    );
+  }
   return <Support request={request} />;
 }
 

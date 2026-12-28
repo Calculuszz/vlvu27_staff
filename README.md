@@ -114,6 +114,24 @@ Step 4 needs the following values under **Settings > Secrets and variables > Act
 
 Do not edit a migration after it has been merged. Add a new one instead.
 
+## Who Answers Requests to HR
+
+Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
+
+Both people need to have signed in once. Then run this in the SQL editor of the Supabase dashboard, with their real details. Never commit those.
+
+```sql
+begin;
+delete from private.support_handlers;
+insert into private.support_handlers (duty, user_id, name)
+select 'main', id, 'Name to show' from auth.users where email = 'main@example.com';
+insert into private.support_handlers (duty, user_id, name)
+select 'backup', id, 'Name to show' from auth.users where email = 'backup@example.com';
+commit;
+```
+
+The backup sees a notice on the home page when a request has waited more than two working days. Public holidays count as working days. Nothing is sent by email or LINE.
+
 ## Project Structure
 
 ```text

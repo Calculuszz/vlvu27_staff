@@ -9,9 +9,10 @@ const pages = [
   { segment: "surveys", name: "แบบสอบถาม" },
   { segment: "results", name: "ผลสรุป" },
   { segment: "feedback", name: "ความเห็นนิรนาม" },
+  { segment: "support", name: "คำขอคุยกับ HR" },
 ];
 /** Pages that are not built yet. Move each to `pages` when it exists. */
-const upcoming = ["คำขอคุยกับ HR", "คำขอบคุณ", "You Said, We Did"];
+const upcoming = ["คำขอบคุณ", "You Said, We Did"];
 
 function Links({ current }: { current: string | null }) {
   return (
