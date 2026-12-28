@@ -18,6 +18,12 @@ beforeEach(() => {
   render(<FeedbackForm pass={pass} />);
 });
 
+test("says what is kept before sending", () => {
+  expect(screen.getByRole("region", { name: "ก่อนส่ง" })).toHaveTextContent(
+    /ไม่เก็บชื่อ อีเมล หรือเวลาส่งไว้กับข้อความ/,
+  );
+});
+
 test("sends the message and its category, then says it arrived", async () => {
   write("อยากให้ประชุมเริ่มตรงเวลา");
   fireEvent.click(screen.getByRole("radio", { name: "งานและเวลา" }));

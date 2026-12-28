@@ -203,5 +203,6 @@ Anonymous answers must stay anonymous, including in the database and logs. Pleas
 - Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
 - Keep what people type in a Mood Check in `private.survey_texts`, never next to their department or their other answers.
 - Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
+- The notice above each form (`src/app/care/privacy.tsx`) says what is kept, who sees it and for how long. Change it together with the code it describes, and have HR approve the text.
 - Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
 - Never commit `.env.local` or any secret key.

@@ -16,6 +16,7 @@ import {
 import { imageUrl } from "@/lib/surveys/image-url";
 import type { Question } from "@/lib/surveys/schema";
 import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
+import { PrivacyNotice } from "../privacy";
 import { Chip, focusRing, quietButton } from "../ui";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";
@@ -326,11 +327,13 @@ export function MoodCheckForm({
 
       <div className="mt-auto flex flex-col items-center">
         {last && (
-          <p className="mb-3 text-center text-sm leading-[22px]">
-            คำตอบไม่ผูกกับชื่อของคุณ แต่เราเก็บฝ่ายไว้กับข้อที่เลือกและแสดงผลแยกตามฝ่าย
-            ถ้ามีคนตอบน้อย ผู้ดูแลอาจเดาได้ว่าเป็นคำตอบของใคร ส่วนข้อความที่พิมพ์เก็บแยกไว้
-            ไม่ผูกกับฝ่ายหรือข้ออื่น ส่งแล้วแก้ไม่ได้
-          </p>
+          <>
+            <PrivacyNotice
+              form="moodCheck"
+              className="-mx-2 mb-3 self-stretch px-6"
+            />
+            <p className="mb-3 text-sm leading-[22px]">ส่งแล้วแก้ไม่ได้</p>
+          </>
         )}
         <button
           type="submit"

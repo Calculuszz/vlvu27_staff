@@ -63,6 +63,9 @@ test("sends the answers, leaving out what was skipped", async () => {
   show();
   expect(screen.getByText("ปิดรับวันศุกร์ที่ 8 ม.ค. 18.00 น.")).toBeInTheDocument();
   answerTo("เต็มเปี่ยม");
+  const notice = screen.getByRole("region", { name: "ก่อนส่ง" });
+  expect(notice).toHaveTextContent(/ฝ่ายของคุณ/);
+  expect(notice).toHaveTextContent(/อาจเดาได้/);
   press("ส่งคำตอบ");
 
   // The focus moves just after the heading appears.
