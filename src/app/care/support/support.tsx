@@ -59,7 +59,7 @@ function Sent({ onShow }: { onShow: () => void }) {
         <Hotline />
       </div>
       <div className="mt-auto flex flex-col items-center gap-1">
-        <Link href="/" className={`${mainButton} w-full`}>
+        <Link href="/care" className={`${mainButton} w-full`}>
           กลับไปหน้าแรก
         </Link>
         <button type="button" className={quietButton} onClick={onShow}>
@@ -79,7 +79,7 @@ function Cancelled({ onAgain }: { onAgain: () => void }) {
         <p>เราลบข้อมูลที่คุณส่งไว้แล้ว อยากคุยเมื่อไรก็ส่งใหม่ได้เสมอ</p>
       </div>
       <div className="mt-auto flex flex-col items-center gap-1">
-        <Link href="/" className={`${mainButton} w-full`}>
+        <Link href="/care" className={`${mainButton} w-full`}>
           กลับไปหน้าแรก
         </Link>
         <button type="button" className={quietButton} onClick={onAgain}>
