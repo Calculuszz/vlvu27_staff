@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { DeletionReminder } from "./admin/deletion/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
 
@@ -10,6 +11,9 @@ export default function Home() {
       <p className="text-ink-muted">โปรเจกต์พร้อมเริ่มพัฒนาแล้ว</p>
       <Suspense>
         <SupportReminder />
+      </Suspense>
+      <Suspense>
+        <DeletionReminder />
       </Suspense>
       <Link
         href="/care"

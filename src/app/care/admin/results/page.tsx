@@ -136,7 +136,11 @@ function QuestionCard({
       ) : texts.length > 0 ? (
         <Texts texts={texts} />
       ) : (
-        <p>รอบนี้ไม่มีใครเขียนข้อนี้</p>
+        <p>
+          {answered > 0
+            ? `มีคนเขียน ${answered} คน ข้อความถูกลบตามกำหนดแล้ว`
+            : "รอบนี้ไม่มีใครเขียนข้อนี้"}
+        </p>
       )}
       {notes.length > 0 && (
         <p className="text-sm leading-[22px] text-ink-muted">
