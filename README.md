@@ -150,7 +150,7 @@ Pictures are drawn again in the browser before sending, which removes the place,
 
 ## Who Deletes Mental Health Data
 
-Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
+Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Only these two see a link to it in the Mental Health Admin menu. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
 
 | Data                                      | Due                                                                    |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
