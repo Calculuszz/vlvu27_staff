@@ -30,8 +30,9 @@ insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions
     {"id": "q2", "type": "choice", "prompt": "Why?", "required": false, "multiple": false,
      "options": [{"id": "a", "label": "Work"}, {"id": "b", "label": "อื่น ๆ"}]}]'
 );
-insert into public.survey_responses (survey_id, answers) values (pg_temp.id(1),
-  '{"q1": "My commute from the far side of town takes hours", "q2": "b", "q2:other": "Looking after my little brother"}');
+insert into private.survey_texts (survey_id, question_id, body) values
+  (pg_temp.id(1), 'q1', 'My commute from the far side of town takes hours'),
+  (pg_temp.id(1), 'q2', 'Looking after my little brother');
 insert into public.support_requests (user_id, topic, channel, contact, details)
 values (pg_temp.id(8), 'mind', 'line', 'example', 'I would rather talk after six in the evening');
 insert into public.thanks (id, recipient_id, message)

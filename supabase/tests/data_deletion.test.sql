@@ -30,9 +30,10 @@ insert into public.survey_participants select pg_temp.id(1), pg_temp.id(n) from 
 insert into public.survey_participants values (pg_temp.id(2), pg_temp.id(1));
 insert into public.survey_reminders (survey_id, user_id, shown_on) values (pg_temp.id(1), pg_temp.id(3), pg_temp.today() - 10);
 insert into public.survey_responses (survey_id, answers, department) values
-  (pg_temp.id(1), '{"q":4,"t":"Typed words"}', 'Workshop'),
+  (pg_temp.id(1), '{"q":4}', 'Workshop'),
   (pg_temp.id(1), '{"q":2}', null),
   (pg_temp.id(2), '{"q":5}', null);
+insert into private.survey_texts (survey_id, question_id, body) values (pg_temp.id(1), 't', 'Typed words');
 insert into public.feedback (id, message) values (gen_random_uuid(), 'A message');
 
 -- Two requests were closed 30 days ago, one 29 days ago, and one is open.
@@ -133,7 +134,7 @@ select results_eq(
 );
 select results_eq('select kind from public.list_deletion_items()', $$ values ('participants'), ('requests') $$, 'the set is done until something new comes in');
 reset role;
-select is((select count(*) from public.survey_responses) + (select count(*) from public.feedback), 0::bigint, 'no answer or message is left');
+select is((select count(*) from public.survey_responses) + (select count(*) from private.survey_texts) + (select count(*) from public.feedback), 0::bigint, 'no answer, text or message is left');
 select results_eq('select contact from public.support_requests', $$ values ('three') $$, 'a request closed during the project waits for its own day');
 select is_empty($$ select * from private.survey_summaries k where k::text like '%Typed%' $$, 'the summary holds nothing that people typed');
 
