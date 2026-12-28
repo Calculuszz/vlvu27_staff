@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-/** Shown in every state of this page: a request here is not for emergencies. */
+/** For pages where people look for help: nothing here is for emergencies. */
 export function Hotline({ className = "" }: { className?: string }) {
   return (
     <a

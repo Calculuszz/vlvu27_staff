@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { logger } from "@/lib/logger";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { MoodCheckCard } from "./mood-check/card";
+import { Hotline } from "./support/ui";
 import { arrow, CarePage, sticker } from "./ui";
 
 export const metadata: Metadata = { title: "Mental Health | Vid Luv Vid U" };
@@ -68,10 +69,21 @@ export default function CareHome() {
       title={<span className="font-head font-normal">Mental Health</span>}
       back={{ href: "/", label: "กลับไปหน้าแรก" }}
     >
-      <h1 className="-mt-4 text-[30px] leading-[44px] font-bold">
-        เล่าได้ทุกเรื่อง
-      </h1>
-      <p>ไม่จำเป็นต้องเป็นเรื่องงาน เรื่องเล็กแค่ไหนก็เล่าได้ เลือกแบบที่คุณสบายใจ</p>
+      <div className="flex items-start justify-between gap-2">
+        {/* The label reads as one phrase, without a space at the line break. */}
+        <h1
+          aria-label="เล่าได้ทุกเรื่อง"
+          className="text-[34px] leading-[48px] font-bold max-[360px]:text-[28px]"
+        >
+          เล่าได้
+          <br />
+          ทุกเรื่อง
+        </h1>
+        <Hotline className="-mr-[42px]! max-[360px]:-mr-8! min-[480px]:-mr-2.5!" />
+      </div>
+      <p className="mt-3">
+        ไม่จำเป็นต้องเป็นเรื่องงาน เรื่องเล็กแค่ไหนก็เล่าได้ เลือกแบบที่คุณสบายใจ
+      </p>
 
       <ul className="-mx-2.5 mt-3 flex flex-col">
         <li>
@@ -151,19 +163,6 @@ export default function CareHome() {
         </MenuRow>
       </ul>
 
-      <a href="tel:1323" className="mt-4 flex items-center gap-3 text-[15px]">
-        <Image
-          src="/icons/phone.svg"
-          alt=""
-          width={26}
-          height={26}
-          className="shrink-0"
-        />
-        <span className="leading-[24.5px]">
-          <span className="block text-base font-bold">ไม่ไหวแล้ว โทร 1323</span>
-          สายด่วนสุขภาพจิต เพราะที่นี่ไม่ใช่ช่องทางฉุกเฉิน
-        </span>
-      </a>
       <p className="mt-4 flex items-start gap-3 text-[15px] leading-[24.5px]">
         <Image
           src="/icons/info.svg"
@@ -172,7 +171,7 @@ export default function CareHome() {
           height={26}
           className="shrink-0"
         />
-        หน้านี้มีไว้ให้เช็กใจตัวเองและหาคนคุยด้วย ไม่ใช่เครื่องมือวินิจฉัยโรค
+        หน้านี้มีไว้ให้เช็กใจตัวเองและหาคนคุยด้วย ไม่ใช่ช่องทางฉุกเฉิน และไม่ใช่เครื่องมือวินิจฉัยโรค
       </p>
     </CarePage>
   );
