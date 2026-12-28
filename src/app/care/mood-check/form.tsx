@@ -9,8 +9,8 @@ import {
   pickedBattery,
   type SurveyAnswers,
 } from "@/lib/surveys/answers";
+import { imageUrl } from "@/lib/surveys/image-url";
 import type { Question } from "@/lib/surveys/schema";
-import { imageUrl } from "../admin/surveys/image-picker";
 import { ErrorText, mainButton } from "../admin/surveys/ui";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";

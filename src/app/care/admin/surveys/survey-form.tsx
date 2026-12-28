@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useId, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { imageUrl } from "@/lib/surveys/image-url";
 import {
   MAX_OPTIONS,
   MAX_QUESTIONS,
@@ -14,7 +15,7 @@ import {
   surveyInput,
 } from "@/lib/surveys/schema";
 import { saveSurvey } from "./actions";
-import { ImagePicker, imageUrl } from "./image-picker";
+import { ImagePicker } from "./image-picker";
 import { ErrorText, mainButton, PageHeader, plainButton, Tag } from "./ui";
 
 const typeLabels: Record<QuestionType, string> = {

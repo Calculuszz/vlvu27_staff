@@ -63,7 +63,9 @@ test("sends the answers, leaving out what was skipped", async () => {
   answerTo("เต็มเปี่ยม");
   press("ส่งคำตอบ");
 
-  expect(await screen.findByText(/ขอบคุณที่เช็กอิน/)).toHaveFocus();
+  // The focus moves just after the heading appears.
+  const heading = await screen.findByText(/ขอบคุณที่เช็กอิน/);
+  await waitFor(() => expect(heading).toHaveFocus());
   expect(screen.getByText(/รอบหน้าเปิด 18 ม.ค./)).toBeInTheDocument();
   expect(submitMoodCheck).toHaveBeenCalledWith("round", {
     mood: "high",
