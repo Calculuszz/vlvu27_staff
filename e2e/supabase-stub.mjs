@@ -36,6 +36,18 @@ const answers = {
       signed_in: false,
     },
   ],
+  list_missions_admin: () =>
+    ["open", "scheduled", "draft", "closed"].map((status, index) => ({
+      id: `00000000-0000-0000-0000-00000000000${index}`,
+      title: "A mission with a title that is long enough for two lines",
+      details: "Meet up",
+      kind: "weekly",
+      week_no: index + 1,
+      starts_on: "2027-01-11",
+      ends_on: "2027-01-17",
+      status,
+      confirmed: status === "open",
+    })),
   list_staff_roles: () => [
     {
       id: "1",
