@@ -98,6 +98,9 @@ async function Rounds({
         </ul>
       )}
       <p className="mt-6 text-sm text-ink-muted">
+        ระบบสร้างรอบถัดไปให้ทุก 2 สัปดาห์ โดยใช้คำถามเดิม แก้คำถามหรือวันที่ได้ก่อนรอบเปิด
+      </p>
+      <p className="mt-2 text-sm text-ink-muted">
         ระบบนับเฉพาะจำนวนผู้ตอบ และไม่แสดงว่าใครตอบ
       </p>
     </>

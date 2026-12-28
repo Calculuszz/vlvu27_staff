@@ -5,6 +5,8 @@ import "./src/env";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // `next dev` would print what people answer in Mood Check.
+  logging: { serverFunctions: false },
   // Only the Docker image needs the standalone server; `next start` does not support it.
   output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   turbopack: {

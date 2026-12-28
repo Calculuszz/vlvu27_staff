@@ -123,3 +123,22 @@
   background-image: url("/textures/page-care.png");
   background-size: 600px 210px;
 }
+
+@utility surface-paper-mist {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-mist.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+@utility surface-paper-lilac {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-lilac.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+/* A chosen chip. Chips that are not chosen use the plain label. */
+@utility surface-label-sun {
+  border: 1px solid transparent;
+  border-image: url("/textures/label-sun.png") 40 44 fill / 20px 22px round
+    stretch;
+}

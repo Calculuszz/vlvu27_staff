@@ -1,0 +1,104 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import type { Question } from "@/lib/surveys/schema";
+import { submitMoodCheck } from "./actions";
+import { MoodCheckForm } from "./form";
+
+vi.mock("./actions", () => ({ submitMoodCheck: vi.fn() }));
+
+const questions: Question[] = [
+  {
+    id: "mood",
+    type: "image",
+    prompt: "วันนี้แบตเหลือเท่าไร",
+    required: true,
+    options: [
+      { id: "low", label: "แบตหมด", image: "battery-1" },
+      { id: "high", label: "เต็มเปี่ยม", image: "battery-5" },
+    ],
+  },
+  {
+    id: "why",
+    type: "choice",
+    prompt: "อะไรใช้แบตไปมากที่สุด",
+    required: true,
+    multiple: true,
+    options: [
+      { id: "work", label: "งาน" },
+      { id: "study", label: "เรียน" },
+    ],
+  },
+  { id: "text", type: "text", prompt: "อยากบอกอะไรไหม", required: false },
+];
+
+function show() {
+  render(
+    <MoodCheckForm
+      id="round"
+      questions={questions}
+      closes="วันศุกร์ที่ 8 ม.ค. 18.00 น."
+      nextOpens="18 ม.ค."
+    />,
+  );
+}
+const choose = (role: "radio" | "checkbox", name: string) =>
+  fireEvent.click(screen.getByRole(role, { name }));
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
+function answerTo(mood: string) {
+  choose("radio", mood);
+  press("ข้อต่อไป");
+  choose("checkbox", "งาน");
+  choose("checkbox", "เรียน");
+  choose("checkbox", "งาน");
+  press("ข้อต่อไป");
+}
+
+beforeEach(() => vi.mocked(submitMoodCheck).mockReset());
+
+test("sends the answers, leaving out what was skipped", async () => {
+  show();
+  expect(screen.getByText("ปิดรับวันศุกร์ที่ 8 ม.ค. 18.00 น.")).toBeInTheDocument();
+  answerTo("เต็มเปี่ยม");
+  press("ส่งคำตอบ");
+
+  expect(await screen.findByText(/ขอบคุณที่เช็กอิน/)).toHaveFocus();
+  expect(screen.getByText(/รอบหน้าเปิด 18 ม.ค./)).toBeInTheDocument();
+  expect(submitMoodCheck).toHaveBeenCalledWith("round", {
+    mood: "high",
+    why: ["study"],
+  });
+});
+
+test("offers the hotline after an empty battery", async () => {
+  show();
+  answerTo("แบตหมด");
+  press("ส่งคำตอบ");
+  expect(await screen.findByRole("link", { name: /1323/ })).toHaveAttribute(
+    "href",
+    "tel:1323",
+  );
+});
+
+test("asks for a required answer and keeps answers when going back", () => {
+  show();
+  press("ข้อต่อไป");
+  expect(screen.getByRole("alert")).toHaveTextContent("เลือกคำตอบก่อน");
+  choose("radio", "แบตหมด");
+  press("ข้อต่อไป");
+  press("ข้อก่อนหน้า");
+  expect(screen.getByRole("radio", { name: "แบตหมด" })).toBeChecked();
+});
+
+test("keeps the answers when sending fails", async () => {
+  vi.mocked(submitMoodCheck).mockRejectedValueOnce(new Error("offline"));
+  show();
+  answerTo("แบตหมด");
+  press("ส่งคำตอบ");
+  await waitFor(() =>
+    expect(screen.getByRole("alert")).toHaveTextContent("เชื่อมต่อไม่ได้"),
+  );
+  press("ส่งคำตอบ");
+  await waitFor(() => expect(submitMoodCheck).toHaveBeenCalledTimes(2));
+});
