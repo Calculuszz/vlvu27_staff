@@ -7,12 +7,14 @@ create function pg_temp.id(n integer) returns uuid language sql as $$
 $$;
 create function pg_temp.submit(person integer, answers jsonb) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object(
-    'role', 'authenticated', 'sub', pg_temp.id(person), 'app_metadata', '{"department":"Workshop"}'::json
+    'role', 'authenticated', 'sub', pg_temp.id(person)
   )::text, true);
   select public.submit_survey(pg_temp.id(2), answers);
 $$;
 
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 3) n;
+insert into private.staff (student_id, department, user_id)
+select (6500000000 + n)::text, 'Workshop', pg_temp.id(n) from generate_series(1, 3) n;
 insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions) values (
   pg_temp.id(2), 2, current_date - 7, current_date + 7, '18:00',
   '[{"id":"mood","type":"score","prompt":"Mood?","required":true,"max":5},
@@ -47,7 +49,8 @@ select is_empty(
 );
 
 update public.surveys set closes_on = current_date - 1;
-select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["care_admin"]}}', true);
+insert into private.staff_roles select id, 'care_admin' from private.staff where user_id = pg_temp.id(3);
+select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(3))::text, true);
 set local role authenticated;
 select is(
   (select results from public.survey_results() where round = 2),

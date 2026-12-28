@@ -9,10 +9,13 @@ create function pg_temp.save(n integer, heard text, done text, publish boolean, 
 returns text language sql as $$
   select format('select public.save_change(%L, %L, %L, %L, %L)', pg_temp.id(n), heard, done, publish, confirmed);
 $$;
-create function pg_temp.sign_in(roles text[]) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object(
-    'role', 'authenticated', 'sub', pg_temp.id(9), 'app_metadata', json_build_object('roles', roles)
-  )::text, true);
+-- Signs in one person on the Staff list. Runs as the owner, who may write to it.
+create function pg_temp.sign_in(roles text[]) returns text language sql security definer as $$
+  insert into auth.users (id) values (pg_temp.id(9)) on conflict do nothing;
+  insert into private.staff (student_id, user_id) values ('6500000009', pg_temp.id(9)) on conflict do nothing;
+  delete from private.staff_roles r using private.staff s where s.id = r.staff_id and s.user_id = pg_temp.id(9);
+  insert into private.staff_roles select s.id, unnest(roles) from private.staff s where s.user_id = pg_temp.id(9);
+  select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(9))::text, true);
 $$;
 
 insert into public.feedback (id, message) values
@@ -48,14 +51,14 @@ select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), '4250
 -- Staff
 reset role;
 set local role authenticated;
-select pg_temp.sign_in(array['staff']);
+select pg_temp.sign_in('{}');
 select throws_ok('select * from public.list_changes()', '42501', null, 'Staff cannot list drafts');
 select throws_ok(pg_temp.save(1, 'a', 'b', true, true), '42501', null, 'Staff cannot publish');
 select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), '42501', null, 'Staff cannot delete');
 select throws_ok('select * from public.changes', '42501', null, 'Staff cannot read the table itself');
 
 -- Mental Health admins
-select pg_temp.sign_in(array['staff', 'care_admin']);
+select pg_temp.sign_in('{care_admin}');
 select lives_ok(pg_temp.save(1, '  Rooms are noisy ', '', false, false), 'a draft can be half written');
 select throws_ok(pg_temp.save(2, ' ', '', false, false), '22023', null, 'an empty draft is refused');
 select throws_ok(pg_temp.save(2, repeat('a', 501), 'b', false, false), '22023', null, 'a text that is too long is refused');
@@ -81,7 +84,7 @@ update public.changes set published_at = now() - interval '1 day' where id = pg_
 set local role authenticated;
 select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors since May', true, true), 'a published summary can be corrected');
 
-select pg_temp.sign_in(array['staff']);
+select pg_temp.sign_in('{}');
 select results_eq(
   'select id, heard, done from public.published_changes()',
   $$ values
@@ -90,7 +93,7 @@ select results_eq(
   'Staff read what is published, newest first, and a correction keeps its place'
 );
 
-select pg_temp.sign_in(array['care_admin']);
+select pg_temp.sign_in('{care_admin}');
 select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), 'P0002', null, 'a published summary cannot be deleted');
 select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', false, false), 'a published summary can be taken down');
 select results_eq(

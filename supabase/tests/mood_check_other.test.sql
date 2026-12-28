@@ -29,8 +29,11 @@ from (values ('{"why":["other"]}'::jsonb), ('{"why":["work","other"]}'), ('{"why
 insert into private.survey_texts (survey_id, question_id, body)
 select '00000000-0000-0000-0000-000000000001', 'why', body from unnest(array['b', 'a']) body;
 
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000ad');
+insert into private.staff (student_id, user_id) values ('6500000099', '00000000-0000-0000-0000-0000000000ad');
+insert into private.staff_roles select id, 'care_admin' from private.staff where user_id = '00000000-0000-0000-0000-0000000000ad';
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad"}', true);
 set local role authenticated;
-select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["care_admin"]}}', true);
 select is(
   (select results -> 'why' from public.survey_results()),
   '{"answered": 3, "counts": {"work": 1, "other": 3}, "texts": ["a", "b"]}'::jsonb,

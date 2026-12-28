@@ -18,9 +18,13 @@ values (
   pg_temp.questions('How are you?')
 );
 
--- Staff
+-- Another admin
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000ad');
+insert into private.staff (student_id, user_id) values ('6500000099', '00000000-0000-0000-0000-0000000000ad');
+insert into private.staff_roles select id, 'buddy_admin' from private.staff where user_id = '00000000-0000-0000-0000-0000000000ad';
+-- Nobody can give themselves a role: neither kind of metadata counts.
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad","app_metadata":{"roles":["care_admin"]},"user_metadata":{"roles":["care_admin"]}}', true);
 set local role authenticated;
-select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["staff","buddy_admin"]},"user_metadata":{"roles":["care_admin"]}}', true);
 
 select throws_ok('select * from public.list_surveys()', '42501', null, 'other roles cannot list surveys');
 select throws_ok(
@@ -37,7 +41,10 @@ select throws_ok(
 );
 
 -- Mental Health admin
-select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["care_admin"]}}', true);
+reset role;
+insert into private.staff_roles select id, 'care_admin' from private.staff;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad"}', true);
+set local role authenticated;
 
 select results_eq(
   'select round, status, question_count, response_count from public.list_surveys()',

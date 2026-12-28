@@ -5,14 +5,17 @@ select plan(37);
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
 $$;
-create function pg_temp.sign_in(n integer, roles text[] default '{staff}') returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object(
-    'role', 'authenticated', 'sub', pg_temp.id(n), 'app_metadata', json_build_object('roles', roles)
-  )::text, true);
+-- Signs in someone on the Staff list. Runs as the owner, who may write to it.
+create function pg_temp.sign_in(n integer, roles text[] default '{}') returns text language sql security definer as $$
+  insert into private.staff (student_id, user_id) values ((6500000000 + n)::text, pg_temp.id(n)) on conflict do nothing;
+  delete from private.staff_roles r using private.staff s where s.id = r.staff_id and s.user_id = pg_temp.id(n);
+  insert into private.staff_roles select s.id, unnest(roles) from private.staff s where s.user_id = pg_temp.id(n);
+  select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 
 -- 1 and 2 ask, 3 is the main person, 4 the backup, 5 an admin.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 5) n;
+insert into private.staff (student_id, user_id) select (6500000000 + n)::text, pg_temp.id(n) from generate_series(3, 4) n;
 
 -- Before HR has two people
 insert into private.support_handlers values ('main', pg_temp.id(3), 'Main');
@@ -39,7 +42,7 @@ select throws_ok('select * from public.list_support_requests()', '42501', null, 
 reset role;
 select set_config('test.mind', (select id::text from public.support_requests where topic = 'mind'), true);
 select set_config('test.study', (select id::text from public.support_requests where topic = 'study'), true);
-select pg_temp.sign_in(5, '{staff,care_admin}');
+select pg_temp.sign_in(5, '{care_admin}');
 set local role authenticated;
 select is_empty('select * from public.my_support_duty()', 'an admin has no duty');
 select throws_ok('select * from public.list_support_requests()', '42501', null, 'an admin cannot list requests');

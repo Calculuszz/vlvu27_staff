@@ -8,10 +8,12 @@ $$;
 create function pg_temp.today() returns date language sql as $$
   select (now() at time zone 'Asia/Bangkok')::date;
 $$;
-create function pg_temp.sign_in(n integer, roles text[] default '{staff}') returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object(
-    'role', 'authenticated', 'sub', pg_temp.id(n), 'app_metadata', json_build_object('roles', roles)
-  )::text, true);
+-- Signs in someone on the Staff list. Runs as the owner, who may write to it.
+create function pg_temp.sign_in(n integer, roles text[] default '{}') returns text language sql security definer as $$
+  insert into private.staff (student_id, user_id) values ((6500000000 + n)::text, pg_temp.id(n)) on conflict do nothing;
+  delete from private.staff_roles r using private.staff s where s.id = r.staff_id and s.user_id = pg_temp.id(n);
+  insert into private.staff_roles select s.id, unnest(roles) from private.staff s where s.user_id = pg_temp.id(n);
+  select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 
 -- 1 to 4 are Staff, 5 approves, 6 deletes, 7 is a Mental Health admin.
@@ -47,7 +49,7 @@ select id, 'HR', 'line' from public.support_requests where contact = 'one';
 select set_config('test.due', pg_temp.today()::text, true);
 
 -- Who may do what
-select pg_temp.sign_in(7, '{staff,care_admin}');
+select pg_temp.sign_in(7, '{care_admin}');
 set local role authenticated;
 select is_empty('select * from public.my_deletion_duty()', 'other admins have no duty');
 select throws_ok('select * from public.list_deletion_items()', '42501', null, 'they see no list');
@@ -139,7 +141,7 @@ select results_eq('select contact from public.support_requests', $$ values ('thr
 select is_empty($$ select * from private.survey_summaries k where k::text like '%Typed%' $$, 'the summary holds nothing that people typed');
 
 -- The summary
-select pg_temp.sign_in(7, '{staff,care_admin}');
+select pg_temp.sign_in(7, '{care_admin}');
 set local role authenticated;
 select results_eq(
   'select round, response_count, results from public.survey_results()',
