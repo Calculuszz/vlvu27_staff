@@ -8,9 +8,25 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 export default function Home() {
   return (
     <div className="home-gradient">
-      {/* For everyone to see. The admin pages check who may open them. */}
-      <header className="absolute top-4 right-4">
-        {/* Goes to the sign-in page once it exists (VLV-4). */}
+      <header className="absolute inset-x-4 top-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Image
+            src="/logo-kws.png"
+            alt="กวศ."
+            width={30}
+            height={44}
+            className="h-11 w-auto"
+          />
+          <Image
+            src="/logo-smo.png"
+            alt="SMO VIDYA CHULA"
+            width={49}
+            height={44}
+            className="h-11 w-auto"
+          />
+        </div>
+        {/* For everyone to see. The admin pages check who may open them. It goes
+            to the sign-in page once that exists (VLV-4). */}
         <Link
           href="/care/admin/surveys"
           className="flex min-h-11 items-center px-4 text-sm font-bold surface-label-plain"
