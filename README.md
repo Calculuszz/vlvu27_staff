@@ -158,6 +158,7 @@ Nothing is deleted by itself. The head of HR approves each set of data at `/admi
 | Requests to HR                            | 30 days after closing, at most 30 days after the project               |
 | Mood Check answers and anonymous messages | Within 30 days after the project. Only the number of each answer stays |
 | Thank-you messages and their pictures     | Together with the answers                                              |
+| Questions about data, with their answers  | Together with the answers                                              |
 | "You Said, We Did" drafts                 | Together with the answers. Published summaries stay                    |
 
 Set the two people and the last day of the project in the SQL editor of the Supabase dashboard. Both people need to have signed in once, and they cannot be the same person. Never commit their details.
@@ -203,5 +204,7 @@ Anonymous answers must stay anonymous, including in the database and logs. Pleas
 - Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
 - Keep what people type in a Mood Check in `private.survey_texts`, never next to their department or their other answers.
 - Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
+- Questions about data (`/care/data-questions`) keep the account, only to bring the answer back. Admins never see it. Never store which page the person came from.
+- The notice above each form (`src/app/care/privacy.tsx`) says what is kept, who sees it and for how long. Change it together with the code it describes, and have HR approve the text.
 - Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
 - Never commit `.env.local` or any secret key.

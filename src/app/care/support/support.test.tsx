@@ -35,7 +35,11 @@ beforeEach(() => {
 
 test("says who sees a request and shows the hotline before sending", () => {
   render(<Support request={null} />);
-  expect(screen.getByText(/HR 2 คนที่รับเรื่องเท่านั้น/)).toBeInTheDocument();
+  const notice = screen.getByRole("region", { name: "ก่อนส่ง" });
+  expect(notice).toHaveTextContent(/ใครเห็น: HR 2 คนที่รับเรื่องเท่านั้น/);
+  for (const part of ["ใช้ทำอะไร", "เก็บอะไร", "เก็บถึงเมื่อไร", "ถามเรื่องข้อมูล"]) {
+    expect(notice).toHaveTextContent(part);
+  }
   expect(screen.getByText(/ไม่ใช่ช่องทางฉุกเฉิน/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /1323/ })).toHaveAttribute(
     "href",
@@ -69,6 +73,7 @@ test("points out what is missing and keeps the rest", () => {
   type("  ");
   press("ส่งให้ HR");
   expect(screen.getByText("ยังส่งไม่ได้ ขาดอีก 2 ช่อง")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "ก่อนส่ง" })).toBeInTheDocument();
   expect(contact()).toHaveAccessibleDescription(/ใส่ LINE ID หรือชื่อ IG/);
   expect(screen.getByRole("radio", { name: "LINE" })).toBeChecked();
 

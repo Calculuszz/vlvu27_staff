@@ -49,7 +49,7 @@ set local role authenticated;
 select public.delete_data('project', 'all');
 select results_eq(
   'select counts from public.list_deletions()',
-  $$ values ('{"answers":0,"messages":0,"thanks":3,"pictures":2,"drafts":1}'::jsonb) $$,
+  $$ values ('{"answers":0,"messages":0,"thanks":3,"pictures":2,"drafts":1,"questions":0}'::jsonb) $$,
   'the record counts messages, pictures and drafts'
 );
 select results_eq('select heard from public.published_changes()', $$ values ('Published') $$, 'what is published stays');

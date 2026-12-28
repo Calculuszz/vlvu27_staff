@@ -7,7 +7,7 @@ import { logger } from "@/lib/logger";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { MoodCheckCard } from "./mood-check/card";
 import { Hotline } from "./support/ui";
-import { arrow, CarePage, sticker } from "./ui";
+import { arrow, CarePage, quietButton, sticker } from "./ui";
 
 export const metadata: Metadata = { title: "Mental Health | Vid Luv Vid U" };
 
@@ -173,6 +173,12 @@ export default function CareHome() {
         />
         หน้านี้มีไว้ให้เช็กใจตัวเองและหาคนคุยด้วย ไม่ใช่ช่องทางฉุกเฉิน และไม่ใช่เครื่องมือวินิจฉัยโรค
       </p>
+      <Link
+        href="/care/data-questions"
+        className={`${quietButton} mt-2 self-center`}
+      >
+        ถามเรื่องข้อมูลของคุณ และดูคำตอบ
+      </Link>
     </CarePage>
   );
 }

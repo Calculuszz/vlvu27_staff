@@ -11,6 +11,7 @@ import {
   MAX_TOPIC,
 } from "@/lib/feedback/schema";
 import { Field, mainButton } from "../admin/surveys/ui";
+import { PrivacyNotice } from "../privacy";
 import { Chip, quietButton } from "../ui";
 import { submitFeedback } from "./actions";
 
@@ -194,6 +195,8 @@ export function FeedbackForm({ pass }: { pass: string }) {
           </div>
         )}
       </fieldset>
+
+      <PrivacyNotice form="feedback" className="-mx-2.5 mt-5 px-6" />
 
       <div className="mt-auto flex items-center justify-between gap-2 py-3">
         <div role="alert" className="contents">

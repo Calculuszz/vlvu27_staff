@@ -130,7 +130,7 @@ select public.delete_data('project', 'all');
 select public.delete_data('leftovers', 'all');
 select results_eq(
   $$ select counts from public.list_deletions() where kind = 'project' $$,
-  $$ values ('{"answers":3,"messages":1,"thanks":0,"pictures":0,"drafts":0}'::jsonb) $$, 'the record counts answers and messages'
+  $$ values ('{"answers":3,"messages":1,"thanks":0,"pictures":0,"drafts":0,"questions":0}'::jsonb) $$, 'the record counts answers and messages'
 );
 select results_eq('select kind from public.list_deletion_items()', $$ values ('participants'), ('requests') $$, 'the set is done until something new comes in');
 reset role;

@@ -14,6 +14,7 @@ import {
 } from "@/lib/support/schema";
 import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
 import { Chip, quietButton } from "../ui";
+import { PrivacyNotice } from "../privacy";
 import { requestSupport } from "./actions";
 import { Hotline } from "./ui";
 
@@ -24,22 +25,6 @@ const contactLabel = {
 };
 
 const offline = "อินเทอร์เน็ตหลุดระหว่างส่ง ข้อความที่พิมพ์ไว้ยังอยู่ครบ ลองส่งอีกครั้งได้เลย";
-
-function BeforeSending() {
-  return (
-    <section className="-mr-2 -ml-9 py-[26px] pr-5 pl-9 surface-paper-mist">
-      <h2 className="flex items-center gap-2 font-bold">
-        <Image src="/icons/shield-check.svg" alt="" width={22} height={22} />
-        ก่อนส่ง
-      </h2>
-      <ul className="list-disc pl-5 leading-[26px]">
-        <li>HR 2 คนที่รับเรื่องเท่านั้นที่เห็นคำขอนี้</li>
-        <li>ใช้เพื่อติดต่อกลับ และลบ 30 วันหลังปิดเรื่อง</li>
-        <li>ไม่ใช่ช่องทางฉุกเฉิน ถ้าเร่งด่วนโทร 1323</li>
-      </ul>
-    </section>
-  );
-}
 
 function Choices<Id extends string>({
   name,
@@ -232,8 +217,8 @@ export function SupportForm({
         </h1>
         <Hotline className="-mr-[42px]!" />
       </div>
-      <div className="mt-4">
-        {missing > 0 ? (
+      <div className="mt-4 flex flex-col gap-4">
+        {missing > 0 && (
           <div
             ref={summary}
             tabIndex={-1}
@@ -254,9 +239,12 @@ export function SupportForm({
               <p>ช่องที่กรอกแล้วยังอยู่ครบ</p>
             </div>
           </div>
-        ) : (
-          <BeforeSending />
         )}
+        <PrivacyNotice form="support" className="-mr-2 -ml-9 pr-5 pl-9">
+          <p className="mt-1.5 text-[15px] leading-6 font-bold">
+            ไม่ใช่ช่องทางฉุกเฉิน ถ้าเร่งด่วนโทร 1323
+          </p>
+        </PrivacyNotice>
       </div>
 
       <fieldset
