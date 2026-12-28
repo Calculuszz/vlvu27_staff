@@ -21,7 +21,7 @@ const pick = (name: string) =>
   fireEvent.click(screen.getByRole("radio", { name }));
 const press = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
-const contact = () => screen.getByLabelText("เบอร์หรือ LINE ID");
+const contact = () => screen.getByLabelText(/LINE ID|ชื่อ IG/);
 const type = (value: string) =>
   fireEvent.change(contact(), { target: { value } });
 
@@ -43,8 +43,9 @@ test("says who sees a request and shows the hotline before sending", () => {
 test("sends a request, then says HR has it", async () => {
   render(<Support request={null} />);
   pick("การเรียน");
-  pick("โทร");
-  type("+66 80-000 0000");
+  pick("IG");
+  expect(contact()).toHaveAccessibleName("ชื่อ IG");
+  type(" some.one ");
   press("ส่งให้ HR");
 
   const heading = await screen.findByRole("heading", {
@@ -53,22 +54,22 @@ test("sends a request, then says HR has it", async () => {
   await waitFor(() => expect(heading).toHaveFocus());
   expect(requestSupport).toHaveBeenCalledWith({
     topic: "study",
-    channel: "phone",
-    contact: "0800000000",
+    channel: "instagram",
+    contact: "some.one",
     details: "",
   });
 });
 
 test("points out what is missing and keeps the rest", () => {
   render(<Support request={null} />);
-  pick("โทร");
-  type("08x-xxx");
+  pick("LINE");
+  type("  ");
   press("ส่งให้ HR");
   expect(screen.getByText("ยังส่งไม่ได้ ขาดอีก 2 ช่อง")).toBeInTheDocument();
-  expect(contact()).toHaveAccessibleDescription(/เบอร์ไม่ครบ 10 หลัก/);
-  expect(contact()).toHaveValue("08x-xxx");
+  expect(contact()).toHaveAccessibleDescription(/ใส่ LINE ID หรือชื่อ IG/);
+  expect(screen.getByRole("radio", { name: "LINE" })).toBeChecked();
 
-  pick("LINE");
+  type("someone");
   pick("ยังบอกไม่ถูก");
   expect(screen.queryByText(/ยังส่งไม่ได้/)).not.toBeInTheDocument();
   expect(requestSupport).not.toHaveBeenCalled();

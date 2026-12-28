@@ -28,9 +28,9 @@ select throws_ok($$ select public.request_support(null, 'line', 'someone') $$, '
 select throws_ok($$ select public.request_support('gossip', 'line', 'someone') $$, '22023', null, 'an unknown topic is refused');
 select throws_ok($$ select public.request_support('mind', null, 'someone') $$, '22023', null, 'a channel is required');
 select throws_ok($$ select public.request_support('mind', 'line', '  ') $$, '22023', null, 'a contact is required');
-select throws_ok($$ select public.request_support('mind', 'phone', '08x-xxx') $$, '22023', null, 'a phone number needs 10 digits');
+select throws_ok($$ select public.request_support('mind', 'phone', '0800000000') $$, '22023', null, 'only LINE and Instagram are accepted');
 select throws_ok($$ select public.request_support('mind', 'line', 'someone', repeat('a', 1001)) $$, '22023', null, 'details that are too long are refused');
-select lives_ok($$ select public.request_support('mind', 'phone', ' 0800000000 ', E' After 6 pm \n') $$, 'a request can be sent');
+select lives_ok($$ select public.request_support('mind', 'instagram', ' some.one ', E' After 6 pm \n') $$, 'a request can be sent');
 
 reset role;
 update public.support_requests set requested_at = '2027-01-08 18:00+07';
@@ -58,7 +58,7 @@ update public.support_requests set closed_at = now();
 select pg_temp.sign_in(1);
 set local role authenticated;
 select is_empty('select * from public.my_support_request()', 'a closed request is not shown');
-select public.request_support('study', 'meet', 'someone');
+select public.request_support('study', 'instagram', 'someone');
 select public.cancel_support_request();
 select is_empty('select * from public.my_support_request()', 'a new request can be sent and cancelled');
 reset role;

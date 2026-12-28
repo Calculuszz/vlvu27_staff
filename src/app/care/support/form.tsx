@@ -17,6 +17,12 @@ import { Chip, quietButton } from "../ui";
 import { requestSupport } from "./actions";
 import { Hotline } from "./ui";
 
+const contactLabel = {
+  any: "LINE ID หรือชื่อ IG",
+  line: "LINE ID",
+  instagram: "ชื่อ IG",
+};
+
 const offline = "อินเทอร์เน็ตหลุดระหว่างส่ง ข้อความที่พิมพ์ไว้ยังอยู่ครบ ลองส่งอีกครั้งได้เลย";
 
 function BeforeSending() {
@@ -274,11 +280,12 @@ export function SupportForm({
           onChange={(channel) => change({ channel })}
         />
         <Field
-          label="เบอร์หรือ LINE ID"
+          label={contactLabel[draft.channel ?? "any"]}
           value={draft.contact ?? ""}
           error={errors.contact}
           maxLength={MAX_CONTACT}
-          inputMode={draft.channel === "phone" ? "tel" : undefined}
+          autoCapitalize="none"
+          spellCheck={false}
           autoComplete="off"
           onChange={(event) => change({ contact: event.target.value })}
         />

@@ -117,9 +117,8 @@ function Step({
 }
 
 const nextStep = {
-  phone: "โทรกลับ",
   line: "ติดต่อกลับทาง LINE",
-  meet: "ติดต่อกลับเพื่อนัดเจอ",
+  instagram: "ติดต่อกลับทาง IG",
 };
 
 function Status({

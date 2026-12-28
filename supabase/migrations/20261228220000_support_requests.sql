@@ -89,9 +89,8 @@ begin
   -- Checked here and not by the table, because Postgres logs the whole row when
   -- a table constraint refuses it.
   if coalesce(request_support.topic, '') not in ('project', 'study', 'relationship', 'mind', 'unsure')
-    or coalesce(request_support.channel, '') not in ('phone', 'line', 'meet')
+    or coalesce(request_support.channel, '') not in ('line', 'instagram')
     or coalesce(char_length(given_contact), 0) not between 1 and 100
-    or (request_support.channel = 'phone' and given_contact !~ '^0[0-9]{9}$')
     or char_length(given_details) > 1000 then
     raise exception 'Invalid request' using errcode = '22023';
   end if;
