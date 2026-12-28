@@ -32,7 +32,10 @@ test("shows what the page is for, its menu and the hotline while loading", () =>
     "href",
     "/care/feedback",
   );
-  expect(screen.getByText("ขอบคุณกัน")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /ขอบคุณกัน/ })).toHaveAttribute(
+    "href",
+    "/care/thanks",
+  );
   expect(screen.getByText("You Said, We Did")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /1323/ })).toHaveAttribute(
     "href",

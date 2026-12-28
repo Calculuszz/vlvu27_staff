@@ -7,6 +7,9 @@ export const focusRing =
 export const quietButton =
   "inline-flex min-h-12 items-center bg-[url(/textures/crayon-underline.png)] bg-size-[calc(100%-20px)_9px] bg-position-[center_bottom_4px] bg-no-repeat px-3 font-bold disabled:opacity-60";
 
+/** The shadow of a cut-out picture. */
+export const sticker = "h-auto drop-shadow-[0_2px_2px_#3a223047]";
+
 /** A phone-width page with the bar of the Mental Health system on top. */
 export function CarePage({
   title,
@@ -99,6 +102,41 @@ export function Chip({
         />
       )}
       {children}
+    </label>
+  );
+}
+
+/** One of a few answers, each on its own strip of paper. */
+export function Choice({
+  children,
+  ...input
+}: React.ComponentProps<"input"> & { checked: boolean }) {
+  return (
+    <label
+      className={`-mx-1.5 flex min-h-[67px] cursor-pointer items-center gap-3 px-[22px] py-4 font-bold ${focusRing} ${
+        input.checked ? "surface-paper-mist" : "surface-paper"
+      }`}
+    >
+      <input {...input} type="radio" className="sr-only" />
+      <span className="grid size-[30px] shrink-0 place-items-center">
+        {input.checked ? (
+          <Image
+            src="/heart.png"
+            alt=""
+            width={38}
+            height={36}
+            className="max-w-none -rotate-6"
+          />
+        ) : (
+          <Image
+            src="/textures/crayon-ring.png"
+            alt=""
+            width={26}
+            height={26}
+          />
+        )}
+      </span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </label>
   );
 }

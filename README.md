@@ -132,6 +132,18 @@ commit;
 
 The backup sees a notice on the home page when a request has waited more than two working days. Public holidays count as working days. Nothing is sent by email or LINE.
 
+## Who Can Be Thanked
+
+Staff can only thank people who have signed in once and have a nickname in `app_metadata`. The nickname is also what a signed message shows. Until the Staff list exists, set it in the SQL editor of the Supabase dashboard. Never commit real names.
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"nickname": "Name to show", "department": "Workshop"}'
+where email = 'staff@example.com';
+```
+
+A message without a name does not store who sent it, so nobody can look that up later. Mental Health admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
+
 ## Who Deletes Mental Health Data
 
 Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.

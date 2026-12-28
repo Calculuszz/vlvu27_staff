@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { logger } from "@/lib/logger";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { MoodCheckCard } from "./mood-check/card";
-import { arrow, CarePage } from "./ui";
+import { arrow, CarePage, sticker } from "./ui";
 
 export const metadata: Metadata = { title: "Mental Health | Vid Luv Vid U" };
 
@@ -69,7 +69,6 @@ function MenuRow({
 }
 
 const object = "h-auto drop-shadow-[0_5px_4px_#3a223059]";
-const sticker = "h-auto drop-shadow-[0_2px_2px_#3a223047]";
 
 export default function CareHome() {
   return (
@@ -125,6 +124,7 @@ export default function CareHome() {
           บอกปัญหาได้ โดยไม่มีใครรู้ว่าเป็นคุณ
         </MenuRow>
         <MenuRow
+          href="/care/thanks"
           title="ขอบคุณกัน"
           className="surface-paper-blush"
           picture={
