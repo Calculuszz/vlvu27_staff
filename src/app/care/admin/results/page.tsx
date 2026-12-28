@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { mainButton } from "@/components/ui";
 import { isCareAdmin } from "@/lib/surveys/data";
 import {
   forDepartment,
@@ -12,7 +13,7 @@ import {
   trendOf,
 } from "@/lib/surveys/results";
 import type { Question } from "@/lib/surveys/schema";
-import { mainButton, NoAccess } from "../surveys/ui";
+import { NoAccess } from "../surveys/ui";
 import { Columns, Rows, Trend } from "./charts";
 import { ResultPicker } from "./result-picker";
 

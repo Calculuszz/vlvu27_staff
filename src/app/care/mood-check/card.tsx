@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { mainButton } from "@/components/ui";
 import type { CurrentSurvey } from "@/lib/surveys/mood-check";
-import { mainButton } from "../admin/surveys/ui";
 import { nextRound } from "./done";
 
 /**

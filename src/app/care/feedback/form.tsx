@@ -4,15 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { Chip, Field, mainButton, quietButton } from "@/components/ui";
 import {
   categories,
   type Category,
   MAX_MESSAGE,
   MAX_TOPIC,
 } from "@/lib/feedback/schema";
-import { Field, mainButton } from "../admin/surveys/ui";
 import { PrivacyNotice } from "../privacy";
-import { Chip, quietButton } from "../ui";
 import { submitFeedback } from "./actions";
 
 const mailbox = "h-auto drop-shadow-[0_5px_4px_#3a223059]";

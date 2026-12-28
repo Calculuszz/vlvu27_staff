@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
+import { ErrorText, plainButton, Tag } from "@/components/ui";
 import type { DataQuestion } from "@/lib/data-questions/data";
 import { MAX_ANSWER } from "@/lib/data-questions/schema";
-import { ErrorText, plainButton, Tag } from "../surveys/ui";
 import { answerDataQuestion } from "./actions";
 
 function Question({ item }: { item: DataQuestion }) {

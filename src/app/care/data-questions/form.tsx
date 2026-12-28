@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { ErrorText, mainButton } from "@/components/ui";
 import { MAX_QUESTION } from "@/lib/data-questions/schema";
-import { ErrorText, mainButton } from "../admin/surveys/ui";
 import { PrivacyNotice } from "../privacy";
 import { askDataQuestion } from "./actions";
 

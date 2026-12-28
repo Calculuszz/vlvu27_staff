@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { quietButton } from "@/components/ui";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
-import { CarePage, Notice, quietButton } from "../ui";
+import { CarePage, Notice } from "../ui";
 import { nextRound } from "./done";
 import { MoodCheckForm } from "./form";
 

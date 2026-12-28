@@ -3,6 +3,14 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
+  Chip,
+  ErrorText,
+  Field,
+  focusRing,
+  mainButton,
+  quietButton,
+} from "@/components/ui";
+import {
   type Answer,
   answersToSend,
   isAnswered,
@@ -15,9 +23,7 @@ import {
 } from "@/lib/surveys/answers";
 import { imageUrl } from "@/lib/surveys/image-url";
 import type { Question } from "@/lib/surveys/schema";
-import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
 import { PrivacyNotice } from "../privacy";
-import { Chip, focusRing, quietButton } from "../ui";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";
 

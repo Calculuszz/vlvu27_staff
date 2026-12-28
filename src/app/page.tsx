@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { arrow } from "@/components/ui";
 import { DeletionReminder } from "./admin/deletion/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
-import { arrow } from "./care/ui";
 
 export default function Home() {
   return (

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { Field, mainButton, plainButton, Tag } from "@/components/ui";
 import { imageUrl } from "@/lib/surveys/image-url";
 import {
   MAX_OPTIONS,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/surveys/schema";
 import { saveSurvey } from "./actions";
 import { ImagePicker } from "./image-picker";
-import { Field, mainButton, PageHeader, plainButton, Tag } from "./ui";
+import { PageHeader } from "./ui";
 
 const typeLabels: Record<QuestionType, string> = {
   score: "คะแนน",

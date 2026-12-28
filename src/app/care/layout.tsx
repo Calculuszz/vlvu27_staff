@@ -1,7 +1,5 @@
+import { Paper } from "@/components/ui";
+
 export default function CareLayout({ children }: LayoutProps<"/care">) {
-  return (
-    <div data-system="care" className="min-h-dvh bg-ground texture-care">
-      {children}
-    </div>
-  );
+  return <Paper system="care">{children}</Paper>;
 }

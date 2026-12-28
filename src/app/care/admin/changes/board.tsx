@@ -2,10 +2,16 @@
 
 import Image from "next/image";
 import { useId, useRef, useState, useTransition } from "react";
+import {
+  ErrorText,
+  focusRing,
+  mainButton,
+  plainButton,
+  quietButton,
+  Tag,
+} from "@/components/ui";
 import { type ChangeItem, MAX_TEXT } from "@/lib/changes/schema";
 import { ChangePair } from "../../changes/pair";
-import { focusRing, quietButton } from "../../ui";
-import { ErrorText, mainButton, plainButton, Tag } from "../surveys/ui";
 import { deleteChange, saveChange } from "./actions";
 
 const checks = [

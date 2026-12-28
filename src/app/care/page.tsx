@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
+import { arrow, quietButton, sticker } from "@/components/ui";
 import { logger } from "@/lib/logger";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { MoodCheckCard } from "./mood-check/card";
 import { Hotline } from "./support/ui";
-import { arrow, CarePage, quietButton, sticker } from "./ui";
+import { CarePage } from "./ui";
 
 export const metadata: Metadata = { title: "Mental Health | Vid Luv Vid U" };
 

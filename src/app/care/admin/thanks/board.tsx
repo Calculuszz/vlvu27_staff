@@ -1,14 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { ErrorText, plainButton, quietButton, Tag } from "@/components/ui";
 import {
   reasons,
   type ReportedThanks,
   type ThanksReview,
 } from "@/lib/thanks/schema";
-import { quietButton } from "../../ui";
 import { Attached } from "../../thanks/attached";
-import { ErrorText, plainButton, Tag } from "../surveys/ui";
 import { reviewThanks } from "./actions";
 
 const cell = "sm:border-b sm:border-line sm:p-3 sm:align-top";

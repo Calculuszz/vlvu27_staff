@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState, useTransition } from "react";
+import { Choice, ErrorText, mainButton, quietButton } from "@/components/ui";
 import { type ReceivedThanks, type Reason, reasons } from "@/lib/thanks/schema";
-import { ErrorText, mainButton } from "../admin/surveys/ui";
-import { Choice, quietButton } from "../ui";
 import { reportThanks } from "./actions";
 import { Attached } from "./attached";
 

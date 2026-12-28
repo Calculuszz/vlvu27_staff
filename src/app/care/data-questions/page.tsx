@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Tag } from "@/components/ui";
 import { listMyDataQuestions } from "@/lib/data-questions/data";
-import { Tag } from "../admin/surveys/ui";
 import { CarePage, Notice } from "../ui";
 import { QuestionForm } from "./form";
 

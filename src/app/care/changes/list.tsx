@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { mainButton } from "@/components/ui";
 import { getPublishedChanges } from "@/lib/changes/data";
-import { mainButton } from "../admin/surveys/ui";
 import { Notice } from "../ui";
 import { ChangePair } from "./pair";
 

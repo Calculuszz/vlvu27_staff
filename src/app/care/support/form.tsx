@@ -3,6 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import {
+  Chip,
+  ErrorText,
+  Field,
+  mainButton,
+  quietButton,
+} from "@/components/ui";
 import type { OpenRequest } from "@/lib/support/data";
 import {
   channels,
@@ -12,8 +19,6 @@ import {
   supportInput,
   topics,
 } from "@/lib/support/schema";
-import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
-import { Chip, quietButton } from "../ui";
 import { PrivacyNotice } from "../privacy";
 import { requestSupport } from "./actions";
 import { Hotline } from "./ui";
