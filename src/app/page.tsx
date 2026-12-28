@@ -13,6 +13,12 @@ export default function Home() {
       >
         Mood Check
       </Link>
+      <Link
+        href="/care/feedback"
+        className="flex min-h-11 items-center self-start font-bold text-navy underline"
+      >
+        ความเห็นนิรนาม
+      </Link>
       <Suspense>
         <MoodCheckPrompt />
       </Suspense>
