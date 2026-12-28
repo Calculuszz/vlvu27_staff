@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useId } from "react";
 import type { SurveyStatus } from "@/lib/surveys/data";
 
 export const mainButton =
@@ -50,7 +51,7 @@ export function Tag({
 }) {
   return (
     <span
-      className={`inline-flex min-h-[42px] shrink-0 items-center px-[17px] text-sm leading-[22px] font-bold ${tagTones[tone]}`}
+      className={`inline-flex min-h-[42px] max-w-full shrink-0 items-center px-[17px] py-2 text-sm leading-[22px] font-bold wrap-anywhere ${tagTones[tone]}`}
     >
       {children}
     </span>
@@ -116,6 +117,42 @@ export function ErrorText({ id, children }: React.ComponentProps<"p">) {
       />
       {children}
     </p>
+  );
+}
+
+/** A text box with its label on top. */
+export function Field({
+  label,
+  error,
+  hint,
+  ...input
+}: {
+  label: string;
+  error?: string;
+  hint?: string;
+} & React.ComponentProps<"input">) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <label htmlFor={id} className="leading-6 font-bold">
+        {label}
+      </label>
+      <input
+        {...input}
+        id={id}
+        aria-invalid={Boolean(error)}
+        aria-describedby={
+          error ? `${id}-error` : hint ? `${id}-hint` : undefined
+        }
+        className="min-h-[54px] w-full surface-outline bg-surface px-3.5 outline-none disabled:text-ink-muted"
+      />
+      {hint && !error && (
+        <p id={`${id}-hint`} className="text-sm leading-[22px]">
+          {hint}
+        </p>
+      )}
+      {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+    </div>
   );
 }
 

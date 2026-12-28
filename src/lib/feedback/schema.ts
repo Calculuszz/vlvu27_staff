@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const MAX_MESSAGE = 1000;
+export const MAX_TOPIC = 40;
 
 export const categories = [
   { id: "work", label: "งานและเวลา" },
@@ -19,6 +20,8 @@ export const statuses = [
 ] as const;
 
 const category = z.enum(categories.map(({ id }) => id));
+/** The sender's own heading, only for the "other" category. */
+const topic = z.string().trim().max(MAX_TOPIC);
 
 /** Mirrors the checks in the submit_feedback database function. */
 export const feedbackInput = z.object({
@@ -27,6 +30,7 @@ export const feedbackInput = z.object({
   id: z.uuid(),
   message: z.string().trim().min(1).max(MAX_MESSAGE),
   category: category.optional(),
+  topic: topic.optional(),
 });
 
 export type FeedbackInput = z.infer<typeof feedbackInput>;
@@ -35,6 +39,7 @@ export type FeedbackInput = z.infer<typeof feedbackInput>;
 export const feedbackReview = z.object({
   id: z.guid(),
   category: category.nullable(),
+  topic: topic.nullable(),
   status: z.enum(statuses.map(({ id }) => id)),
 });
 

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(22);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -76,6 +76,37 @@ select results_eq(
     (pg_temp.id(1), 'done'), (pg_temp.id(2), 'considering'),
     (pg_temp.id(3), 'new'), (pg_temp.id(5), 'new') $$,
   'a new message starts unread and the reviews stay'
+);
+
+-- Topics
+set local role anon;
+select lives_ok(
+  format('select public.submit_feedback(%L, %L, %L, %L, %L)', current_setting('test.pass'), pg_temp.id(6), 'Six', 'other', '  Parking '),
+  'Staff can name a topic of their own'
+);
+select throws_ok(
+  format('select public.submit_feedback(%L, %L, %L, %L, %L)', current_setting('test.pass'), pg_temp.id(7), 'Seven', 'work', 'Parking'),
+  '22023', null, 'a topic goes only with the other category'
+);
+select throws_ok(
+  format('select public.submit_feedback(%L, %L, %L, %L, %L)', current_setting('test.pass'), pg_temp.id(7), 'Seven', 'other', repeat('a', 41)),
+  '22023', null, 'a topic that is too long is refused'
+);
+reset role;
+set local role authenticated;
+select pg_temp.sign_in(array['care_admin']);
+select throws_ok(
+  format('select public.review_feedback(%L, %L, %L, %L)', pg_temp.id(5), 'work', 'new', 'Parking'),
+  '22023', null, 'admins too can name a topic only for the other category'
+);
+select lives_ok(
+  format('select public.review_feedback(%L, %L, %L, %L)', pg_temp.id(5), 'other', 'new', 'Lunch'),
+  'admins can name a topic'
+);
+select results_eq(
+  $$ select id, topic from public.list_feedback() where topic is not null order by id $$,
+  $$ values (pg_temp.id(5), 'Lunch'), (pg_temp.id(6), 'Parking') $$,
+  'admins see the topics'
 );
 
 select * from finish();

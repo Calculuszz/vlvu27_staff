@@ -6,9 +6,10 @@ import {
   categories,
   type FeedbackItem,
   type FeedbackReview,
+  MAX_TOPIC,
   statuses,
 } from "@/lib/feedback/schema";
-import { ErrorText, Picker, plainButton, Tag } from "../surveys/ui";
+import { ErrorText, Field, Picker, plainButton, Tag } from "../surveys/ui";
 import { reviewFeedback } from "./actions";
 
 const looks = {
@@ -45,7 +46,9 @@ function Card({
         {item.message}
       </span>
       <span className="mt-1 -ml-1 flex flex-wrap">
-        <Tag>{labelOf(categories, item.category) ?? "ไม่ได้เลือกหมวด"}</Tag>
+        <Tag>
+          {item.topic ?? labelOf(categories, item.category) ?? "ไม่ได้เลือกหมวด"}
+        </Tag>
         <Tag tone={tone}>{labelOf(statuses, item.status)}</Tag>
       </span>
     </button>
@@ -55,6 +58,7 @@ function Card({
 function Editor({ item }: { item: FeedbackItem }) {
   const [review, setReview] = useState<Omit<FeedbackReview, "id">>({
     category: item.category,
+    topic: item.topic,
     status: item.status,
   });
   const [problem, setProblem] = useState<string>();
@@ -73,7 +77,11 @@ function Editor({ item }: { item: FeedbackItem }) {
     event.preventDefault();
     startSaving(async () => {
       try {
-        const refused = await reviewFeedback({ id: item.id, ...review });
+        const refused = await reviewFeedback({
+          id: item.id,
+          ...review,
+          topic: review.category === "other" ? review.topic : null,
+        });
         setProblem(refused);
         setSaved(!refused);
       } catch {
@@ -114,6 +122,16 @@ function Editor({ item }: { item: FeedbackItem }) {
           })
         }
       />
+      {review.category === "other" && (
+        <Field
+          label="หัวข้อ (ไม่ใส่ก็ได้)"
+          value={review.topic ?? ""}
+          maxLength={MAX_TOPIC}
+          autoComplete="off"
+          disabled={saving}
+          onChange={(event) => change({ topic: event.target.value })}
+        />
+      )}
       <Picker
         label="สถานะ"
         value={review.status}

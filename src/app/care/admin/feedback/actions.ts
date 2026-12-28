@@ -15,11 +15,12 @@ export async function reviewFeedback(input: FeedbackReview) {
   const parsed = feedbackReview.safeParse(input);
   if (!parsed.success) return failed;
 
-  const { id, category, status } = parsed.data;
+  const { id, category, topic, status } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.rpc("review_feedback", {
     feedback_id: id,
     category,
+    topic,
     status,
   });
   if (error) return messages[error.code] ?? failed;

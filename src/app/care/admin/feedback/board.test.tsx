@@ -11,12 +11,14 @@ const items: FeedbackItem[] = [
     id: "00000000-0000-4000-8000-000000000001",
     message: "อยากให้ประชุมเริ่มตรงเวลา",
     category: null,
+    topic: null,
     status: "new",
   },
   {
     id: "00000000-0000-4000-8000-000000000002",
     message: "ขอปลั๊กเพิ่ม",
     category: "place",
+    topic: null,
     status: "considering",
   },
 ];
@@ -43,8 +45,30 @@ test("opens a message and saves its category and status", async () => {
   expect(reviewFeedback).toHaveBeenCalledWith({
     id: items[0]?.id,
     category: "work",
+    topic: null,
     status: "considering",
   });
+});
+
+test("saves a topic only with the other category", async () => {
+  open("ขอปลั๊กเพิ่ม");
+  expect(screen.queryByLabelText(/หัวข้อ/)).not.toBeInTheDocument();
+  pick("หมวด", "other");
+  fireEvent.change(screen.getByLabelText(/หัวข้อ/), {
+    target: { value: "อุปกรณ์" },
+  });
+  save();
+  await screen.findByText("บันทึกแล้ว");
+  expect(reviewFeedback).toHaveBeenLastCalledWith(
+    expect.objectContaining({ category: "other", topic: "อุปกรณ์" }),
+  );
+
+  pick("หมวด", "place");
+  save();
+  await screen.findByText("บันทึกแล้ว");
+  expect(reviewFeedback).toHaveBeenLastCalledWith(
+    expect.objectContaining({ category: "place", topic: null }),
+  );
 });
 
 test("starts from what is stored when another message is opened", () => {

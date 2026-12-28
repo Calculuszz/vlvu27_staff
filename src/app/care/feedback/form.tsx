@@ -4,8 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
-import { categories, type Category, MAX_MESSAGE } from "@/lib/feedback/schema";
-import { mainButton } from "../admin/surveys/ui";
+import {
+  categories,
+  type Category,
+  MAX_MESSAGE,
+  MAX_TOPIC,
+} from "@/lib/feedback/schema";
+import { Field, mainButton } from "../admin/surveys/ui";
 import { Chip, quietButton } from "../ui";
 import { submitFeedback } from "./actions";
 
@@ -46,6 +51,7 @@ function Sent() {
 export function FeedbackForm({ pass }: { pass: string }) {
   const [message, setMessage] = useState("");
   const [category, setCategory] = useState<Category>();
+  const [topic, setTopic] = useState("");
   const [empty, setEmpty] = useState(false);
   const [problem, setProblem] = useState<string>();
   const [sent, setSent] = useState(false);
@@ -77,7 +83,13 @@ export function FeedbackForm({ pass }: { pass: string }) {
     }
 
     id.current ??= crypto.randomUUID();
-    const input = { pass, id: id.current, message, category };
+    const input = {
+      pass,
+      id: id.current,
+      message,
+      category,
+      topic: category === "other" ? topic : undefined,
+    };
     startSending(async () => {
       try {
         const refused = await submitFeedback(input);
@@ -153,6 +165,21 @@ export function FeedbackForm({ pass }: { pass: string }) {
             </Chip>
           ))}
         </div>
+        {category === "other" && (
+          <div className="mt-2 px-1.5">
+            <Field
+              label="หัวข้อ (ไม่ใส่ก็ได้)"
+              hint="อย่าใส่ชื่อหรือข้อมูลที่บอกได้ว่าเป็นใคร"
+              value={topic}
+              maxLength={MAX_TOPIC}
+              autoComplete="off"
+              onChange={(event) => {
+                id.current = undefined;
+                setTopic(event.target.value);
+              }}
+            />
+          </div>
+        )}
       </fieldset>
 
       <div className="mt-auto flex items-center justify-between gap-2 py-3">
@@ -201,6 +228,7 @@ export function FeedbackForm({ pass }: { pass: string }) {
             id.current = undefined;
             setMessage("");
             setCategory(undefined);
+            setTopic("");
             field.current?.focus();
           }}
         >
