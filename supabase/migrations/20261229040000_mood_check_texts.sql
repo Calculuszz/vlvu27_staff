@@ -2,6 +2,10 @@
 -- answers and their department. Until now it sat in the same row, so someone who
 -- can open the database could see which department a text came from.
 
+-- The Supabase CLI runs each statement on its own. In one transaction, the answers
+-- are either all moved or not touched, and nobody can answer halfway through.
+begin;
+
 -- One row for each text. Nothing here says which answer or department it belongs
 -- to, or which texts one person typed.
 create table private.survey_texts (
@@ -229,3 +233,5 @@ as $$
       and strpos(regexp_replace(lower(summary), '\s+', '', 'g'), substr(m.body, start.at, 30)) > 0
   );
 $$;
+
+commit;
