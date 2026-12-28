@@ -72,7 +72,7 @@ reset role;
 select is((select count(*)::integer from private.feedback_passes), 1, 'old passes are deleted');
 
 select columns_are(
-  'public', 'feedback', array['id', 'message', 'category'],
+  'public', 'feedback', array['id', 'message', 'category', 'status'],
   'messages hold no user ID and no time'
 );
 select columns_are(

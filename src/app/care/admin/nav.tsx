@@ -8,9 +8,10 @@ const linkClass = "flex min-h-12 items-center px-5 font-semibold";
 const pages = [
   { segment: "surveys", name: "แบบสอบถาม" },
   { segment: "results", name: "ผลสรุป" },
+  { segment: "feedback", name: "ความเห็นนิรนาม" },
 ];
 /** Pages that are not built yet. Move each to `pages` when it exists. */
-const upcoming = ["ความเห็นนิรนาม", "คำขอคุยกับ HR", "คำขอบคุณ", "You Said, We Did"];
+const upcoming = ["คำขอคุยกับ HR", "คำขอบคุณ", "You Said, We Did"];
 
 function Links({ current }: { current: string | null }) {
   return (
