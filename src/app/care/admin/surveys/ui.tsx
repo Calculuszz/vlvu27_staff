@@ -145,7 +145,7 @@ export function Field({
         aria-describedby={
           error ? `${id}-error` : hint ? `${id}-hint` : undefined
         }
-        className="min-h-[54px] w-full surface-outline bg-surface px-3.5 outline-none disabled:text-ink-muted"
+        className="min-h-[54px] w-full surface-outline bg-surface px-3.5 outline-none placeholder:text-ink-muted disabled:text-ink-muted"
       />
       {hint && !error && (
         <p id={`${id}-hint`} className="text-sm leading-[22px]">
