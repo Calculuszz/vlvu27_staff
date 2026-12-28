@@ -172,7 +172,7 @@ on conflict (only_row) do update set ends_on = excluded.ends_on;
 commit;
 ```
 
-No new Mood Check round opens after the last day. The record of who opened a contact stays, without saying whose it was. Backups made by Supabase are not covered.
+No new Mood Check round opens after the last day. The record of who opened a contact stays, without saying whose it was. Backups made by Supabase are not covered. "You Said, We Did" summaries and their drafts stay too: they hold no link to the messages they sum up. A summary cannot be published while it repeats a long piece of something Staff typed. Admins can delete drafts at `/care/admin/changes`.
 
 ## Project Structure
 
