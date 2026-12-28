@@ -240,6 +240,11 @@ function QuestionEditor({
           onChange={onChange}
         />
       )}
+      {question.type === "choice" && (
+        <p className="text-sm leading-[22px] text-ink-muted">
+          ตัวเลือกที่ขึ้นต้นด้วย “อื่น” เช่น “อื่น ๆ” จะมีช่องให้พิมพ์เพิ่มเมื่อถูกเลือก
+        </p>
+      )}
       {question.type === "text" && (
         <p className="text-sm leading-[22px] text-ink-muted">
           ผู้ตอบพิมพ์คำตอบเอง ควรเตือนในคำถามว่าไม่ต้องใส่ชื่อหรือข้อมูลที่ระบุตัวได้

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import { answersToSend } from "@/lib/surveys/answers";
 import type { Question } from "@/lib/surveys/schema";
 import { submitMoodCheck } from "./actions";
 import { MoodCheckForm } from "./form";
@@ -26,6 +27,7 @@ const questions: Question[] = [
     options: [
       { id: "work", label: "งาน" },
       { id: "study", label: "เรียน" },
+      { id: "other", label: "อื่น ๆ" },
     ],
   },
   { id: "text", type: "text", prompt: "อยากบอกอะไรไหม", required: false },
@@ -109,4 +111,29 @@ test("keeps the answers when sending fails", async () => {
   // The button is ready again just after the error appears.
   fireEvent.click(await screen.findByRole("button", { name: "ส่งคำตอบ" }));
   await waitFor(() => expect(submitMoodCheck).toHaveBeenCalledTimes(2));
+});
+
+test("lets people type what อื่น ๆ means", async () => {
+  show();
+  choose("radio", "เต็มเปี่ยม");
+  press("ข้อต่อไป");
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  choose("checkbox", "อื่น ๆ");
+  fireEvent.change(screen.getByRole("textbox", { name: /เรื่องอะไร/ }), {
+    target: { value: "ย้ายหอ" },
+  });
+  press("ข้อต่อไป");
+  press("ส่งคำตอบ");
+  await waitFor(() =>
+    expect(submitMoodCheck).toHaveBeenLastCalledWith("round", {
+      mood: "high",
+      why: ["other"],
+      "why:other": "ย้ายหอ",
+    }),
+  );
+});
+
+test("drops the typed text when อื่น ๆ is no longer picked", () => {
+  const answers = { why: ["work"], "why:other": "ย้ายหอ" };
+  expect(answersToSend(questions, answers)).toEqual({ why: ["work"] });
 });

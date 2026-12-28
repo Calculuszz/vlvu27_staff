@@ -77,6 +77,21 @@ function Notice({
   );
 }
 
+function Texts({ texts }: { texts: string[] }) {
+  return (
+    <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto" tabIndex={0}>
+      {texts.map((text, index) => (
+        <li
+          key={index}
+          className="border-b border-line pb-2 wrap-break-word whitespace-pre-line last:border-0"
+        >
+          {text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function QuestionCard({
   question,
   result,
@@ -94,9 +109,7 @@ function QuestionCard({
       question.multiple &&
       "เลือกได้หลายข้อ จำนวนรวมจึงมากกว่าผู้ตอบ",
     question.type === "score" && `1 คือน้อยที่สุด ${question.max} คือมากที่สุด`,
-    question.type === "text" &&
-      texts.length > 0 &&
-      "เรียงตามตัวอักษร ไม่ได้เรียงตามเวลาที่ส่ง",
+    texts.length > 0 && "เรียงตามตัวอักษร ไม่ได้เรียงตามเวลาที่ส่ง",
   ].filter(Boolean);
 
   return (
@@ -111,21 +124,17 @@ function QuestionCard({
       {levels ? (
         <Columns levels={levels} counts={counts} />
       ) : question.type === "image" || question.type === "choice" ? (
-        <Rows options={question.options} counts={counts} />
+        <>
+          <Rows options={question.options} counts={counts} />
+          {texts.length > 0 && (
+            <div>
+              <h3 className="mb-2 font-bold">ที่พิมพ์ใน “อื่น ๆ”</h3>
+              <Texts texts={texts} />
+            </div>
+          )}
+        </>
       ) : texts.length > 0 ? (
-        <ul
-          className="flex max-h-96 flex-col gap-2 overflow-y-auto"
-          tabIndex={0}
-        >
-          {texts.map((text, index) => (
-            <li
-              key={index}
-              className="border-b border-line pb-2 wrap-break-word whitespace-pre-line last:border-0"
-            >
-              {text}
-            </li>
-          ))}
-        </ul>
+        <Texts texts={texts} />
       ) : (
         <p>รอบนี้ไม่มีใครเขียนข้อนี้</p>
       )}
