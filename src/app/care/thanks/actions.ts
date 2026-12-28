@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { signedOut } from "@/lib/staff/messages";
 import { createAnonymousClient } from "@/lib/supabase/anonymous";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -39,6 +40,7 @@ export async function sendThanks(input: ThanksInput) {
         ...thanks,
       });
   if (error) {
+    if (signed && error.code === "42501") return signedOut;
     return sendMessages[error.code] ?? "ระบบขัดข้อง ข้อความยังอยู่ครบในหน้านี้";
   }
 }
@@ -76,7 +78,7 @@ export async function takeBackUnnamedThanks(input: ThanksTakeback) {
 
 const failed = "รายงานไม่สำเร็จ ลองอีกครั้ง";
 const reportMessages: Record<string, string> = {
-  "42501": "หลุดจากระบบแล้ว เข้าสู่ระบบแล้วลองอีกครั้ง",
+  "42501": signedOut,
   P0002: "ไม่พบข้อความนี้แล้ว โหลดหน้านี้ใหม่",
 };
 

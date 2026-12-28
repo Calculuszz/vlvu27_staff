@@ -1,12 +1,13 @@
 "use server";
 
+import { signedOut } from "@/lib/staff/messages";
 import { surveyAnswers, type SurveyAnswers } from "@/lib/surveys/answers";
 import { createClient } from "@/lib/supabase/server";
 
 const messages: Record<string, string> = {
   "22023": "คำตอบไม่ครบหรือไม่ถูกต้อง โหลดหน้านี้ใหม่แล้วลองอีกครั้ง",
   "23505": "รอบนี้ตอบไปแล้ว แต่ละรอบตอบได้ครั้งเดียว",
-  "42501": "หมดเวลาเข้าสู่ระบบ เข้าสู่ระบบแล้วลองอีกครั้ง",
+  "42501": signedOut,
   "55000": "รอบนี้ปิดรับคำตอบแล้ว",
 };
 

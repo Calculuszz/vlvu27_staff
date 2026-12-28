@@ -28,12 +28,3 @@ export function PageHeader({
     </header>
   );
 }
-
-export function NoAccess() {
-  return (
-    <div className="max-w-xl p-7 surface-paper">
-      <h1 className="text-[28px] leading-[44px] font-bold">หน้านี้สำหรับผู้ดูแล</h1>
-      <p>บัญชีนี้ยังไม่มีสิทธิ์ ถ้าควรเข้าได้ ให้ผู้ดูแลระบบเพิ่มสิทธิ์ให้</p>
-    </div>
-  );
-}

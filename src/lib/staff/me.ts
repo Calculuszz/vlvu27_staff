@@ -13,6 +13,7 @@ const info = z.object({
   faculty: z.string().nullable(),
   major: z.string().nullable(),
   year: z.number().nullable(),
+  favorite_foods: z.string().nullable(),
   roles: z.array(z.enum(["buddy_admin", "care_admin", "system_admin"])),
 });
 

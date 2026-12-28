@@ -8,6 +8,7 @@ import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { arrow, Paper } from "@/components/ui";
 import { logger } from "@/lib/logger";
 import { initial } from "@/lib/staff/initial";
+import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { DeletionReminder } from "./admin/deletion/reminder";
@@ -23,6 +24,12 @@ async function Part({ load }: { load: () => Promise<React.ReactNode> }) {
     logger.error("a part of the overview could not load");
     return null;
   }
+}
+
+/** Nothing here waits for this, because the page itself shows nothing private. */
+async function OnlyStaff() {
+  await requireStaff("/");
+  return null;
 }
 
 async function nickname() {
@@ -118,6 +125,9 @@ function SystemCard({
 export default function Home() {
   return (
     <Paper system="main">
+      <Suspense>
+        <OnlyStaff />
+      </Suspense>
       <div className="overflow-x-clip">
         <div className="relative mx-auto max-w-[480px] px-6 pb-9">
           <div className="absolute top-[28px] left-[calc(50%-13px)] h-[213px] w-[272px] rotate-[2.5deg] surface-paper-sun" />

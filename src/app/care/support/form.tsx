@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
 import { SendButton } from "@/components/send-button";
+import { SessionExpired } from "@/components/session-expired";
 import { Chip, ErrorText, Field, quietButton } from "@/components/ui";
+import { signedOut } from "@/lib/staff/messages";
 import type { OpenRequest } from "@/lib/support/data";
 import {
   channels,
@@ -173,7 +175,7 @@ export function SupportForm({
     });
   }
 
-  if (problem) {
+  if (problem && problem !== signedOut) {
     return (
       <Failed
         problem={problem}
@@ -295,6 +297,9 @@ export function SupportForm({
         </div>
       </fieldset>
 
+      {problem === signedOut && (
+        <SessionExpired onClose={() => setProblem(undefined)} />
+      )}
       <div className="mt-auto flex flex-col items-center gap-1">
         <SendButton sending={sending}>
           {request ? "บันทึก" : "ส่งให้ HR"}

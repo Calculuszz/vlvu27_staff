@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { listSentThanks } from "@/lib/thanks/data";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../../ui";
 import { SentThanks } from "./list";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function Sent() {
+  await requireStaff("/care/thanks/sent");
   const sent = await listSentThanks();
   if (!sent) {
     return (

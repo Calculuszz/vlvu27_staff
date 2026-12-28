@@ -42,6 +42,7 @@ erDiagram
     uuid id PK
     text student_id UK
     text email UK
+    text favorite_foods "up to five, with commas"
     boolean active
     uuid user_id UK
   }
@@ -182,16 +183,16 @@ This is a proposal, for HR to confirm in [VLV-39](https://linear.app/vlvu2027/is
 
 ## Mental Health
 
-These tables were made before the Staff list, so three database functions and one in the app still read `app_metadata`. Each can be replaced without touching the tables.
+Who may do what comes from the Staff list. Nothing reads `app_metadata`.
 
-| Function                                     | Reads now                                | Will read             | Changed in                                         |
-| -------------------------------------------- | ---------------------------------------- | --------------------- | -------------------------------------------------- |
-| `private.is_care_admin()`                    | `app_metadata.roles`                     | `private.staff_roles` | [VLV-85](https://linear.app/vlvu2027/issue/VLV-85) |
-| `isCareAdmin()` in `src/lib/surveys/data.ts` | `app_metadata.roles`                     | `private.staff_roles` | [VLV-85](https://linear.app/vlvu2027/issue/VLV-85) |
-| `private.my_department()`                    | `app_metadata.department`                | `private.staff`       | [VLV-93](https://linear.app/vlvu2027/issue/VLV-93) |
-| `private.staff_people()`                     | `app_metadata.nickname` and `department` | `private.staff`       | [VLV-93](https://linear.app/vlvu2027/issue/VLV-93) |
+| Function                   | Reads                 |
+| -------------------------- | --------------------- |
+| `private.has_role(wanted)` | `private.staff_roles` |
+| `private.is_care_admin()`  | `private.staff_roles` |
+| `private.my_department()`  | `private.staff`       |
+| `private.staff_people()`   | `private.staff`       |
 
-`private.support_handlers` and `private.data_keepers` stay as they are.
+`private.support_handlers` and `private.data_keepers` still name two people each, who also have to be on the Staff list and not turned off.
 
 Who answered and what they answered are kept apart:
 

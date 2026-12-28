@@ -14,6 +14,7 @@ $$;
 
 -- 1 and 2 are Staff, 5 approves, 6 deletes.
 insert into auth.users (id) select pg_temp.id(n) from unnest(array[1, 2, 5, 6]) n;
+insert into private.staff (student_id, user_id) select (6500000000 + n)::text, pg_temp.id(n) from unnest(array[1, 2, 5, 6]) n;
 insert into private.data_keepers values ('approver', pg_temp.id(5), 'Head'), ('admin', pg_temp.id(6), 'Admin');
 delete from public.surveys;
 

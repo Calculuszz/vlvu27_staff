@@ -15,8 +15,10 @@ create function pg_temp.shown(round integer) returns text language sql as $$
   from public.survey_results() r, jsonb_array_elements(r.departments) d
   where r.round = shown.round;
 $$;
-create function pg_temp.sign_in(claims jsonb) returns void language sql as $$
-  select set_config('request.jwt.claims', ('{"role":"authenticated"}'::jsonb || claims)::text, true);
+create function pg_temp.sign_in(person text) returns text language sql as $$
+  select set_config('request.jwt.claims', json_build_object(
+    'role', 'authenticated', 'sub', '00000000-0000-0000-0000-00000000000' || person
+  )::text, true);
 $$;
 
 -- B comes before A here, to check that the list's own order is used.
@@ -26,6 +28,11 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000a'),
   ('00000000-0000-0000-0000-00000000000b'),
   ('00000000-0000-0000-0000-00000000000c');
+insert into private.staff (student_id, department, user_id) values
+  ('6500000001', 'Event', '00000000-0000-0000-0000-00000000000a'),
+  ('6500000002', 'Workshop', '00000000-0000-0000-0000-00000000000b'),
+  ('6500000003', null, '00000000-0000-0000-0000-00000000000c');
+insert into private.staff_roles select id, 'care_admin' from private.staff where student_id = '6500000003';
 
 -- Rounds 1 and 6 are open, the others are closed.
 insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions)
@@ -37,12 +44,12 @@ from generate_series(1, 6) round;
 
 -- Staff answer
 set local role authenticated;
-select pg_temp.sign_in('{"sub":"00000000-0000-0000-0000-00000000000a","app_metadata":{"department":" Event "},"user_metadata":{"department":"Fake"}}');
+select pg_temp.sign_in('a');
 select public.submit_survey('00000000-0000-0000-0000-000000000001', '{"score":3}');
 select public.submit_survey('00000000-0000-0000-0000-000000000006', '{"score":3}');
-select pg_temp.sign_in('{"sub":"00000000-0000-0000-0000-00000000000b","app_metadata":{"department":"Workshop"}}');
+select pg_temp.sign_in('b');
 select public.submit_survey('00000000-0000-0000-0000-000000000006', '{"score":3}');
-select pg_temp.sign_in('{"sub":"00000000-0000-0000-0000-00000000000c","app_metadata":{"department":"Not a department"}}');
+select pg_temp.sign_in('c');
 select public.submit_survey('00000000-0000-0000-0000-000000000006', '{"score":3}');
 select throws_ok('select * from private.departments', '42501', null, 'the list is not open to everyone');
 reset role;
@@ -58,7 +65,7 @@ select is(
 select results_eq(
   $$ select department from public.survey_responses where survey_id = '00000000-0000-0000-0000-000000000006' order by 1 $$,
   $$ values ('Workshop'), ('ทีมบริหาร'), (null) $$,
-  'later rounds store the department an admin set, the group for a small one, or nothing when it is unknown'
+  'later rounds store the department on the Staff list, the group for a small one, or nothing when it is unknown'
 );
 select set_config('request.jwt.claims', '{}', true);
 select is(private.my_department(), null, 'someone without a department has none');
@@ -70,7 +77,7 @@ select pg_temp.fill(4, 'A', 5), pg_temp.fill(4, 'B', 2), pg_temp.fill(4, null, 3
 select pg_temp.fill(5, 'A', 4);
 
 set local role authenticated;
-select pg_temp.sign_in('{"app_metadata":{"roles":["care_admin"]}}');
+select pg_temp.sign_in('c');
 select is(pg_temp.shown(2), 'B 6, A 5', 'departments are listed in the order of the chart');
 select is(pg_temp.shown(3), 'B 6, A 5, C 1', 'a department with one answer is shown');
 select is(pg_temp.shown(4), 'B 2, A 5', 'answers without a department are only in the total');

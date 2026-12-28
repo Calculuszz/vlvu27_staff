@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { mainButton } from "@/components/ui";
-import { isCareAdmin } from "@/lib/surveys/data";
 import {
   forDepartment,
   levelsOf,
@@ -13,7 +12,9 @@ import {
   trendOf,
 } from "@/lib/surveys/results";
 import type { Question } from "@/lib/surveys/schema";
-import { NoAccess } from "../surveys/ui";
+import { hasRole } from "@/lib/staff/roles";
+import { NoAccess } from "../../../admin-shell";
+
 import { Columns, Rows, Trend } from "./charts";
 import { ResultPicker } from "./result-picker";
 
@@ -250,7 +251,8 @@ function departmentNote(round: RoundResults, department: string) {
 async function Results({
   searchParams,
 }: Pick<PageProps<"/care/admin/results">, "searchParams">) {
-  if (!(await isCareAdmin())) return <NoAccess />;
+  if (!(await hasRole("care_admin", "/care/admin/results")))
+    return <NoAccess />;
   const rounds = await listResults();
   const query = await searchParams;
   const everyone =

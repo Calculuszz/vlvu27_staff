@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { getMySupportRequest } from "@/lib/support/data";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
 import { Support } from "./support";
 import { Hotline } from "./ui";
@@ -9,6 +10,7 @@ import { Hotline } from "./ui";
 export const metadata: Metadata = { title: "ขอคุยกับ HR | Vid Luv Vid U" };
 
 async function MySupport() {
+  await requireStaff("/care/support");
   const request = await getMySupportRequest();
   if (request === "signed-out") {
     return (

@@ -1,4 +1,5 @@
-import type { Person } from "./schema";
+/** Anyone who can be looked up, such as a Person. */
+type Named = { name: string; department?: string | null };
 
 const plain = (text: string) =>
   text.normalize("NFC").toLowerCase().replace(/\s+/g, "");
@@ -16,7 +17,7 @@ function shared(a: string, b: string) {
 }
 
 /** People whose name or department contains the text, names first. */
-export function findPeople(people: Person[], text: string) {
+export function findPeople<T extends Named>(people: T[], text: string) {
   const wanted = plain(text);
   if (!wanted) return [];
   const byName = people.filter(({ name }) => plain(name).includes(wanted));
@@ -28,7 +29,7 @@ export function findPeople(people: Person[], text: string) {
 }
 
 /** Up to three people whose name looks like the text. */
-export function similarPeople(people: Person[], text: string) {
+export function similarPeople<T extends Named>(people: T[], text: string) {
   const wanted = plain(text);
   return people
     .map((entry) => {

@@ -12,6 +12,8 @@ export const env = createEnv({
       .default("info"),
     /** Supabase address as seen from the server, when it differs from the browser's (Docker). */
     SUPABASE_INTERNAL_URL: z.url().optional(),
+    /** The password of the test users on /dev/login. Only for development. */
+    DEV_LOGIN_PASSWORD: z.string().min(6).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z.url(),

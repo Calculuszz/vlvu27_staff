@@ -3,12 +3,14 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
 import { FeedbackForm } from "./form";
 
 export const metadata: Metadata = { title: "ความเห็นนิรนาม | Vid Luv Vid U" };
 
 async function Feedback() {
+  await requireStaff("/care/feedback");
   // Supabase compares the session's expiry with the clock.
   await io();
   const supabase = await createClient();

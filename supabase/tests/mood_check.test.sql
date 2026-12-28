@@ -12,6 +12,9 @@ $$;
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000a'),
   ('00000000-0000-0000-0000-00000000000b');
+insert into private.staff (student_id, user_id) values
+  ('6500000001', '00000000-0000-0000-0000-00000000000a'),
+  ('6500000002', '00000000-0000-0000-0000-00000000000b');
 
 insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions)
 select id::uuid, round, pg_temp.today() + opens, pg_temp.today() + closes, '18:00', '[

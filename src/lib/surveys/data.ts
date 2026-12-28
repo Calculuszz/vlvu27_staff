@@ -1,5 +1,4 @@
 import "server-only";
-import { io } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { surveyInput } from "./schema";
@@ -18,16 +17,6 @@ const summary = survey.extend({ question_count: z.number() });
 const detail = survey.extend({ questions: surveyInput.shape.questions });
 
 export type SurveyStatus = z.infer<typeof survey>["status"];
-
-/** Decides what to show. The database functions check the role again. */
-export async function isCareAdmin() {
-  // Supabase compares the session's expiry with the clock.
-  await io();
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const roles: unknown = data?.claims.app_metadata?.roles;
-  return Array.isArray(roles) && roles.includes("care_admin");
-}
 
 export async function listSurveys() {
   const supabase = await createClient();

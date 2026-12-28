@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { quietButton } from "@/components/ui";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
 import { nextRound } from "./done";
 import { MoodCheckForm } from "./form";
@@ -59,6 +60,7 @@ function ClosedPicture() {
 }
 
 async function MoodCheck() {
+  await requireStaff("/care/mood-check");
   const survey = await getCurrentSurvey();
   if (survey === "signed-out") {
     return (

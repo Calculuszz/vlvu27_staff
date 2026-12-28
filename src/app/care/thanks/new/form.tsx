@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
 import { SendButton } from "@/components/send-button";
+import { SessionExpired } from "@/components/session-expired";
 import {
   arrow,
   Choice,
@@ -16,6 +17,7 @@ import {
   quietButton,
   sticker,
 } from "@/components/ui";
+import { signedOut } from "@/lib/staff/messages";
 import { keepThanks } from "@/lib/thanks/kept";
 import { findPeople, similarPeople } from "@/lib/thanks/match";
 import { redrawPicture } from "@/lib/thanks/picture";
@@ -547,13 +549,16 @@ export function ThanksForm({
 
           <div className="mt-auto pt-6">
             <div role="alert" className="mb-3 empty:hidden">
-              {problem && (
+              {problem && problem !== signedOut && (
                 <div className="surface-outline bg-danger-soft p-3 text-[15px] leading-[23px] [border-image-source:url(/textures/outline-error.png)]!">
                   <p className="text-base leading-7 font-bold">ยังส่งไม่สำเร็จ</p>
                   <p>{problem}</p>
                 </div>
               )}
             </div>
+            {problem === signedOut && (
+              <SessionExpired onClose={() => setProblem(undefined)} />
+            )}
             <SendButton sending={sending}>
               {problem ? "ส่งอีกครั้ง" : "ส่งคำขอบคุณ"}
             </SendButton>

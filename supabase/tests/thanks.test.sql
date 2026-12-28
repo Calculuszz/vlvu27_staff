@@ -5,10 +5,12 @@ select plan(68);
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
 $$;
-create function pg_temp.sign_in(n integer, roles text[] default '{staff}') returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object(
-    'role', 'authenticated', 'sub', pg_temp.id(n), 'app_metadata', json_build_object('roles', roles)
-  )::text, true);
+-- Signs in someone on the Staff list. Runs as the owner, who may write to it.
+create function pg_temp.sign_in(n integer, roles text[] default '{}') returns text language sql security definer as $$
+  insert into private.staff (student_id, user_id) values ((6500000000 + n)::text, pg_temp.id(n)) on conflict do nothing;
+  delete from private.staff_roles r using private.staff s where s.id = r.staff_id and s.user_id = pg_temp.id(n);
+  insert into private.staff_roles select s.id, unnest(roles) from private.staff s where s.user_id = pg_temp.id(n);
+  select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 create function pg_temp.send(n integer, recipient integer, message text) returns text language sql as $$
   select format('select public.send_thanks(%L, %L, %L)', pg_temp.id(n), pg_temp.id(recipient), message);
@@ -24,11 +26,15 @@ create function pg_temp.send_more(n integer, message text, song text, picture by
 $$;
 
 -- 1 and 2 are in the Staff list, 3 has no name there, 4 is an admin.
-insert into auth.users (id, raw_app_meta_data) values
-  (pg_temp.id(1), '{"nickname":"Ann","department":"Workshop"}'),
-  (pg_temp.id(2), '{"nickname":" Ben "}'),
-  (pg_temp.id(3), '{"nickname":" "}'),
-  (pg_temp.id(4), '{}');
+insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 4) n;
+insert into private.staff (student_id, nickname, department, user_id) values
+  ('6500000001', 'Ann', 'Workshop', pg_temp.id(1)),
+  ('6500000002', 'Ben', null, pg_temp.id(2)),
+  ('6500000003', null, null, pg_temp.id(3)),
+  -- Nobody can thank someone who has not signed in, or who was turned off.
+  ('6500000005', 'Not yet', null, null);
+insert into auth.users (id) values (pg_temp.id(6));
+insert into private.staff (student_id, nickname, active, user_id) values ('6500000006', 'Off', false, pg_temp.id(6));
 select pg_temp.sign_in(1);
 set local role authenticated;
 select set_config('test.pass', public.feedback_pass()::text, true);
@@ -110,7 +116,7 @@ select results_eq(
 
 -- Mental Health admins
 reset role;
-select pg_temp.sign_in(4, '{staff,care_admin}');
+select pg_temp.sign_in(4, '{care_admin}');
 set local role authenticated;
 select is(public.count_thanks(), 2, 'admins see how many were sent');
 select results_eq(

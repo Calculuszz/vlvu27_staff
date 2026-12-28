@@ -13,6 +13,7 @@ create temporary table passes (name text, pass uuid);
 grant all on passes to anon, authenticated;
 
 insert into auth.users (id) values (pg_temp.id(1)), (pg_temp.id(2));
+insert into private.staff (student_id, user_id) select (6500000000 + n)::text, pg_temp.id(n) from unnest(array[1, 2]) n;
 
 -- Signed out
 set local role anon;
