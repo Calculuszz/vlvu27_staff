@@ -36,6 +36,14 @@ const answers = {
       signed_in: false,
     },
   ],
+  list_pairs: () => [
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      buddy_id: "1",
+      budder_id: "2",
+    },
+  ],
+  pair_impact: () => ({ messages: 48, letters: 0, missions: 0, points: 25 }),
   list_missions_admin: () =>
     ["open", "scheduled", "draft", "closed"].map((status, index) => ({
       id: `00000000-0000-0000-0000-00000000000${index}`,

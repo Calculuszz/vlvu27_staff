@@ -3,6 +3,7 @@ import { AdminNav } from "../../admin-nav";
 import { AdminShell } from "../../admin-shell";
 
 const pages = [
+  { segment: "pairs", name: "คู่" },
   { segment: "missions", name: "ภารกิจ" },
   { segment: "staff", name: "รายชื่อ Staff" },
 ];

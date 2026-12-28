@@ -1,6 +1,6 @@
 # Database Design
 
-How the tables of both systems fit together. The Staff list, the missions and the Mental Health tables exist. The other Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
+How the tables of both systems fit together. The Staff list, the pairs, the missions and the Mental Health tables exist. The other Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
 
 ## Rules for Every Table
 
@@ -158,19 +158,19 @@ erDiagram
 - Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy.
 
-### One Pair or Two per Person
+### A Buddy and a Budder
 
-HR has not decided this yet ([VLV-3](https://linear.app/vlvu2027/issue/VLV-3)). The tables work for both. Only this index and the functions that look up a pair differ:
+HR decided that everyone has both, so everyone is in two pairs: the buddy in one, the budder in the other. The unique index on active rows is therefore on `(staff_id, role)`, and `private.my_pair_id(role)` and `private.my_partner(role)` take the role that the signed-in person has in the pair. Pages for Staff need a way to switch between the two.
 
-|                      | One pair     | A buddy and a budder               |
-| -------------------- | ------------ | ---------------------------------- |
-| Index on active rows | `(staff_id)` | `(staff_id, role)`                 |
-| `my_pair_id()`       | No argument  | Takes the role                     |
-| Pages                | As designed  | Need a way to switch between pairs |
+`my_partner()` returns a Staff ID. Never send it to the browser before the reveal.
 
 ### Changing a Pair
 
-Messages, letters and confirmations belong to the pair, not to the person. A change ends the old pair and starts a new one, and never edits its members. The new pair starts empty and cannot read what the old one wrote.
+Messages, letters and confirmations belong to the pair, not to the person. `change_pair()` ends the old pair and starts a new one, both or neither, and never edits the members. The new pair starts empty and cannot read what the old one wrote. The old members can still read it, but not add to it: writing needs `my_pair_id()`, and reading a row in `pair_members`.
+
+When someone is turned off, `my_pair_id()` is empty for both until they are turned on again or an admin changes the pair at `/buddy/admin/pairs`.
+
+Before a change, admins see what `pair_impact()` counts. It returns zeros until the cards that create messages, letters and missions add their counts there.
 
 ### When Data Is Deleted
 

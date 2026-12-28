@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                       |
-| ------------------- | -------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the missions and the Staff list           |
-| Mental Health Admin | `/care/admin`                                                  |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list |
+| Role                | Can open                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the Staff list |
+| Mental Health Admin | `/care/admin`                                                   |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list  |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -171,6 +171,12 @@ Admins import the list from HR at `/buddy/admin/staff`, as `.xlsx` or `.csv` (UT
 | ของที่ชอบกิน        | No                        | Up to five with commas between them, or in columns that end in 1 to 5 |
 
 Nothing is saved before the admin has seen what will change. A blank cell keeps what is there, and someone who is missing from the file stays on the list. Turn people off one at a time: they are out at once, and nothing they wrote is lost.
+
+## Buddy–Budder Pairs
+
+Buddy–Budder admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
+
+Everyone can be the buddy in one pair and the budder in another. The members of a pair never change: a change ends the pair and starts a new, empty one.
 
 ## Who Answers Requests to HR
 
