@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useId, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { imageUrl } from "@/lib/surveys/image-url";
 import {
   MAX_OPTIONS,
@@ -16,7 +16,7 @@ import {
 } from "@/lib/surveys/schema";
 import { saveSurvey } from "./actions";
 import { ImagePicker } from "./image-picker";
-import { ErrorText, mainButton, PageHeader, plainButton, Tag } from "./ui";
+import { Field, mainButton, PageHeader, plainButton, Tag } from "./ui";
 
 const typeLabels: Record<QuestionType, string> = {
   score: "คะแนน",
@@ -78,29 +78,6 @@ function describe(question: Question) {
   }
   if (!question.required) parts.push("ไม่บังคับตอบ");
   return parts.join(" ");
-}
-
-function Field({
-  label,
-  error,
-  ...input
-}: { label: string; error?: string } & React.ComponentProps<"input">) {
-  const id = useId();
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <label htmlFor={id} className="leading-6 font-bold">
-        {label}
-      </label>
-      <input
-        {...input}
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error && `${id}-error`}
-        className="min-h-[54px] w-full surface-outline bg-surface px-3.5 outline-none disabled:text-ink-muted"
-      />
-      {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
-    </div>
-  );
 }
 
 function Check({ children, ...input }: React.ComponentProps<"input">) {

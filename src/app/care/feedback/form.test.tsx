@@ -33,6 +33,24 @@ test("sends the message and its category, then says it arrived", async () => {
   });
 });
 
+test("sends a topic only with the other category", async () => {
+  write("ขอที่จอดรถ");
+  expect(screen.queryByLabelText(/หัวข้อ/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "เรื่องอื่น" }));
+  fireEvent.change(screen.getByLabelText(/หัวข้อ/), {
+    target: { value: "ที่จอดรถ" },
+  });
+  vi.mocked(submitFeedback).mockResolvedValueOnce("ระบบขัดข้อง");
+  press("หย่อนลงกล่อง");
+  const again = await screen.findByRole("button", { name: "หย่อนอีกครั้ง" });
+  expect(vi.mocked(submitFeedback).mock.calls[0]?.[0].topic).toBe("ที่จอดรถ");
+
+  fireEvent.click(screen.getByRole("radio", { name: "สถานที่" }));
+  fireEvent.click(again);
+  await screen.findByRole("heading", { name: "ถึงกล่องแล้ว" });
+  expect(vi.mocked(submitFeedback).mock.calls[1]?.[0].topic).toBeUndefined();
+});
+
 test("asks for a message before sending", () => {
   write("  ");
   press("หย่อนลงกล่อง");

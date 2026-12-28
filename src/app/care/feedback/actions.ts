@@ -18,12 +18,13 @@ export async function submitFeedback(input: FeedbackInput) {
   const parsed = feedbackInput.safeParse(input);
   if (!parsed.success) return invalid;
 
-  const { pass, id, message, category } = parsed.data;
+  const { pass, id, message, category, topic } = parsed.data;
   const { error } = await createAnonymousClient().rpc("submit_feedback", {
     pass,
     feedback_id: id,
     message,
     category: category ?? null,
+    topic: topic ?? null,
   });
   if (error) return messages[error.code] ?? "ระบบขัดข้อง ข้อความยังอยู่ครบในหน้านี้";
 }
