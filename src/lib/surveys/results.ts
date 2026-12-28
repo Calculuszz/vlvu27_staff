@@ -12,6 +12,7 @@ const tallies = z.record(
     answered: z.number(),
     /** By option ID or score. Options nobody picked are left out. */
     counts: z.record(z.string(), z.number()).default({}),
+    /** Short texts, or what people typed for "อื่น ๆ" in a choice. */
     texts: z.array(z.string()).default([]),
   }),
 );
@@ -21,7 +22,7 @@ const round = z
     response_count: z.number().nullable(),
     questions: surveyInput.shape.questions,
     results: tallies.nullable(),
-    /** Only the departments that answered, without short texts. */
+    /** Only the departments that answered, without anything typed. */
     departments: z.array(
       z.object({ name: z.string(), responses: z.number(), results: tallies }),
     ),

@@ -4,14 +4,18 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   type Answer,
+  answersToSend,
   isAnswered,
+  MAX_OTHER,
   MAX_TEXT,
+  otherKey,
   pickedBattery,
+  pickedOther,
   type SurveyAnswers,
 } from "@/lib/surveys/answers";
 import { imageUrl } from "@/lib/surveys/image-url";
 import type { Question } from "@/lib/surveys/schema";
-import { ErrorText, mainButton } from "../admin/surveys/ui";
+import { ErrorText, Field, mainButton } from "../admin/surveys/ui";
 import { Chip, focusRing, quietButton } from "../ui";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";
@@ -235,9 +239,11 @@ export function MoodCheckForm({
 
     setError(undefined);
     startSending(async () => {
-      const given = Object.entries(answers).filter(([, a]) => isAnswered(a));
       try {
-        const problem = await submitMoodCheck(id, Object.fromEntries(given));
+        const problem = await submitMoodCheck(
+          id,
+          answersToSend(questions, answers),
+        );
         if (problem) return setError(problem);
         moved.current = true;
         setSent(true);
@@ -248,17 +254,20 @@ export function MoodCheckForm({
   }
 
   const Heading = sheet ? "h2" : "h1";
+  const answer = answers[question.id];
+  const other = answers[otherKey(question.id)];
+  function change(key: string, next: Answer) {
+    setError(undefined);
+    setAnswers((current) => ({ ...current, [key]: next }));
+  }
   const field = (
     <AnswerField
       key={question.id}
       question={question}
-      answer={answers[question.id]}
+      answer={answer}
       labelId={labelId}
       errorId={errorId}
-      onChange={(answer) => {
-        setError(undefined);
-        setAnswers((current) => ({ ...current, [question.id]: answer }));
-      }}
+      onChange={(next) => change(question.id, next)}
     />
   );
 
@@ -294,6 +303,20 @@ export function MoodCheckForm({
         field
       )}
 
+      {pickedOther(question, answer) && (
+        <div>
+          <Field
+            label="เรื่องอะไร (ไม่ใส่ก็ได้)"
+            hint="อย่าใส่ชื่อหรือข้อมูลที่บอกได้ว่าเป็นใคร"
+            value={typeof other === "string" ? other : ""}
+            maxLength={MAX_OTHER}
+            autoComplete="off"
+            onChange={(event) =>
+              change(otherKey(question.id), event.target.value)
+            }
+          />
+        </div>
+      )}
       <div role="alert">
         {error && <ErrorText id={errorId}>{error}</ErrorText>}
       </div>
