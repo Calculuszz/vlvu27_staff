@@ -90,7 +90,7 @@ export function PrivacyNotice({
                 className="-my-2.5 inline-block py-2.5 font-bold text-navy underline underline-offset-4"
               >
                 ติดต่อแอดมิน
-                <span className="font-normal"> (เปิดแท็บใหม่)</span>
+                <span className="sr-only"> (เปิดแท็บใหม่)</span>
               </Link>
             </dd>
           </div>
