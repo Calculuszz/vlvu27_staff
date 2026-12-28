@@ -150,13 +150,15 @@ Pictures are drawn again in the browser before sending, which removes the place,
 
 ## Who Deletes Mental Health Data
 
-Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
+Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Only these two see a link to it in the Mental Health Admin menu. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
 
 | Data                                      | Due                                                                    |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
 | Who answered a Mood Check round           | When the round closes                                                  |
 | Requests to HR                            | 30 days after closing, at most 30 days after the project               |
 | Mood Check answers and anonymous messages | Within 30 days after the project. Only the number of each answer stays |
+| Thank-you messages and their pictures     | Together with the answers                                              |
+| "You Said, We Did" drafts                 | Together with the answers. Published summaries stay                    |
 
 Set the two people and the last day of the project in the SQL editor of the Supabase dashboard. Both people need to have signed in once, and they cannot be the same person. Never commit their details.
 
@@ -172,7 +174,7 @@ on conflict (only_row) do update set ends_on = excluded.ends_on;
 commit;
 ```
 
-No new Mood Check round opens after the last day. The record of who opened a contact stays, without saying whose it was. Backups made by Supabase are not covered. "You Said, We Did" summaries and their drafts stay too: they hold no link to the messages they sum up. A summary cannot be published while it repeats a long piece of something Staff typed. Admins can delete drafts at `/care/admin/changes`.
+No new Mood Check round opens after the last day. The record of who opened a contact stays, without saying whose it was. Backups made by Supabase are not covered. Published "You Said, We Did" summaries stay too: they hold no link to the messages they sum up. A summary cannot be published while it repeats a long piece of something Staff typed. Admins can delete drafts at `/care/admin/changes` at any time. The beginning of a thank-you message without a name also stays in the browser that sent it, where only its sender sees it.
 
 ## Project Structure
 

@@ -14,7 +14,13 @@ const pages = [
   { segment: "changes", name: "You Said, We Did" },
 ];
 
-function Links({ current }: { current: string | null }) {
+function Links({
+  current,
+  children,
+}: {
+  current: string | null;
+  children: React.ReactNode;
+}) {
   return (
     <nav
       aria-label="Mental Health Admin"
@@ -34,6 +40,7 @@ function Links({ current }: { current: string | null }) {
           {name}
         </Link>
       ))}
+      {children}
       <Link href="/" className={`${linkClass} hover:underline lg:mt-5`}>
         กลับไปหน้า Staff
       </Link>
@@ -41,15 +48,16 @@ function Links({ current }: { current: string | null }) {
   );
 }
 
-function CurrentLinks() {
-  return <Links current={useSelectedLayoutSegment()} />;
+function CurrentLinks({ children }: { children: React.ReactNode }) {
+  return <Links current={useSelectedLayoutSegment()}>{children}</Links>;
 }
 
-export function AdminNav() {
+/** The children are links that only some people see. */
+export function AdminNav({ children }: { children: React.ReactNode }) {
   // The address is only known once a page with an ID is requested.
   return (
-    <Suspense fallback={<Links current={null} />}>
-      <CurrentLinks />
+    <Suspense fallback={<Links current={null}>{null}</Links>}>
+      <CurrentLinks>{children}</CurrentLinks>
     </Suspense>
   );
 }

@@ -30,7 +30,7 @@ const item = z
       participants: `รายการว่าใครตอบ Mood Check รอบที่ ${round}`,
       requests: `คำขอคุยกับ HR ที่ปิดเรื่องแล้ว ${requests} เรื่อง`,
       leftovers: `คำขอคุยกับ HR ที่เหลือ ${requests} เรื่อง`,
-      project: "คำตอบ Mood Check และความเห็นนิรนาม",
+      project: "คำตอบ Mood Check ความเห็นนิรนาม คำขอบคุณ และร่าง You Said, We Did",
     };
     const open = rest.open_requests;
     const notes = {
@@ -39,7 +39,8 @@ const item = z
       leftovers: open
         ? `ในนี้มี ${open} เรื่องที่ยังไม่ปิด HR จะดูช่องทางติดต่อไม่ได้อีก`
         : "รวมช่องทางติดต่อและรายละเอียด",
-      project: "ทุกรอบและทุกข้อความ รวมข้อความที่พิมพ์ตอบ เหลือแค่ตัวเลขผลสรุปของแต่ละรอบ",
+      project:
+        "ทุกรอบและทุกข้อความ รวมข้อความที่พิมพ์ตอบ และรูปในคำขอบคุณ เหลือแค่ตัวเลขผลสรุปของแต่ละรอบ กับ You Said, We Did ที่ลงแล้ว ร่างที่อยากเก็บต้องลงก่อน",
     };
     const due = {
       participants: "ปิดรอบแล้ว",
@@ -76,7 +77,8 @@ const record = z
       participants: `รายการว่าใครตอบ Mood Check รอบที่ ${round} (${counts.people} คน)`,
       requests: `คำขอคุยกับ HR ${counts.requests} เรื่อง`,
       leftovers: `คำขอคุยกับ HR ที่เหลือ ${counts.requests} เรื่อง`,
-      project: `คำตอบ Mood Check ${counts.answers} ชุด และความเห็นนิรนาม ${counts.messages} ข้อความ`,
+      // Deletions before 20261229060000 have no count of the last three.
+      project: `คำตอบ Mood Check ${counts.answers} ชุด ความเห็นนิรนาม ${counts.messages} ข้อความ คำขอบคุณ ${counts.thanks ?? 0} ข้อความ (${counts.pictures ?? 0} รูป) และร่าง You Said, We Did ${counts.drafts ?? 0} ร่าง`,
     }[kind],
     approver,
     deleter,
