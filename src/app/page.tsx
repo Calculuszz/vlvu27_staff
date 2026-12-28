@@ -7,7 +7,7 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 
 export default function Home() {
   return (
-    <>
+    <div className="home-gradient">
       {/* For everyone to see. The admin pages check who may open them. */}
       <header className="absolute top-4 right-4">
         {/* Goes to the sign-in page once it exists (VLV-4). */}
@@ -46,6 +46,6 @@ export default function Home() {
           <MoodCheckPrompt />
         </Suspense>
       </main>
-    </>
+    </div>
   );
 }
