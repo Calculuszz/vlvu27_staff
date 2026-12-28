@@ -2,11 +2,11 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { person, receivedThanks, reportedThanks } from "./schema";
+import { person, receivedThanks, reportedThanks, sentThanks } from "./schema";
 
-async function call<T>(name: string, shape: z.ZodType<T>) {
+async function call<T>(name: string, shape: z.ZodType<T>, args = {}) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc(name);
+  const { data, error } = await supabase.rpc(name, args);
   if (error) throw new Error(`${name} failed: ${error.code}`);
   // Zod's own error could carry what people wrote into the logs.
   const parsed = shape.safeParse(data);
@@ -14,23 +14,44 @@ async function call<T>(name: string, shape: z.ZodType<T>) {
   return parsed.data;
 }
 
-async function isSignedIn() {
+/** The ID of the visitor, or nothing when nobody is signed in. */
+async function getAccount() {
   // Supabase compares the session's expiry with the clock.
   await io();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return Boolean(data);
+  return data?.claims.sub;
 }
 
 /** The messages to the visitor, or null when nobody is signed in. */
 export async function listMyThanks() {
-  if (!(await isSignedIn())) return null;
+  if (!(await getAccount())) return null;
   return call("my_thanks", z.array(receivedThanks));
+}
+
+/** What the visitor sent with their name, or null when nobody is signed in. */
+export async function listSentThanks() {
+  const account = await getAccount();
+  if (!account) return null;
+  return {
+    account,
+    signed: await call("my_sent_thanks", z.array(sentThanks)),
+  };
+}
+
+/** The JPEG in a message, or null when there is none the visitor may see. */
+export async function getThanksPicture(id: string) {
+  if (!(await getAccount())) return null;
+  const picture = await call("thanks_picture", z.string().nullable(), {
+    thanks_id: id,
+  });
+  return picture && Buffer.from(picture, "base64");
 }
 
 /** What the form needs, or null when nobody is signed in. */
 export async function getThanksForm() {
-  if (!(await isSignedIn())) return null;
+  const account = await getAccount();
+  if (!account) return null;
   // The pass is fetched now and not when sending, so nothing ties this account
   // to a message without a name.
   const [everyone, pass] = await Promise.all([
@@ -38,6 +59,7 @@ export async function getThanksForm() {
     call("feedback_pass", z.uuid()),
   ]);
   return {
+    account,
     pass,
     myName: everyone.find((entry) => entry.is_me)?.name,
     people: everyone.filter((entry) => !entry.is_me),

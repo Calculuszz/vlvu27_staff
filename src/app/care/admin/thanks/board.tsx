@@ -7,6 +7,7 @@ import {
   type ThanksReview,
 } from "@/lib/thanks/schema";
 import { quietButton } from "../../ui";
+import { Attached } from "../../thanks/attached";
 import { ErrorText, plainButton, Tag } from "../surveys/ui";
 import { reviewThanks } from "./actions";
 
@@ -21,13 +22,20 @@ function Row({
   busy: boolean;
   onDecide: (decision: ThanksReview["decision"]) => void;
 }) {
+  const clear = item.withdrawn ? "ไม่พบปัญหา ลบเลย" : "ไม่พบปัญหา";
   return (
     <tr className="max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:border-b max-sm:border-line max-sm:py-4 max-sm:last:border-0 sm:last:*:border-0">
       <th
         scope="row"
         className={`${cell} text-left font-bold wrap-anywhere whitespace-pre-line`}
       >
-        “{item.message}”
+        {item.message && <p>“{item.message}”</p>}
+        <Attached {...item} />
+        {item.withdrawn && (
+          <p className="text-sm leading-[22px] font-medium">
+            ผู้ส่งดึงกลับแล้ว คนรับไม่เห็นข้อความนี้ เก็บไว้ให้ตรวจเท่านั้น
+          </p>
+        )}
       </th>
       <td className={cell}>
         <span className="sm:hidden">เหตุผล </span>
@@ -51,7 +59,7 @@ function Row({
                 className={quietButton}
                 onClick={() => onDecide("cleared")}
               >
-                ไม่พบปัญหา
+                {clear}
               </button>
             </>
           )}
@@ -64,7 +72,7 @@ function Row({
                 className={quietButton}
                 onClick={() => onDecide("cleared")}
               >
-                เลิกซ่อน
+                {item.withdrawn ? clear : "เลิกซ่อน"}
               </button>
             </>
           )}
@@ -93,7 +101,10 @@ export function ThanksBoard({ items }: { items: ReportedThanks[] }) {
   const [busy, startSaving] = useTransition();
   const board = useRef<HTMLDivElement>(null);
 
-  function decide(id: string, decision: ThanksReview["decision"]) {
+  function decide(
+    { id, withdrawn }: ReportedThanks,
+    decision: ThanksReview["decision"],
+  ) {
     setNote(undefined);
     startSaving(async () => {
       let refused: string | undefined;
@@ -108,7 +119,9 @@ export function ThanksBoard({ items }: { items: ReportedThanks[] }) {
         setNote(
           decision === "hidden"
             ? "ซ่อนแล้ว คนรับจะไม่เห็นข้อความนี้อีก"
-            : "บันทึกแล้ว คนรับกลับมาเห็นข้อความนี้",
+            : withdrawn
+              ? "ลบข้อความที่ผู้ส่งดึงกลับแล้ว"
+              : "บันทึกแล้ว คนรับกลับมาเห็นข้อความนี้",
         );
         // The button that was pressed is gone by now.
         board.current?.focus({ preventScroll: true });
@@ -151,7 +164,7 @@ export function ThanksBoard({ items }: { items: ReportedThanks[] }) {
                 key={item.id}
                 item={item}
                 busy={busy}
-                onDecide={(decision) => decide(item.id, decision)}
+                onDecide={(decision) => decide(item, decision)}
               />
             ))}
           </tbody>

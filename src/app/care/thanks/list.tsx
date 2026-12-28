@@ -6,6 +6,7 @@ import { type ReceivedThanks, type Reason, reasons } from "@/lib/thanks/schema";
 import { ErrorText, mainButton } from "../admin/surveys/ui";
 import { Choice, quietButton } from "../ui";
 import { reportThanks } from "./actions";
+import { Attached } from "./attached";
 
 const papers = [
   "surface-paper-cream",
@@ -69,7 +70,8 @@ function ReportSheet({
           รายงานข้อความนี้
         </h2>
         <p className="mt-2 line-clamp-3 w-fit max-w-full px-[18px] py-3 wrap-break-word surface-paper">
-          {message.message}
+          {message.message ||
+            (message.has_picture ? "(รูปไม่มีข้อความ)" : "(เพลงไม่มีข้อความ)")}
         </p>
         <fieldset disabled={sending} className="mt-4 flex flex-col gap-1">
           <legend className="sr-only">เหตุผล</legend>
@@ -88,7 +90,8 @@ function ReportSheet({
           ))}
         </fieldset>
         <p className="mt-2 text-sm leading-[22px] text-ink-muted">
-          Admin Mental Health จะเห็นข้อความกับเหตุผล แต่ไม่เห็นว่าใครรายงาน
+          Admin Mental Health จะเห็นข้อความ รูปหรือเพลงที่แนบมา กับเหตุผล
+          แต่ไม่เห็นว่าใครรายงาน
         </p>
         <div role="alert" className="mt-1 flex empty:hidden">
           {problem && <ErrorText>{problem}</ErrorText>}
@@ -149,9 +152,12 @@ export function ThanksList({ messages }: { messages: ReceivedThanks[] }) {
             ) : (
               <>
                 <div className="min-w-0 flex-1">
-                  <p className="font-hand text-[19px] leading-[31px] wrap-break-word whitespace-pre-line">
-                    {item.message}
-                  </p>
+                  {item.message && (
+                    <p className="font-hand text-[19px] leading-[31px] wrap-break-word whitespace-pre-line">
+                      {item.message}
+                    </p>
+                  )}
+                  <Attached {...item} />
                   <p className="text-[15px] leading-6">
                     จาก {item.sender_name ?? "ไม่ระบุชื่อ"}
                   </p>

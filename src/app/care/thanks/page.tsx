@@ -4,12 +4,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { listMyThanks } from "@/lib/thanks/data";
 import { mainButton } from "../admin/surveys/ui";
-import { CarePage, Notice, sticker } from "../ui";
+import { CarePage, Notice, quietButton, sticker } from "../ui";
 import { ThanksList } from "./list";
 
 export const metadata: Metadata = { title: "ขอบคุณกัน | Vid Luv Vid U" };
 
 const write = { href: "/care/thanks/new", label: "เขียนขอบคุณใครสักคน" };
+
+const sent = (
+  <Link href="/care/thanks/sent" className={quietButton}>
+    ข้อความที่คุณส่ง
+  </Link>
+);
 
 async function MyThanks() {
   const messages = await listMyThanks();
@@ -25,6 +31,7 @@ async function MyThanks() {
       <Notice
         title="ยังไม่มีข้อความถึงคุณ"
         main={write}
+        more={sent}
         picture={
           <div className="relative -mt-2 h-[290px]">
             <div className="absolute top-4 -right-14 left-[100px] h-[230px] rotate-6 surface-paper-blush" />
@@ -65,10 +72,11 @@ async function MyThanks() {
         />
       </div>
       <ThanksList messages={messages} />
-      <div className="mt-auto pt-8">
+      <div className="mt-auto flex flex-col items-center gap-1 pt-8">
         <Link href={write.href} className={`${mainButton} w-full`}>
           {write.label}
         </Link>
+        {sent}
       </div>
     </>
   );

@@ -7,10 +7,23 @@ import { ThanksList } from "./list";
 vi.mock("./actions", () => ({ reportThanks: vi.fn() }));
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+const plain = { song: null, has_picture: false };
 const messages: ReceivedThanks[] = [
-  { id: id(1), message: "ขอบคุณนะ", sender_name: "ต้นข้าว", status: "new" },
-  { id: id(2), message: "เก่งมาก", sender_name: null, status: "cleared" },
-  { id: id(3), message: null, sender_name: null, status: "reported" },
+  {
+    ...plain,
+    id: id(1),
+    message: "ขอบคุณนะ",
+    sender_name: "ต้นข้าว",
+    status: "new",
+  },
+  {
+    ...plain,
+    id: id(2),
+    message: "เก่งมาก",
+    sender_name: null,
+    status: "cleared",
+  },
+  { ...plain, id: id(3), message: null, sender_name: null, status: "reported" },
 ];
 const press = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));

@@ -144,6 +144,10 @@ where email = 'staff@example.com';
 
 A message without a name does not store who sent it, so nobody can look that up later. Mental Health admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
 
+Senders can take a message back at `/care/thanks/sent`. For a message without a name, the only key is in the browser that sent it, so it cannot be taken back from anywhere else. Taking a message back deletes it with its picture, unless it was reported and an admin has not cleared it. Admins then still see it, and the receiver does not.
+
+Pictures are drawn again in the browser before sending, which removes the place, time and phone model from a photo. They are stored in the `thanks` table and not in Supabase Storage, which records who uploads. Song links are rebuilt from the ID of the song, because copied links can tell who shared them.
+
 ## Who Deletes Mental Health Data
 
 Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.

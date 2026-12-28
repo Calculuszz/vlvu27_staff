@@ -4,15 +4,36 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { keepThanks } from "@/lib/thanks/kept";
 import { findPeople, similarPeople } from "@/lib/thanks/match";
+import { redrawPicture } from "@/lib/thanks/picture";
 import { MAX_MESSAGE, type Person } from "@/lib/thanks/schema";
-import { ErrorText, Field, mainButton } from "../../admin/surveys/ui";
-import { arrow, Choice, quietButton, sticker } from "../../ui";
+import { songLink } from "@/lib/thanks/song";
+import {
+  ErrorText,
+  Field,
+  mainButton,
+  plainButton,
+} from "../../admin/surveys/ui";
+import { arrow, Choice, focusRing, quietButton, sticker } from "../../ui";
 import { sendThanks } from "../actions";
 
 const MAX_SHOWN = 6;
 
-function Sent({ to, onAgain }: { to: string; onAgain: () => void }) {
+/** Writes the day as "2027-01-11". */
+const today = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bangkok" }).format();
+
+function Sent({
+  to,
+  takeback,
+  onAgain,
+}: {
+  to: string;
+  /** Where the message can be taken back from. */
+  takeback: "anywhere" | "here" | "nowhere";
+  onAgain: () => void;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   // This replaces the form, so tell screen readers where they are.
   useEffect(() => heading.current?.focus(), []);
@@ -27,6 +48,15 @@ function Sent({ to, onAgain }: { to: string; onAgain: () => void }) {
         ส่งถึง {to} แล้ว
       </h1>
       <p>มีแค่คนรับที่เห็นข้อความนี้ ผู้ดูแลจะเห็นก็ต่อเมื่อคนรับกดรายงาน</p>
+      <p className="mt-2">
+        {
+          {
+            anywhere: "เปลี่ยนใจเมื่อไร ดึงกลับได้ที่หน้าข้อความที่คุณส่ง",
+            here: "เปลี่ยนใจเมื่อไร ดึงกลับได้ที่หน้าข้อความที่คุณส่ง จากเบราว์เซอร์นี้เท่านั้น",
+            nowhere: "เบราว์เซอร์นี้ไม่ให้จำข้อความไว้ เลยดึงกลับไม่ได้",
+          }[takeback]
+        }
+      </p>
       <div className="grid flex-1 place-items-center py-8">
         <Image
           src="/envelope.png"
@@ -49,6 +79,15 @@ function Sent({ to, onAgain }: { to: string; onAgain: () => void }) {
         <button type="button" className={quietButton} onClick={onAgain}>
           เขียนถึงคนอื่นอีก
         </button>
+        {takeback !== "nowhere" && (
+          <Link
+            href="/care/thanks/sent"
+            prefetch={false}
+            className={quietButton}
+          >
+            ข้อความที่คุณส่ง
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -100,11 +139,85 @@ function PeopleList({
   );
 }
 
+/** Choosing a picture, or looking at the chosen one. */
+function PicturePicker({
+  picture,
+  disabled,
+  onChange,
+}: {
+  picture?: string;
+  disabled: boolean;
+  onChange: (picture: string | undefined) => void;
+}) {
+  const [problem, setProblem] = useState<string>();
+  const [busy, startReading] = useTransition();
+
+  function read(file: File) {
+    setProblem(undefined);
+    startReading(async () => {
+      try {
+        const redrawn = await redrawPicture(file);
+        startReading(() => onChange(redrawn));
+      } catch {
+        setProblem("เปิดรูปนี้ไม่ได้ ลองรูปอื่นที่เป็น JPG, PNG หรือ WebP");
+      }
+    });
+  }
+
+  return (
+    <div>
+      {picture && (
+        <Image
+          src={`data:image/jpeg;base64,${picture}`}
+          alt="รูปที่เลือก"
+          width={320}
+          height={240}
+          unoptimized
+          className="mb-2 h-auto max-h-[300px] w-auto max-w-full rounded-control"
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          className={`relative ${plainButton} ${focusRing} ${disabled || busy ? "opacity-60" : "cursor-pointer"}`}
+        >
+          {busy ? "กำลังเตรียมรูป…" : picture ? "เปลี่ยนรูป" : "แนบรูป"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={disabled || busy}
+            className="absolute inset-0 cursor-pointer opacity-0"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) read(file);
+            }}
+          />
+        </label>
+        {picture && (
+          <button
+            type="button"
+            disabled={disabled || busy}
+            className={quietButton}
+            onClick={() => onChange(undefined)}
+          >
+            เอารูปออก
+          </button>
+        )}
+      </div>
+      <div role="alert" className="mt-1.5 flex empty:hidden">
+        {problem && <ErrorText>{problem}</ErrorText>}
+      </div>
+    </div>
+  );
+}
+
 export function ThanksForm({
+  account,
   pass,
   myName,
   people,
 }: {
+  account: string;
   pass: string;
   /** Missing for someone who is not in the Staff list yet. */
   myName?: string;
@@ -113,16 +226,21 @@ export function ThanksForm({
   const [query, setQuery] = useState("");
   const [to, setTo] = useState<Person>();
   const [message, setMessage] = useState("");
+  const [picture, setPicture] = useState<string>();
+  const [songText, setSongText] = useState("");
+  const [songLeft, setSongLeft] = useState(false);
   const [signed, setSigned] = useState(Boolean(myName));
   const [checked, setChecked] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] =
+    useState<React.ComponentProps<typeof Sent>["takeback"]>();
   const [sending, startSending] = useTransition();
   const search = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLTextAreaElement>(null);
+  const songBox = useRef<HTMLDivElement>(null);
   const change = useRef<HTMLButtonElement>(null);
   /** Kept between tries, so a message that did arrive is not stored twice. */
-  const id = useRef<string>(undefined);
+  const ids = useRef<{ id: string; key: string }>(undefined);
 
   // Shown when the connection drops, which is too late to fetch it.
   preload("/icons/warning.svg", { as: "image" });
@@ -131,13 +249,17 @@ export function ThanksForm({
     return (
       <Sent
         to={to.name}
+        takeback={sent}
         onAgain={() => {
-          id.current = undefined;
+          ids.current = undefined;
           setTo(undefined);
           setQuery("");
           setMessage("");
+          setPicture(undefined);
+          setSongText("");
+          setSongLeft(false);
           setChecked(false);
-          setSent(false);
+          setSent(undefined);
         }}
       />
     );
@@ -147,10 +269,12 @@ export function ThanksForm({
   const found = choosing ? findPeople(people, query) : [];
   const similar =
     choosing && found.length === 0 ? similarPeople(people, query) : [];
-  const empty = !message.trim();
+  const song = songLink(songText);
+  const badSong = Boolean(songText.trim()) && !song;
+  const empty = !message.trim() && !picture && !songText.trim();
 
   function choose(person: Person | undefined) {
-    id.current = undefined;
+    ids.current = undefined;
     setProblem(undefined);
     setTo(person);
     // The button that was pressed is gone, so move on from there.
@@ -173,13 +297,39 @@ export function ThanksForm({
       return;
     }
 
-    id.current ??= crypto.randomUUID();
-    const input = { pass, id: id.current, to: to.id, message, signed };
+    if (badSong) {
+      songBox.current?.querySelector("input")?.focus();
+      return;
+    }
+
+    ids.current ??= { id: crypto.randomUUID(), key: crypto.randomUUID() };
+    const input = {
+      pass,
+      ...ids.current,
+      to: to.id,
+      message,
+      song,
+      picture,
+      signed,
+    };
     startSending(async () => {
       try {
         const refused = await sendThanks(input);
         setProblem(refused);
-        if (!refused) setSent(true);
+        if (refused) return;
+        if (signed) return setSent("anywhere");
+        const letterText = message.trim();
+        const kept = keepThanks(account, {
+          id: input.id,
+          key: input.key,
+          to: to.name,
+          message:
+            letterText.length > 60 ? `${letterText.slice(0, 60)}…` : letterText,
+          song: Boolean(song),
+          picture: Boolean(picture),
+          sent_on: today(),
+        });
+        setSent(kept ? "here" : "nowhere");
       } catch {
         setProblem("เน็ตหลุดระหว่างส่ง ข้อความยังอยู่ครบ กดส่งอีกครั้งได้เลย");
       }
@@ -295,7 +445,7 @@ export function ThanksForm({
               }
               className="block field-sizing-content min-h-[204px] w-full resize-none font-hand text-lg ruled-lines outline-offset-4 outline-navy placeholder:text-ink-muted focus-visible:outline-2"
               onChange={(event) => {
-                id.current = undefined;
+                ids.current = undefined;
                 setMessage(event.target.value);
               }}
             />
@@ -309,7 +459,9 @@ export function ThanksForm({
           </div>
           <div role="alert" className="mt-1.5 flex pr-16 empty:hidden">
             {checked && empty && (
-              <ErrorText id="message-error">พิมพ์ข้อความก่อนส่ง</ErrorText>
+              <ErrorText id="message-error">
+                พิมพ์ข้อความ หรือแนบรูปหรือเพลงก่อนส่ง
+              </ErrorText>
             )}
           </div>
           {left <= 100 && (
@@ -321,7 +473,40 @@ export function ThanksForm({
             </p>
           )}
 
-          <fieldset disabled={sending} className="-mx-1 mt-10 min-w-0">
+          <div className="mt-10 flex flex-col gap-4">
+            <PicturePicker
+              picture={picture}
+              disabled={sending}
+              onChange={(chosen) => {
+                ids.current = undefined;
+                setPicture(chosen);
+              }}
+            />
+            <div ref={songBox}>
+              <Field
+                label="แนบเพลง"
+                type="url"
+                inputMode="url"
+                placeholder="วางลิงก์เพลง"
+                hint="ลิงก์จาก YouTube, Spotify หรือ Apple Music"
+                value={songText}
+                autoComplete="off"
+                readOnly={sending}
+                error={
+                  badSong && (songLeft || checked)
+                    ? "ใช้ลิงก์เต็มของเพลงจาก YouTube, Spotify หรือ Apple Music"
+                    : undefined
+                }
+                onBlur={() => setSongLeft(true)}
+                onChange={(event) => {
+                  ids.current = undefined;
+                  setSongText(event.target.value);
+                }}
+              />
+            </div>
+          </div>
+
+          <fieldset disabled={sending} className="-mx-1 mt-8 min-w-0">
             <legend className="mb-1 leading-6 font-bold">ลงชื่อไหม</legend>
             <div className="flex flex-col gap-1">
               {myName && (
@@ -329,7 +514,7 @@ export function ThanksForm({
                   name="signed"
                   checked={signed}
                   onChange={() => {
-                    id.current = undefined;
+                    ids.current = undefined;
                     setSigned(true);
                   }}
                 >
@@ -340,7 +525,7 @@ export function ThanksForm({
                 name="signed"
                 checked={!signed}
                 onChange={() => {
-                  id.current = undefined;
+                  ids.current = undefined;
                   setSigned(false);
                 }}
               >
@@ -349,7 +534,9 @@ export function ThanksForm({
             </div>
             <p className="mt-1.5 text-sm leading-[22px]">
               {!myName && "ยังไม่มีชื่อเล่นของคุณในรายชื่อ Staff เลยลงชื่อไม่ได้ "}
-              {!signed && "ระบบไม่เก็บว่าใครส่ง แม้แต่ผู้ดูแลก็ไม่เห็น"}
+              {!signed &&
+                "ระบบไม่เก็บว่าใครส่ง แม้แต่ผู้ดูแลก็ไม่เห็น ถ้าเปลี่ยนใจ ดึงกลับได้จากเบราว์เซอร์นี้เท่านั้น"}
+              {!signed && picture && " ดูด้วยว่าในรูปมีอะไรที่บอกว่าเป็นคุณไหม"}
             </p>
           </fieldset>
 
