@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   categories,
@@ -156,6 +157,13 @@ function Editor({ item }: { item: FeedbackItem }) {
       <div role="alert" className="empty:hidden">
         {problem && <ErrorText>{problem}</ErrorText>}
       </div>
+      {/* Takes no text along: a summary must not quote one message. */}
+      <Link
+        href="/care/admin/changes"
+        className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
+      >
+        สรุปเป็น You Said, We Did
+      </Link>
     </form>
   );
 }

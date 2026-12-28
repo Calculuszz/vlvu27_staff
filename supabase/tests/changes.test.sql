@@ -1,0 +1,82 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(26);
+
+create function pg_temp.id(n integer) returns uuid language sql as $$
+  select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
+$$;
+create function pg_temp.save(n integer, heard text, done text, publish boolean, confirmed boolean)
+returns text language sql as $$
+  select format('select public.save_change(%L, %L, %L, %L, %L)', pg_temp.id(n), heard, done, publish, confirmed);
+$$;
+create function pg_temp.sign_in(roles text[]) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object(
+    'role', 'authenticated', 'sub', pg_temp.id(9), 'app_metadata', json_build_object('roles', roles)
+  )::text, true);
+$$;
+
+insert into public.feedback (id, message) values
+  (pg_temp.id(1), 'The room on the second floor is far too loud after lunch'),
+  (pg_temp.id(2), 'Please add many more plugs'),
+  (pg_temp.id(3), 'More light');
+
+-- Signed out
+set local role anon;
+select throws_ok('select * from public.published_changes()', '42501', null, 'signed-out visitors cannot read summaries');
+select throws_ok('select * from public.list_changes()', '42501', null, 'signed-out visitors cannot list drafts');
+select throws_ok(pg_temp.save(1, 'a', 'b', false, false), '42501', null, 'signed-out visitors cannot save');
+select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), '42501', null, 'signed-out visitors cannot delete');
+
+-- Staff
+reset role;
+set local role authenticated;
+select pg_temp.sign_in(array['staff']);
+select throws_ok('select * from public.list_changes()', '42501', null, 'Staff cannot list drafts');
+select throws_ok(pg_temp.save(1, 'a', 'b', true, true), '42501', null, 'Staff cannot publish');
+select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), '42501', null, 'Staff cannot delete');
+select throws_ok('select * from public.changes', '42501', null, 'Staff cannot read the table itself');
+
+-- Mental Health admins
+select pg_temp.sign_in(array['staff', 'care_admin']);
+select lives_ok(pg_temp.save(1, '  Rooms are noisy ', '', false, false), 'a draft can be half written');
+select throws_ok(pg_temp.save(2, ' ', '', false, false), '22023', null, 'an empty draft is refused');
+select throws_ok(pg_temp.save(2, repeat('a', 501), 'b', false, false), '22023', null, 'a text that is too long is refused');
+select is_empty('select * from public.published_changes()', 'drafts are not published');
+select throws_ok(pg_temp.save(1, 'Rooms are noisy', '', true, true), '22023', null, 'publishing needs both texts');
+select throws_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', true, false), '22023', null, 'publishing needs the confirmation');
+select throws_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', true, null), '22023', null, 'a missing confirmation is refused');
+select throws_ok(
+  pg_temp.save(1, 'Someone said: the ROOM on the second floor is  far too loud', 'New doors', true, true),
+  '23514', null, 'part of an anonymous message is refused, whatever its spaces and capitals'
+);
+select throws_ok(pg_temp.save(1, 'Rooms', 'You said "please add many more plugs"', true, true), '23514', null, 'a whole short message is refused, in either text');
+select lives_ok(pg_temp.save(2, 'More light and quiet', 'New lamps', true, true), 'a few words in common are fine');
+select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', true, true), 'a confirmed summary can be published');
+
+reset role;
+update public.changes set published_at = now() - interval '1 day' where id = pg_temp.id(1);
+set local role authenticated;
+select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors since May', true, true), 'a published summary can be corrected');
+
+select pg_temp.sign_in(array['staff']);
+select results_eq(
+  'select id, heard, done from public.published_changes()',
+  $$ values
+    (pg_temp.id(2), 'More light and quiet', 'New lamps'),
+    (pg_temp.id(1), 'Rooms are noisy', 'New doors since May') $$,
+  'Staff read what is published, newest first, and a correction keeps its place'
+);
+
+select pg_temp.sign_in(array['care_admin']);
+select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), 'P0002', null, 'a published summary cannot be deleted');
+select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', false, false), 'a published summary can be taken down');
+select results_eq(
+  'select id, published from public.list_changes()',
+  $$ values (pg_temp.id(1), false), (pg_temp.id(2), true) $$,
+  'admins see drafts first, then what is published'
+);
+select lives_ok(format('select public.delete_change(%L)', pg_temp.id(1)), 'a draft can be deleted');
+select results_eq('select id from public.list_changes()', $$ values (pg_temp.id(2)) $$, 'only that draft is gone');
+
+select * from finish();
+rollback;

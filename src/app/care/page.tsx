@@ -140,6 +140,7 @@ export default function CareHome() {
           อ่านคำขอบคุณ หรือส่งให้เพื่อน
         </MenuRow>
         <MenuRow
+          href="/care/changes"
           title={
             <span className="font-head font-normal">You Said, We Did</span>
           }

@@ -11,9 +11,8 @@ const pages = [
   { segment: "feedback", name: "ความเห็นนิรนาม" },
   { segment: "support", name: "คำขอคุยกับ HR" },
   { segment: "thanks", name: "คำขอบคุณ" },
+  { segment: "changes", name: "You Said, We Did" },
 ];
-/** Pages that are not built yet. Move each to `pages` when it exists. */
-const upcoming = ["You Said, We Did"];
 
 function Links({ current }: { current: string | null }) {
   return (
@@ -35,13 +34,6 @@ function Links({ current }: { current: string | null }) {
           {name}
         </Link>
       ))}
-      <ul className="contents text-ink-muted">
-        {upcoming.map((name) => (
-          <li key={name} className={`${linkClass} max-lg:hidden`}>
-            {name}
-          </li>
-        ))}
-      </ul>
       <Link href="/" className={`${linkClass} hover:underline lg:mt-5`}>
         กลับไปหน้า Staff
       </Link>
