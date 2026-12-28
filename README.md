@@ -132,6 +132,32 @@ commit;
 
 The backup sees a notice on the home page when a request has waited more than two working days. Public holidays count as working days. Nothing is sent by email or LINE.
 
+## Who Deletes Mental Health Data
+
+Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
+
+| Data                                      | Due                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| Who answered a Mood Check round           | When the round closes                                                  |
+| Requests to HR                            | 30 days after closing, at most 30 days after the project               |
+| Mood Check answers and anonymous messages | Within 30 days after the project. Only the number of each answer stays |
+
+Set the two people and the last day of the project in the SQL editor of the Supabase dashboard. Both people need to have signed in once, and they cannot be the same person. Never commit their details.
+
+```sql
+begin;
+delete from private.data_keepers;
+insert into private.data_keepers (duty, user_id, name)
+select 'approver', id, 'Name to show' from auth.users where email = 'head-of-hr@example.com';
+insert into private.data_keepers (duty, user_id, name)
+select 'admin', id, 'Name to show' from auth.users where email = 'admin@example.com';
+insert into private.project (ends_on) values ('2099-12-31')
+on conflict (only_row) do update set ends_on = excluded.ends_on;
+commit;
+```
+
+No new Mood Check round opens after the last day. The record of who opened a contact stays, without saying whose it was. Backups made by Supabase are not covered.
+
 ## Project Structure
 
 ```text
