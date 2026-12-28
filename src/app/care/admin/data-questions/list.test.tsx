@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { answerDataQuestion } from "./actions";
 import { QuestionList } from "./list";
@@ -55,24 +55,31 @@ test("an answer can be corrected", () => {
   expect(screen.getByLabelText("คำตอบ")).toHaveValue("ภายใน 3 วัน");
 });
 
-test("groups the questions by week and points to the one waiting longest", () => {
+test("shows one week at a time, the latest first", () => {
   render(
     <QuestionList
       items={[
-        { ...waiting, id: "a", week: "4 ม.ค. – 10 ม.ค.", answer: "ใช่" },
-        { ...waiting, id: "b" },
-        { ...waiting, id: "c" },
+        { ...waiting, id: "a", question: "เก่า", week: "4 ม.ค. – 10 ม.ค." },
+        { ...waiting, id: "b", question: "ใหม่", answer: "ใช่" },
       ]}
     />,
   );
-  const weeks = screen.getAllByRole("region");
-  expect(
-    weeks.map((week) => within(week).getAllByRole("listitem").length),
-  ).toEqual([1, 2]);
-  expect(weeks[0]).toHaveTextContent("สัปดาห์ 4 ม.ค. – 10 ม.ค.ตอบครบแล้ว");
-  expect(weeks[1]).toHaveTextContent("รอคำตอบ 2 ข้อ");
-  expect(screen.getByRole("link", { name: /รอคำตอบนานที่สุด/ })).toHaveAttribute(
-    "href",
-    "#b",
-  );
+  const [older, latest] = screen.getAllByRole("tab");
+  if (!older || !latest) throw new Error("two tabs expected");
+  expect(older).toHaveTextContent("4 ม.ค. – 10 ม.ค.รอคำตอบ 1 ข้อ");
+  expect(latest).toHaveTextContent("ตอบครบแล้ว");
+  expect(latest).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByText("ใหม่")).toBeVisible();
+  expect(screen.getByText("เก่า")).not.toBeVisible();
+
+  fireEvent.click(older);
+  write("ยังพิมพ์ไม่จบ");
+  fireEvent.keyDown(older, { key: "ArrowRight" });
+  expect(latest).toHaveFocus();
+  expect(screen.getByText("เก่า")).not.toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: /รอคำตอบนานที่สุด/ }));
+  expect(older).toHaveAttribute("aria-selected", "true");
+  expect(document.getElementById("a")).toHaveFocus();
+  expect(screen.getByLabelText("คำตอบ")).toHaveValue("ยังพิมพ์ไม่จบ");
 });

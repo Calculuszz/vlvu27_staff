@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import type { DataQuestion } from "@/lib/data-questions/data";
 import { MAX_ANSWER } from "@/lib/data-questions/schema";
 import { ErrorText, plainButton, Tag } from "../surveys/ui";
@@ -36,7 +37,8 @@ function Question({ item }: { item: DataQuestion }) {
   return (
     <li
       id={item.id}
-      className={`px-7 py-6 ${item.answer ? "surface-paper-mist" : "surface-paper"}`}
+      tabIndex={-1}
+      className={`px-7 py-6 -outline-offset-4 outline-navy focus-visible:outline-2 ${item.answer ? "surface-paper-mist" : "surface-paper"}`}
     >
       <div className="-ml-1 flex flex-wrap items-center gap-x-3">
         <Tag tone={item.answer ? "ok" : "danger"}>
@@ -101,42 +103,110 @@ function Question({ item }: { item: DataQuestion }) {
   );
 }
 
-/** Oldest first, under a heading for each week from Monday to Sunday. */
+/** One tab for each week from Monday to Sunday, the oldest on the left. */
 export function QuestionList({ items }: { items: DataQuestion[] }) {
-  const weeks = Map.groupBy(items, ({ week }) => week);
+  const weeks = [...Map.groupBy(items, ({ week }) => week)];
   const waiting = items.filter(({ answer }) => !answer);
+  const latest = weeks.at(-1)?.[0];
+  const [chosen, setChosen] = useState(latest);
+  // A week can go away when its questions are deleted.
+  const current = weeks.some(([week]) => week === chosen) ? chosen : latest;
+  const row = useRef<HTMLDivElement>(null);
+  const baseId = useId();
+
+  // Brings the tab into view without moving the page.
+  useEffect(() => {
+    const tab = row.current?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (!row.current || !tab) return;
+    row.current.scrollLeft =
+      tab.offsetLeft - (row.current.clientWidth - tab.offsetWidth) / 2;
+  }, [current]);
+
+  function move(event: React.KeyboardEvent) {
+    const at = weeks.findIndex(([week]) => week === current);
+    const to = {
+      ArrowLeft: (at - 1 + weeks.length) % weeks.length,
+      ArrowRight: (at + 1) % weeks.length,
+      Home: 0,
+      End: weeks.length - 1,
+    }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    setChosen(weeks[to]?.[0]);
+    row.current?.querySelectorAll<HTMLElement>("[role=tab]")[to]?.focus();
+  }
+
+  function openOldest() {
+    const oldest = waiting[0];
+    if (!oldest) return;
+    // The question can only take the focus once its week shows.
+    flushSync(() => setChosen(oldest.week));
+    document.getElementById(oldest.id)?.focus();
+  }
 
   return (
     <>
       <p className="text-sm leading-[22px] text-ink-muted">
         ทั้งหมด {items.length} ข้อ รอคำตอบ {waiting.length} ข้อ
       </p>
-      {waiting[0] && (
-        <a
-          href={`#${waiting[0].id}`}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
+      {waiting.length > 0 && (
+        <button
+          type="button"
+          className="min-h-11 underline underline-offset-4"
+          onClick={openOldest}
         >
           ไปข้อที่รอคำตอบนานที่สุด
-        </a>
+        </button>
       )}
-      {[...weeks].map(([week, questions]) => {
-        const left = questions.filter(({ answer }) => !answer).length;
-        return (
-          <section key={week} aria-label={`สัปดาห์ ${week}`} className="mt-7">
-            <h2 className="text-[21px] leading-8 font-bold">
-              สัปดาห์ {week}
-              <span className="ml-3 text-base font-normal">
+      <div
+        ref={row}
+        role="tablist"
+        aria-label="สัปดาห์"
+        className="relative -mx-1 mt-4 flex gap-1 overflow-x-auto px-1 pt-1 pb-3"
+        onKeyDown={move}
+      >
+        {weeks.map(([week, questions], index) => {
+          const left = questions.filter(({ answer }) => !answer).length;
+          return (
+            <button
+              key={week}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${index}`}
+              aria-controls={`${baseId}-week-${index}`}
+              aria-selected={week === current}
+              tabIndex={week === current ? 0 : -1}
+              className={`shrink-0 px-5 py-3 text-left leading-6 font-bold whitespace-nowrap -outline-offset-4 outline-navy focus-visible:outline-2 ${
+                week === current ? "surface-label-sun" : "surface-label-plain"
+              }`}
+              onClick={() => setChosen(week)}
+            >
+              {week}
+              <span
+                className={`block text-sm leading-[22px] ${left ? "text-danger" : "font-normal"}`}
+              >
                 {left ? `รอคำตอบ ${left} ข้อ` : "ตอบครบแล้ว"}
               </span>
-            </h2>
-            <ul className="mt-3 flex max-w-3xl flex-col gap-5">
-              {questions.map((item) => (
-                <Question key={item.id} item={item} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
+      {/* Every week stays on the page, so a half-written answer is not lost. */}
+      {weeks.map(([week, questions], index) => (
+        <div
+          key={week}
+          role="tabpanel"
+          id={`${baseId}-week-${index}`}
+          aria-labelledby={`${baseId}-tab-${index}`}
+          hidden={week !== current}
+        >
+          <ul className="mt-3 flex max-w-3xl flex-col gap-5">
+            {questions.map((item) => (
+              <Question key={item.id} item={item} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </>
   );
 }
