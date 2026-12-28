@@ -18,7 +18,8 @@ revoke all on public.changes from anon, authenticated;
 -- True when the summary has 30 characters in a row, not counting spaces, from
 -- something Staff typed, or the whole of a shorter text of at least 20. Wording
 -- like that could show who wrote it. Covers anonymous messages and their
--- headings, what people type in a Mood Check, and the details of requests to HR.
+-- headings, what people type in a Mood Check, the details of requests to HR and
+-- thank-you messages.
 create function private.copies_staff_text(summary text)
 returns boolean
 language sql
@@ -40,6 +41,8 @@ as $$
     ) as kept (suffix)
     union all
     select r.details from public.support_requests r
+    union all
+    select t.message from public.thanks t
   ),
   message as materialized (
     select regexp_replace(lower(t.body), '\s+', '', 'g') as body

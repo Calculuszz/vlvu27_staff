@@ -30,8 +30,7 @@ function MenuRow({
   className,
   children,
 }: {
-  /** Leave out while the page does not exist yet. */
-  href?: string;
+  href: string;
   title: React.ReactNode;
   picture: React.ReactNode;
   className: string;
@@ -53,17 +52,10 @@ function MenuRow({
   );
   return (
     <li className="-mt-1.5">
-      {href ? (
-        <Link href={href} className={row}>
-          {content}
-          {arrow}
-        </Link>
-      ) : (
-        <div className={row}>
-          {content}
-          <span className="shrink-0 text-sm font-bold">เร็ว ๆ นี้</span>
-        </div>
-      )}
+      <Link href={href} className={row}>
+        {content}
+        {arrow}
+      </Link>
     </li>
   );
 }
