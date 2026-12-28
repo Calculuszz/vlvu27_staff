@@ -1,11 +1,19 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/env";
+import { loginPage } from "@/lib/staff/next-page";
 import { cookieOptions } from "@/lib/supabase/config";
 
 /**
- * Keeps the Supabase session fresh. It does not protect any page: check the
- * user with `supabase.auth.getClaims()` where the data is read.
+ * The pages for Staff. /care stays open, because its hotline must not wait for
+ * anyone to sign in.
+ */
+const staffPages = /^\/($|(admin|buddy|profile|care\/.+)(\/|$))/;
+
+/**
+ * Keeps the Supabase session fresh, and sends people who are not signed in to
+ * the login page. That is only a shortcut and does not protect any page: each of
+ * them has to call requireStaff() where the data is read.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -44,8 +52,19 @@ export async function proxy(request: NextRequest) {
   );
 
   // Keep this directly after createServerClient, or sessions can drop at random.
-  await supabase.auth.getClaims();
+  const { data: session } = await supabase.auth.getClaims();
 
+  // Not when sending a form: people would lose what they wrote.
+  const { pathname, search } = request.nextUrl;
+  if (!session && request.method === "GET" && staffPages.test(pathname)) {
+    const login = NextResponse.redirect(
+      new URL(loginPage(pathname + search), request.url),
+    );
+    // Also clears the cookies of a session that has ended.
+    for (const cookie of response.cookies.getAll()) login.cookies.set(cookie);
+    login.headers.set("Cache-Control", "private, no-store");
+    return login;
+  }
   return response;
 }
 

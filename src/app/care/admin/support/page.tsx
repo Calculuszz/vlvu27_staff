@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { requireStaff } from "@/lib/staff/current";
 import { isSupportReady } from "@/lib/support/data";
 import {
   getSupportDuty,
   listSupportRequests,
   listSupportViews,
 } from "@/lib/support/desk";
+import { NoAccess } from "../../../admin-shell";
 import { SupportDesk } from "./desk";
 
 export const metadata: Metadata = {
@@ -24,14 +26,12 @@ function Header() {
 }
 
 async function Requests() {
+  await requireStaff("/care/admin/support");
   if (!(await getSupportDuty())) {
     return (
-      <div className="max-w-xl p-7 surface-paper">
-        <h1 className="text-[28px] leading-[44px] font-bold">
-          หน้านี้สำหรับ HR ที่รับเรื่อง
-        </h1>
-        <p>มีแค่ HR คนหลักกับคนสำรองที่เปิดได้ ผู้ดูแลคนอื่นก็ไม่เห็นคำขอ</p>
-      </div>
+      <NoAccess title="หน้านี้สำหรับ HR ที่รับเรื่อง">
+        มีแค่ HR คนหลักกับคนสำรองที่เปิดได้ ผู้ดูแลคนอื่นก็ไม่เห็นคำขอ
+      </NoAccess>
     );
   }
   const [requests, views, ready] = await Promise.all([

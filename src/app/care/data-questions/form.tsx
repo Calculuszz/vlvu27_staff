@@ -2,8 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 import { SendButton } from "@/components/send-button";
+import { SessionExpired } from "@/components/session-expired";
 import { ErrorText } from "@/components/ui";
 import { MAX_QUESTION } from "@/lib/data-questions/schema";
+import { signedOut } from "@/lib/staff/messages";
 import { PrivacyNotice } from "../privacy";
 import { askDataQuestion } from "./actions";
 
@@ -75,8 +77,11 @@ export function QuestionForm() {
       </div>
       <PrivacyNotice form="question" className="-mx-2.5 mt-5 px-6" />
       <div id="question-problem" role="alert" className="mt-4 empty:hidden">
-        {problem && <ErrorText>{problem}</ErrorText>}
+        {problem && problem !== signedOut && <ErrorText>{problem}</ErrorText>}
       </div>
+      {problem === signedOut && (
+        <SessionExpired onClose={() => setProblem(undefined)} />
+      )}
       <SendButton sending={sending} className="mt-4">
         ส่งคำถาม
       </SendButton>

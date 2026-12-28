@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { mainButton, quietButton, sticker } from "@/components/ui";
 import { listMyThanks } from "@/lib/thanks/data";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
 import { ThanksList } from "./list";
 
@@ -19,6 +20,7 @@ const sent = (
 );
 
 async function MyThanks() {
+  await requireStaff("/care/thanks");
   const messages = await listMyThanks();
   if (!messages) {
     return (

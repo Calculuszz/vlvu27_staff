@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { isCareAdmin } from "@/lib/surveys/data";
+import { hasRole } from "@/lib/staff/roles";
+import { NoAccess } from "../../../../admin-shell";
 import { SurveyForm } from "../survey-form";
-import { NoAccess, PageHeader } from "../ui";
+import { PageHeader } from "../ui";
 
 export const metadata: Metadata = { title: "สร้างรอบใหม่ | Vid Luv Vid U" };
 
 async function NewSurvey() {
-  if (!(await isCareAdmin())) return <NoAccess />;
+  if (!(await hasRole("care_admin", "/care/admin/surveys/new")))
+    return <NoAccess />;
   return (
     <SurveyForm
       id={null}

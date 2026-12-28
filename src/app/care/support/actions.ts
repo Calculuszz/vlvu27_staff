@@ -1,13 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { signedOut } from "@/lib/staff/messages";
 import { createClient } from "@/lib/supabase/server";
 import { type SupportInput, supportInput } from "@/lib/support/schema";
 
 const invalid = "ข้อมูลบางช่องไม่ถูกต้อง กลับไปแก้แล้วส่งอีกครั้ง";
 const messages: Record<string, string> = {
   "22023": invalid,
-  "42501": "หมดเวลาเข้าสู่ระบบ คัดลอกข้อความเก็บไว้ แล้วเข้าสู่ระบบใหม่",
+  "42501": signedOut,
   "55000": "ตอนนี้ยังไม่มี HR ที่รับเรื่องครบ 2 คน จึงยังส่งไม่ได้ ถ้าเร่งด่วนโทร 1323",
 };
 const failed = "ระบบขัดข้อง ข้อความที่พิมพ์ไว้ยังอยู่ครบ ลองส่งอีกครั้งได้เลย";

@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { Tag } from "@/components/ui";
 import { listMyDataQuestions } from "@/lib/data-questions/data";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
 import { QuestionForm } from "./form";
 
 export const metadata: Metadata = { title: "ถามเรื่องข้อมูล | Vid Luv Vid U" };
 
 async function DataQuestions() {
+  await requireStaff("/care/data-questions");
   const questions = await listMyDataQuestions();
   if (!questions) {
     return (

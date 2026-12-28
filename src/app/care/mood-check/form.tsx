@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { SendButton } from "@/components/send-button";
+import { SessionExpired } from "@/components/session-expired";
 import {
   Chip,
   ErrorText,
@@ -10,6 +11,7 @@ import {
   focusRing,
   quietButton,
 } from "@/components/ui";
+import { signedOut } from "@/lib/staff/messages";
 import {
   type Answer,
   answersToSend,
@@ -325,8 +327,13 @@ export function MoodCheckForm({
         </div>
       )}
       <div role="alert">
-        {error && <ErrorText id={errorId}>{error}</ErrorText>}
+        {error && error !== signedOut && (
+          <ErrorText id={errorId}>{error}</ErrorText>
+        )}
       </div>
+      {error === signedOut && (
+        <SessionExpired onClose={() => setError(undefined)} />
+      )}
       {!sheet && question.type !== "text" && (
         <p className="text-center">ไม่มีคำตอบที่ถูกหรือผิด</p>
       )}

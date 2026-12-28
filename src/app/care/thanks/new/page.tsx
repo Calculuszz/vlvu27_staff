@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { getThanksForm } from "@/lib/thanks/data";
+import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../../ui";
 import { ThanksForm } from "./form";
 
 export const metadata: Metadata = { title: "เขียนขอบคุณ | Vid Luv Vid U" };
 
 async function Write() {
+  await requireStaff("/care/thanks/new");
   const form = await getThanksForm();
   if (!form) {
     return (

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { MainPage } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
+import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { SignedOut } from "../signed-out";
 
@@ -43,6 +44,7 @@ const kinds = [
 const paper = "-mx-2.5 px-[25px]";
 
 async function MyData() {
+  await requireStaff("/profile/data");
   const me = await getMe();
   if (!me) return <SignedOut />;
   const { info } = me;
@@ -55,6 +57,7 @@ async function MyData() {
     ["คณะ", info?.faculty],
     ["ภาควิชา", info?.major],
     ["ชั้นปี", info?.year],
+    ["ของที่ชอบกิน", info?.favorite_foods],
   ];
 
   return (

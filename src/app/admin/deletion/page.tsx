@@ -5,6 +5,8 @@ import {
   listDeletionItems,
   listDeletions,
 } from "@/lib/deletion/data";
+import { requireStaff } from "@/lib/staff/current";
+import { NoAccess } from "../../admin-shell";
 import { DeletionBoard } from "./board";
 
 export const metadata: Metadata = { title: "ลบข้อมูล | Vid Luv Vid U" };
@@ -21,15 +23,13 @@ function Header() {
 }
 
 async function Deletion() {
+  await requireStaff("/admin/deletion");
   const person = await getDeletionDuty();
   if (!person) {
     return (
-      <div className="max-w-xl p-7 surface-paper">
-        <h1 className="text-[28px] leading-[44px] font-bold">
-          หน้านี้สำหรับคนที่ดูแลการลบ
-        </h1>
-        <p>มีแค่หัวหน้า HR กับผู้ดูแลระบบหลักที่เปิดได้</p>
-      </div>
+      <NoAccess title="หน้านี้สำหรับคนที่ดูแลการลบ">
+        มีแค่หัวหน้า HR กับผู้ดูแลระบบหลักที่เปิดได้
+      </NoAccess>
     );
   }
   const [items, records] = await Promise.all([

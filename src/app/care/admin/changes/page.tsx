@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listChanges } from "@/lib/changes/data";
-import { isCareAdmin } from "@/lib/surveys/data";
-import { NoAccess } from "../surveys/ui";
+import { hasRole } from "@/lib/staff/roles";
+import { NoAccess } from "../../../admin-shell";
+
 import { ChangesBoard } from "./board";
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ const header = (
 );
 
 async function Changes() {
-  if (!(await isCareAdmin())) return <NoAccess />;
+  if (!(await hasRole("care_admin", "/care/admin/changes")))
+    return <NoAccess />;
   return <ChangesBoard header={header} items={await listChanges()} />;
 }
 

@@ -8,9 +8,10 @@ import { MainPage, plainButton } from "@/components/ui";
 import { getDeletionDuty } from "@/lib/deletion/data";
 import { hrContact } from "@/lib/hr-contact";
 import { initial } from "@/lib/staff/initial";
+import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getSupportDuty } from "@/lib/support/desk";
-import { signOut } from "./actions";
+import { signOut } from "../login/actions";
 import { SignedOut } from "./signed-out";
 
 export const metadata: Metadata = { title: "โปรไฟล์ของฉัน | Vid Luv Vid U" };
@@ -18,9 +19,8 @@ export const metadata: Metadata = { title: "โปรไฟล์ของฉั
 /** The pages that someone with this role may open. */
 const adminPages = {
   care_admin: { href: "/care/admin/surveys", title: "หน้าผู้ดูแล Mental Health" },
-  // These two get a page together with sign-in and roles (VLV-4, VLV-5).
-  buddy_admin: null,
-  system_admin: null,
+  buddy_admin: { href: "/buddy/admin/staff", title: "รายชื่อ Staff" },
+  system_admin: { href: "/admin/roles", title: "สิทธิ์ผู้ใช้" },
 };
 
 function Row({
@@ -69,6 +69,7 @@ function Row({
 }
 
 async function Profile() {
+  await requireStaff("/profile");
   const me = await getMe();
   if (!me) return <SignedOut />;
   const [support, deletion] = await Promise.all([
@@ -79,9 +80,7 @@ async function Profile() {
   const department = me.info?.department;
   const [user, host] = me.email?.split("@") ?? [];
 
-  const admin = (me.info?.roles ?? []).flatMap(
-    (role) => adminPages[role] ?? [],
-  );
+  const admin = (me.info?.roles ?? []).flatMap((role) => adminPages[role]);
   if (support)
     admin.push({ href: "/care/admin/support", title: "คำขอคุยกับ HR" });
   if (deletion)

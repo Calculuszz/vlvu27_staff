@@ -43,6 +43,10 @@ next-env.d.ts
 # keep the env template
 !.env.example
 
+# lists of real people
+*.csv
+*.xlsx
+
 # playwright
 /test-results/
 /playwright-report/

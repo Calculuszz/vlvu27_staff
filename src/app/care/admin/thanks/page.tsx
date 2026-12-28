@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { sticker } from "@/components/ui";
-import { isCareAdmin } from "@/lib/surveys/data";
 import { countThanks, listReportedThanks } from "@/lib/thanks/data";
-import { NoAccess } from "../surveys/ui";
+import { hasRole } from "@/lib/staff/roles";
+import { NoAccess } from "../../../admin-shell";
+
 import { ThanksBoard } from "./board";
 
 export const metadata: Metadata = { title: "ดูแลคำขอบคุณ | Vid Luv Vid U" };
@@ -21,7 +22,7 @@ function Header() {
 }
 
 async function Thanks() {
-  if (!(await isCareAdmin())) return <NoAccess />;
+  if (!(await hasRole("care_admin", "/care/admin/thanks"))) return <NoAccess />;
   const [total, items] = await Promise.all([
     countThanks(),
     listReportedThanks(),

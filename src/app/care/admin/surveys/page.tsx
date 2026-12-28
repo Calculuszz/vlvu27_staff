@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { mainButton, Tag } from "@/components/ui";
-import { isCareAdmin, listSurveys } from "@/lib/surveys/data";
-import { NoAccess, PageHeader, statusLabels } from "./ui";
+import { listSurveys } from "@/lib/surveys/data";
+import { hasRole } from "@/lib/staff/roles";
+import { NoAccess } from "../../../admin-shell";
+import { PageHeader, statusLabels } from "./ui";
 
 export const metadata: Metadata = { title: "จัดการแบบสอบถาม | Vid Luv Vid U" };
 
@@ -29,7 +31,8 @@ async function SavedMessage({
 async function Rounds({
   searchParams,
 }: Pick<PageProps<"/care/admin/surveys">, "searchParams">) {
-  if (!(await isCareAdmin())) return <NoAccess />;
+  if (!(await hasRole("care_admin", "/care/admin/surveys")))
+    return <NoAccess />;
   const surveys = await listSurveys();
   const open = surveys.filter((survey) => survey.status === "open");
 

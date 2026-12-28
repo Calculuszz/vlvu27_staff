@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { type QuestionInput, questionInput } from "@/lib/data-questions/schema";
+import { signedOut } from "@/lib/staff/messages";
 import { createClient } from "@/lib/supabase/server";
 
 const invalid = "คำถามว่างหรือยาวเกินไป แก้แล้วลองอีกครั้ง";
 const messages: Record<string, string> = {
   "22023": invalid,
-  "42501": "เข้าสู่ระบบก่อน แล้วส่งอีกครั้ง",
+  "42501": signedOut,
   "54000": "คุณมีคำถามที่รอคำตอบอยู่ 5 ข้อแล้ว รอแอดมินตอบก่อนนะ",
 };
 

@@ -1,0 +1,43 @@
+[
+  { "login": "staff1", "name": "Staff หนึ่ง", "department": "Workshop" },
+  { "login": "staff2", "name": "Staff สอง", "department": "Production" },
+  { "login": "staff3", "name": "Staff สาม", "department": "Merch" },
+  {
+    "login": "care",
+    "name": "ผู้ดูแล Mental Health",
+    "department": "HR",
+    "role": "care_admin"
+  },
+  {
+    "login": "buddy",
+    "name": "ผู้ดูแล Buddy–Budder",
+    "department": "HR",
+    "role": "buddy_admin"
+  },
+  {
+    "login": "sysadmin",
+    "name": "ผู้ดูแลระบบหลัก",
+    "department": "Web Development",
+    "role": "system_admin",
+    "deletes": "admin"
+  },
+  {
+    "login": "hr-main",
+    "name": "HR หลัก",
+    "department": "HR",
+    "answers": "main"
+  },
+  {
+    "login": "hr-backup",
+    "name": "HR สำรอง",
+    "department": "HR",
+    "answers": "backup"
+  },
+  {
+    "login": "hr-head",
+    "name": "หัวหน้า HR",
+    "department": "HR",
+    "deletes": "approver"
+  },
+  { "login": "guest", "name": "คนที่ไม่อยู่ในรายชื่อ", "department": null }
+]
