@@ -158,6 +158,12 @@
   filter: drop-shadow(0 3px 2px #3a223052);
 }
 
+@utility surface-paper-blush {
+  border: 1px solid transparent;
+  border-image: url("/textures/slip-danger.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
 /* A chosen chip. Chips that are not chosen use the plain label. */
 @utility surface-label-sun {
   border: 1px solid transparent;

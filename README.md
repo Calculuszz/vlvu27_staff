@@ -139,5 +139,6 @@ Anonymous answers must stay anonymous, including in the database and logs. Pleas
 
 - Enable row level security on every table in the `public` schema. A database test checks this.
 - Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
+- Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
 - Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
 - Never commit `.env.local` or any secret key.

@@ -16,7 +16,7 @@ export function CarePage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
+    <div className="flex min-h-dvh flex-col overflow-clip">
       <header className="h-[70px] bg-[url(/textures/bar-care.png)] bg-size-[100%_100%] px-2 pt-1">
         <div className="mx-auto flex max-w-[480px] items-center gap-1">
           <Link
@@ -39,11 +39,13 @@ export function CarePage({
 export function Notice({
   title,
   picture,
+  main = { href: "/", label: "กลับไปหน้าแรก" },
   more,
   children,
 }: {
   title: string;
   picture?: React.ReactNode;
+  main?: { href: string; label: string };
   /** Something else to do, under the main button. */
   more?: React.ReactNode;
   children: React.ReactNode;
@@ -56,8 +58,8 @@ export function Notice({
         <p className="mt-1">{children}</p>
       </div>
       <div className="mt-auto flex flex-col items-center gap-1">
-        <Link href="/" className={`${mainButton} w-full`}>
-          กลับไปหน้าแรก
+        <Link href={main.href} className={`${mainButton} w-full`}>
+          {main.label}
         </Link>
         {more}
       </div>

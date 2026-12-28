@@ -1,0 +1,113 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import type { OpenRequest } from "@/lib/support/data";
+import { cancelSupportRequest, requestSupport } from "./actions";
+import { Support } from "./support";
+
+vi.mock("./actions", () => ({
+  requestSupport: vi.fn(),
+  cancelSupportRequest: vi.fn(),
+}));
+
+const open: OpenRequest = {
+  topic: "mind",
+  channel: "line",
+  contact: "someone",
+  details: "หลังหกโมง",
+  requested: "จันทร์ 11 ม.ค.",
+  due: "พุธ 13 ม.ค.",
+};
+const pick = (name: string) =>
+  fireEvent.click(screen.getByRole("radio", { name }));
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+const contact = () => screen.getByLabelText("เบอร์หรือ LINE ID");
+const type = (value: string) =>
+  fireEvent.change(contact(), { target: { value } });
+
+beforeEach(() => {
+  vi.mocked(requestSupport).mockReset();
+  vi.mocked(cancelSupportRequest).mockReset();
+});
+
+test("says who sees a request and shows the hotline before sending", () => {
+  render(<Support request={null} />);
+  expect(screen.getByText(/HR 2 คนที่รับเรื่องเท่านั้น/)).toBeInTheDocument();
+  expect(screen.getByText(/ไม่ใช่ช่องทางฉุกเฉิน/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /1323/ })).toHaveAttribute(
+    "href",
+    "tel:1323",
+  );
+});
+
+test("sends a request, then says HR has it", async () => {
+  render(<Support request={null} />);
+  pick("การเรียน");
+  pick("โทร");
+  type("+66 80-000 0000");
+  press("ส่งให้ HR");
+
+  const heading = await screen.findByRole("heading", {
+    name: "HR ได้รับคำขอแล้ว",
+  });
+  await waitFor(() => expect(heading).toHaveFocus());
+  expect(requestSupport).toHaveBeenCalledWith({
+    topic: "study",
+    channel: "phone",
+    contact: "0800000000",
+    details: "",
+  });
+});
+
+test("points out what is missing and keeps the rest", () => {
+  render(<Support request={null} />);
+  pick("โทร");
+  type("08x-xxx");
+  press("ส่งให้ HR");
+  expect(screen.getByText("ยังส่งไม่ได้ ขาดอีก 2 ช่อง")).toBeInTheDocument();
+  expect(contact()).toHaveAccessibleDescription(/เบอร์ไม่ครบ 10 หลัก/);
+  expect(contact()).toHaveValue("08x-xxx");
+
+  pick("LINE");
+  pick("ยังบอกไม่ถูก");
+  expect(screen.queryByText(/ยังส่งไม่ได้/)).not.toBeInTheDocument();
+  expect(requestSupport).not.toHaveBeenCalled();
+});
+
+test("keeps what was typed when sending fails", async () => {
+  vi.mocked(requestSupport).mockRejectedValueOnce(new Error("offline"));
+  render(<Support request={null} />);
+  pick("สุขภาพใจ");
+  pick("LINE");
+  type("someone");
+  press("ส่งให้ HR");
+  await screen.findByRole("heading", { name: "ยังส่งไม่สำเร็จ" });
+  expect(screen.getByRole("link", { name: /1323/ })).toBeInTheDocument();
+  press("กลับไปแก้ข้อความ");
+  expect(contact()).toHaveValue("someone");
+  press("ส่งให้ HR");
+  await screen.findByRole("heading", { name: "HR ได้รับคำขอแล้ว" });
+});
+
+test("shows an open request and lets its contact be changed", async () => {
+  render(<Support request={open} />);
+  expect(screen.getByText("ภายในพุธ 13 ม.ค.")).toBeInTheDocument();
+  press("แก้ช่องทางติดต่อ");
+  expect(screen.getByRole("radio", { name: "สุขภาพใจ" })).toBeChecked();
+  type("someone.else");
+  press("บันทึก");
+  await screen.findByRole("button", { name: "แก้ช่องทางติดต่อ" });
+  expect(vi.mocked(requestSupport).mock.calls[0]?.[0]).toMatchObject({
+    contact: "someone.else",
+    details: "หลังหกโมง",
+  });
+});
+
+test("asks before cancelling a request", async () => {
+  render(<Support request={open} />);
+  press("ยกเลิกคำขอ");
+  expect(cancelSupportRequest).not.toHaveBeenCalled();
+  press("ยืนยันยกเลิกและลบ");
+  await screen.findByRole("heading", { name: "ยกเลิกคำขอแล้ว" });
+  expect(cancelSupportRequest).toHaveBeenCalledOnce();
+});

@@ -34,6 +34,15 @@ function Sent() {
       <Link href="/" className={`${mainButton} mt-8 self-start`}>
         กลับไปหน้าแรก
       </Link>
+      {/* Not fetched ahead: that would send a request with the session, right
+          after the anonymous message. */}
+      <Link
+        href="/care/support"
+        prefetch={false}
+        className={`${quietButton} mt-1 self-start`}
+      >
+        อยากให้ HR ติดต่อกลับ
+      </Link>
       <div className="relative -mr-6 -mb-6 flex flex-1 items-end pt-10">
         <div className="absolute -right-16 -bottom-16 left-24 h-72 -rotate-3 surface-paper-mist" />
         <Image

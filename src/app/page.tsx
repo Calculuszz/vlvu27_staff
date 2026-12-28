@@ -19,6 +19,12 @@ export default function Home() {
       >
         ความเห็นนิรนาม
       </Link>
+      <Link
+        href="/care/support"
+        className="flex min-h-11 items-center self-start font-bold text-navy underline"
+      >
+        ขอคุยกับ HR
+      </Link>
       <Suspense>
         <MoodCheckPrompt />
       </Suspense>
