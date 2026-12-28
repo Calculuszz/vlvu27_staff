@@ -23,6 +23,7 @@ test("shows what the page is for, its menu and the hotline while loading", () =>
   render(<CareHome />);
   expect(screen.getByText(/ไม่จำเป็นต้องเป็นเรื่องงาน/)).toBeInTheDocument();
   expect(screen.getByText(/ไม่ใช่เครื่องมือวินิจฉัยโรค/)).toBeInTheDocument();
+  expect(screen.getByText(/ไม่ใช่ช่องทางฉุกเฉิน/)).toBeInTheDocument();
   expect(checkIn()).toHaveAttribute("href", "/care/mood-check");
   expect(screen.getByRole("link", { name: /ขอคุยกับ HR/ })).toHaveAttribute(
     "href",
