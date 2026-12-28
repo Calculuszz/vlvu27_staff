@@ -101,6 +101,7 @@ test("keeps the answers when sending fails", async () => {
   await waitFor(() =>
     expect(screen.getByRole("alert")).toHaveTextContent("เชื่อมต่อไม่ได้"),
   );
-  press("ส่งคำตอบ");
+  // The button is ready again just after the error appears.
+  fireEvent.click(await screen.findByRole("button", { name: "ส่งคำตอบ" }));
   await waitFor(() => expect(submitMoodCheck).toHaveBeenCalledTimes(2));
 });
