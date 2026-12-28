@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "โปรไฟล์ของฉั
 /** The pages that someone with this role may open. */
 const adminPages = {
   care_admin: { href: "/care/admin/surveys", title: "หน้าผู้ดูแล Mental Health" },
-  buddy_admin: { href: "/buddy/admin/staff", title: "รายชื่อ Staff" },
+  buddy_admin: { href: "/buddy/admin/pairs", title: "หน้าผู้ดูแล Buddy–Budder" },
   system_admin: { href: "/admin/roles", title: "สิทธิ์ผู้ใช้" },
 };
 

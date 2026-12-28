@@ -190,6 +190,12 @@
   filter: drop-shadow(0 3px 2px #3a223052);
 }
 
+@utility surface-paper-kraft {
+  border: 1px solid transparent;
+  border-image: url("/textures/paper-kraft.png") 60 fill / 30px stretch;
+  filter: drop-shadow(0 3px 2px #3a223052);
+}
+
 @utility surface-paper-teal {
   border: 1px solid transparent;
   border-image: url("/textures/paper-teal.png") 60 fill / 30px stretch;

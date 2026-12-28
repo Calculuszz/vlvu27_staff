@@ -107,7 +107,7 @@ export function PersonDialog({
       >
         <p className="mt-2">
           คนนี้จะเข้าเว็บไม่ได้ทันที ข้อมูลเดิมยังอยู่ และเปิดให้เข้าใหม่ได้ทุกเมื่อ ถ้ามีคู่บัดดี้แล้ว
-          คู่ของเขาจะไม่มีคนคุยด้วย
+          คู่ของเขาจะยังอ่านแชทเดิมได้แต่ส่งต่อไม่ได้ จนกว่าจะเปลี่ยนคู่ที่หน้าคู่
         </p>
         <div role="alert" className="mt-3 flex empty:hidden">
           {problem && <ErrorText>{problem}</ErrorText>}

@@ -28,6 +28,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/care/thanks",
     "/care/admin/surveys",
     "/admin/roles",
+    "/buddy/admin/pairs",
     "/buddy/admin/staff",
   ]) {
     await page.goto(path);
@@ -82,7 +83,11 @@ test("admin pages have no accessibility violations and fit a phone", async ({
   context,
 }) => {
   await signIn(context, "admin");
-  for (const path of ["/admin/roles", "/buddy/admin/staff"]) {
+  for (const path of [
+    "/admin/roles",
+    "/buddy/admin/pairs",
+    "/buddy/admin/staff",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("table")).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();

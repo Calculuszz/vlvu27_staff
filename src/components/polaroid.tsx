@@ -1,32 +1,58 @@
 import Image from "next/image";
 
+const sizes = {
+  small: {
+    width: 62,
+    frame: "h-[75px] w-[62px]",
+    photo: "top-[4.1px] left-[4.5px] h-14 w-[53px] pt-3.5 text-2xl leading-9",
+  },
+  medium: {
+    width: 78,
+    frame: "h-[94.6px] w-[78px]",
+    photo: "top-[5.2px] left-[5.7px] h-[70.2px] w-[66.6px] text-2xl leading-9",
+  },
+  large: {
+    width: 178,
+    frame: "h-[216px] w-[178px]",
+    photo:
+      "top-[11.9px] left-[13px] h-40 w-[152px] pt-5 text-[53px] leading-[79.5px]",
+  },
+};
+const tones = {
+  lilac: "bg-ci-lilac",
+  sun: "bg-ci-sun",
+  teal: "bg-ci-teal",
+};
+
 /** A photo of the letter someone's nickname starts with. */
 export function Polaroid({
   letter,
   size,
+  tone = "lilac",
   caption,
   className = "",
 }: {
   letter: string;
-  size: "small" | "large";
+  size: keyof typeof sizes;
+  tone?: keyof typeof tones;
   caption?: string;
   className?: string;
 }) {
-  const large = size === "large";
+  const { width, frame, photo } = sizes[size];
   return (
     <span
-      className={`relative block drop-shadow-[0_3px_2px_#3a223052] ${large ? "h-[216px] w-[178px]" : "h-[75px] w-[62px]"} ${className}`}
+      className={`relative block drop-shadow-[0_3px_2px_#3a223052] ${frame} ${className}`}
     >
       <Image
         src="/polaroid.png"
         alt=""
         fill
-        sizes={large ? "178px" : "62px"}
+        sizes={`${width}px`}
         loading="eager"
       />
       <span
         aria-hidden
-        className={`absolute grid place-items-center bg-ci-lilac font-bold ${large ? "top-[11.9px] left-[13px] h-40 w-[152px] pt-5 text-[53px] leading-[79.5px]" : "top-[4.1px] left-[4.5px] h-14 w-[53px] pt-3.5 text-2xl leading-9"}`}
+        className={`absolute grid place-items-center font-bold ${tones[tone]} ${photo}`}
       >
         {letter}
       </span>
