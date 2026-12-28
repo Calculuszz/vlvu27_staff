@@ -71,7 +71,7 @@ const cell = "sm:border-b sm:border-line sm:py-2.5 sm:pr-3 sm:first:pl-4";
 
 function Problems({ wrong }: { wrong: RowProblem[] }) {
   return (
-    <div className="mt-[25px] px-4 pt-2 pb-3 surface-paper sm:-mx-2.5 sm:px-[15px]">
+    <div className="mt-[13px] px-4 pt-2 pb-3 surface-paper sm:-mx-2.5 sm:px-[15px]">
       <table className="w-full max-sm:block" aria-label="แถวที่ต้องแก้">
         <thead className="text-left max-sm:sr-only">
           <tr className="*:border-b-2 *:border-ink *:pt-[11px] *:pr-3 *:pb-2.5 *:font-bold *:first:pl-4">

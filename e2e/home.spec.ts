@@ -1,9 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { signIn } from "./session";
+
+test.beforeEach(({ context }) => signIn(context, "staff"));
 
 const pages = [
   { path: "/", heading: "สวัสดี" },
-  { path: "/profile", heading: "ยังไม่ได้เข้าสู่ระบบ" },
+  { path: "/profile", heading: "Test" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
   { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
 ];
@@ -39,6 +42,8 @@ test("no page scrolls sideways", async ({ page }) => {
       "/profile/data",
       "/care",
       "/admin/deletion",
+      "/admin/roles",
+      "/buddy/admin/staff",
     ]) {
       await page.goto(path);
       const extra = await page.evaluate(

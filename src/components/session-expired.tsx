@@ -35,8 +35,8 @@ export function SessionExpired({ onClose }: { onClose: () => void }) {
           เข้าสู่ระบบอีกครั้ง
         </h2>
         <p className="mt-3">
-          ไม่ได้ใช้งานนาน ระบบเลยออกให้เพื่อความปลอดภัย ที่เขียนค้างไว้ยังอยู่ครบ
-          เข้าสู่ระบบแล้วกลับมาส่งต่อที่หน้านี้ได้เลย
+          ไม่ได้ใช้งานนาน ระบบเลยออกให้เพื่อความปลอดภัย{" "}
+          <span className="inline-block">ที่เขียนค้างไว้ยังอยู่ และจะพากลับมาหน้านี้</span>
         </p>
         <GoogleButton next="/signed-in" target="_blank" className="mt-[11px]" />
         {/* A full page load, so nothing that was written stays behind. */}

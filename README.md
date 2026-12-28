@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in and the features above have not been built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. Buddy–Budder has not been built yet.
 
 ## Tech Stack
 
@@ -46,13 +46,19 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
    cp .env.example .env.local
    ```
 
-4. Start the development server.
+4. Choose a password for the test users: set `DEV_LOGIN_PASSWORD` in `.env.local`, then create them.
+
+   ```bash
+   pnpm db:test-users
+   ```
+
+5. Start the development server.
 
    ```bash
    pnpm dev
    ```
 
-The application runs at <http://localhost:3000>. API documentation is available at <http://localhost:3000/api/docs> during development only.
+The application runs at <http://localhost:3000>. Sign in at <http://localhost:3000/dev/login> as Staff, as an admin, or as someone who is not on the Staff list. That page and these users exist during development only. API documentation is available at <http://localhost:3000/api/docs> during development only.
 
 ### Using a Hosted Supabase Project
 
@@ -67,23 +73,27 @@ Variables are validated in `src/env.ts`. The build stops if a required value is 
 | `NEXT_PUBLIC_SUPABASE_URL`                          | Yes      | Supabase project URL                                   |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`              | Yes      | Supabase publishable key                               |
 | `SUPABASE_INTERNAL_URL`                             | No       | Supabase URL used by the server when running in Docker |
+| `DEV_LOGIN_PASSWORD`                                | No       | Password of the local test users. Development only     |
 | `LOG_LEVEL`                                         | No       | Server log level. Defaults to `info`                   |
 | `NEXT_PUBLIC_SENTRY_DSN`                            | No       | Turns on error reporting when set                      |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | No       | Upload source maps to Sentry during the build          |
 
 ## Available Commands
 
-| Command         | Description                                                     |
-| --------------- | --------------------------------------------------------------- |
-| `pnpm dev`      | Start the development server                                    |
-| `pnpm build`    | Create a production build                                       |
-| `pnpm check`    | Run linting, formatting, type, unused code and unit test checks |
-| `pnpm test:e2e` | Run browser tests against the production build                  |
-| `pnpm test:db`  | Run database access tests. Requires `pnpm db:start`             |
-| `pnpm db:reset` | Rebuild the local database from its migrations                  |
-| `pnpm db:types` | Generate TypeScript types from the local database               |
+| Command              | Description                                                                |
+| -------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`           | Start the development server                                               |
+| `pnpm build`         | Create a production build                                                  |
+| `pnpm check`         | Run linting, formatting, type, unused code and unit test checks            |
+| `pnpm test:e2e`      | Run browser tests against the production build                             |
+| `pnpm test:db`       | Run database access tests. Requires `pnpm db:start`                        |
+| `pnpm db:reset`      | Rebuild the local database from its migrations                             |
+| `pnpm db:test-users` | Create the test users in the local database, or put them back as they were |
+| `pnpm db:types`      | Generate TypeScript types from the local database                          |
 
-Before running the browser tests for the first time, install the browser with `pnpm exec playwright install chromium`. Run `pnpm build` before each `pnpm test:e2e`.
+Before running the browser tests for the first time, install the browser with `pnpm exec playwright install chromium`. Run `pnpm build` before each `pnpm test:e2e`, and stop the development server first. The browser tests use a small stand-in for Supabase, `e2e/supabase-stub.mjs`.
+
+Run `pnpm db:reset` before `pnpm test:db` if you have created the test users, because the tests expect an empty database. Then create the users again.
 
 ## Running with Docker
 
@@ -116,11 +126,57 @@ Do not edit a migration after it has been merged. Add a new one instead.
 
 See [Database Design](docs/database.md) for how the tables fit together.
 
+## Signing In with Google
+
+People sign in with Google, and only those on the Staff list get in. A student email is matched by the student ID before the @, any other account by its whole email.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create an OAuth client of the type **Web application**. Its redirect URI is `https://<project-id>.supabase.co/auth/v1/callback`. The app only asks for the name and email.
+2. In the Supabase dashboard, open **Authentication > Sign In / Providers**. Turn on **Google** with the client ID and secret, and turn off **Email**, so nobody can make an account another way.
+3. Under **Authentication > URL Configuration**, set the site URL to the address of the app and add that address followed by `/**` to the redirect URLs.
+
+To try Google on your own machine, add `http://127.0.0.1:54321/auth/v1/callback` to the client's redirect URIs. Set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` in your terminal, set `enabled` to `true` for Google in `supabase/config.jsonc` without committing it, and restart Supabase.
+
+Google does not allow signing in inside the browser of LINE, Instagram and similar apps. `/login` finds out and shows how to open a real browser.
+
+## The Staff List and Roles
+
+| Role                | Can open                                                       |
+| ------------------- | -------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the Staff list                            |
+| Mental Health Admin | `/care/admin`                                                  |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list |
+
+The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
+
+```sql
+with person as (
+  insert into private.staff (student_id, nickname) values ('0000000000', 'Name to show')
+  on conflict (student_id) do update set active = true
+  returning id
+)
+insert into private.staff_roles select id, 'system_admin' from person
+on conflict do nothing;
+```
+
+Admins import the list from HR at `/buddy/admin/staff`, as `.xlsx` or `.csv` (UTF-8). The first row holds the names of the columns, in Thai or English, in any order:
+
+| Column           | Needed                    | Notes                                                                 |
+| ---------------- | ------------------------- | --------------------------------------------------------------------- |
+| รหัสนิสิต           | Yes, or a student email   | 10 digits                                                             |
+| อีเมล             | Only without a student ID | For people who sign in with another Google account                    |
+| ชื่อ-นามสกุล        | No                        | Or ชื่อ and นามสกุล in two columns                                       |
+| ชื่อเล่น            | No                        | Without it, nobody can thank this person                              |
+| ฝ่าย              | No                        | Has to be in `private.departments`                                    |
+| คณะ, ภาควิชา, ชั้นปี | No                        |                                                                       |
+| ของที่ชอบกิน        | No                        | Up to five with commas between them, or in columns that end in 1 to 5 |
+
+Nothing is saved before the admin has seen what will change. A blank cell keeps what is there, and someone who is missing from the file stays on the list. Turn people off one at a time: they are out at once, and nothing they wrote is lost.
+
 ## Who Answers Requests to HR
 
 Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
 
-Both people need to have signed in once. Then run this in the SQL editor of the Supabase dashboard, with their real details. Never commit those.
+Both people need to be on the Staff list and to have signed in once. Someone who is turned off there can no longer answer. Then run this in the SQL editor of the Supabase dashboard, with their real details. Never commit those.
 
 ```sql
 begin;
@@ -136,13 +192,7 @@ The backup sees a notice on the home page when a request has waited more than tw
 
 ## Who Can Be Thanked
 
-Staff can only thank people who have signed in once and have a nickname in `app_metadata`. The nickname is also what a signed message shows. Until the Staff list exists, set it in the SQL editor of the Supabase dashboard. Never commit real names.
-
-```sql
-update auth.users
-set raw_app_meta_data = raw_app_meta_data || '{"nickname": "Name to show", "department": "Workshop"}'
-where email = 'staff@example.com';
-```
+Staff can only thank people who are on the Staff list with a nickname, are not turned off, and have signed in once. The nickname is also what a signed message shows.
 
 A message without a name does not store who sent it, so nobody can look that up later. Mental Health admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
 
@@ -163,7 +213,7 @@ Nothing is deleted by itself. The head of HR approves each set of data at `/admi
 | Questions about data, with their answers  | Together with the answers                                              |
 | "You Said, We Did" drafts                 | Together with the answers. Published summaries stay                    |
 
-Set the two people and the last day of the project in the SQL editor of the Supabase dashboard. Both people need to have signed in once, and they cannot be the same person. Never commit their details.
+Set the two people and the last day of the project in the SQL editor of the Supabase dashboard. Both people need to be on the Staff list and to have signed in once, and they cannot be the same person. Never commit their details.
 
 ```sql
 begin;

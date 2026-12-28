@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { OpenRequest } from "@/lib/support/data";
 import { cancelSupportRequest, requestSupport } from "./actions";
+import { signedOut } from "@/lib/staff/messages";
 import { Support } from "./support";
 
 vi.mock("./actions", () => ({
@@ -139,4 +140,22 @@ test("admits it when HR is late", () => {
   ).toBeInTheDocument();
   expect(screen.getByText("เพราะเลยกำหนดพุธ 13 ม.ค.")).toBeInTheDocument();
   expect(screen.getByText(/ไม่ต้องรอ HR/)).toBeInTheDocument();
+});
+
+test("asks to sign in again without losing what was written", async () => {
+  // jsdom has no showModal.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  vi.mocked(requestSupport).mockResolvedValue(signedOut);
+  render(<Support request={null} />);
+  pick("การเรียน");
+  pick("LINE");
+  type("someone");
+  press("ส่งให้ HR");
+  const sheet = await screen.findByRole("dialog", {
+    name: "เข้าสู่ระบบอีกครั้ง",
+  });
+  expect(sheet.querySelector("form")).toHaveAttribute("target", "_blank");
+  expect(contact()).toHaveValue("someone");
 });

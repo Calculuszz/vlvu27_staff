@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://localhost:3000";
+const supabase = "http://127.0.0.1:54329";
 
 /** Runs against the production build: `pnpm build && pnpm test:e2e`. */
 export default defineConfig({
@@ -13,9 +14,12 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
-  webServer: {
-    command: "pnpm start",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    { command: "node e2e/supabase-stub.mjs", url: supabase },
+    {
+      command: "pnpm start",
+      url: baseURL,
+      env: { SUPABASE_INTERNAL_URL: supabase },
+    },
+  ],
 });
