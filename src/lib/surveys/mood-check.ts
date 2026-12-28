@@ -42,8 +42,12 @@ const currentSurvey = z
     };
   });
 
+export type CurrentSurvey = z.infer<typeof currentSurvey>;
+
 /** Returns "signed-out", or null when there has not been a round yet. */
-export async function getCurrentSurvey() {
+export async function getCurrentSurvey(): Promise<
+  CurrentSurvey | "signed-out" | null
+> {
   // Supabase compares the session's expiry with the clock.
   await io();
   const supabase = await createClient();

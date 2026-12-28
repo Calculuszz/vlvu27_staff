@@ -12,22 +12,10 @@ export default function Home() {
         <SupportReminder />
       </Suspense>
       <Link
-        href="/care/mood-check"
+        href="/care"
         className="flex min-h-11 items-center self-start font-bold text-navy underline"
       >
-        Mood Check
-      </Link>
-      <Link
-        href="/care/feedback"
-        className="flex min-h-11 items-center self-start font-bold text-navy underline"
-      >
-        ความเห็นนิรนาม
-      </Link>
-      <Link
-        href="/care/support"
-        className="flex min-h-11 items-center self-start font-bold text-navy underline"
-      >
-        ขอคุยกับ HR
+        Mental Health
       </Link>
       <Suspense>
         <MoodCheckPrompt />

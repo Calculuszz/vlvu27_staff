@@ -31,11 +31,15 @@ function Sent() {
         ถึงกล่องแล้ว
       </h1>
       <p>HR จะอ่านและนำไปพิจารณา เรื่องที่ปรับปรุงแล้วจะขึ้นใน You Said, We Did</p>
-      <Link href="/" className={`${mainButton} mt-8 self-start`}>
+      {/* Neither link is fetched ahead: that would send a request with the
+          session, right after the anonymous message. */}
+      <Link
+        href="/care"
+        prefetch={false}
+        className={`${mainButton} mt-8 self-start`}
+      >
         กลับไปหน้าแรก
       </Link>
-      {/* Not fetched ahead: that would send a request with the session, right
-          after the anonymous message. */}
       <Link
         href="/care/support"
         prefetch={false}

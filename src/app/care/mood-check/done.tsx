@@ -1,13 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { mainButton, plainButton } from "../admin/surveys/ui";
-import { quietButton } from "../ui";
-
-const ring = (
-  <span className="grid size-10 shrink-0 place-items-center bg-[url(/textures/crayon-ring.png)] bg-contain">
-    <Image src="/icons/caret-right.svg" alt="" width={18} height={18} />
-  </span>
-);
+import { arrow, quietButton } from "../ui";
 
 /** Stays reachable whatever someone answered: this web app is not for emergencies. */
 function HotlineCard() {
@@ -25,7 +19,7 @@ function HotlineCard() {
           สายด่วนสุขภาพจิต โทรได้ตลอด 24 ชั่วโมง
         </span>
       </span>
-      {ring}
+      {arrow}
     </a>
   );
 }
@@ -52,7 +46,7 @@ function SupportCard() {
           ภายใน 2 วันทำการ
         </span>
       </span>
-      {ring}
+      {arrow}
     </Link>
   );
 }
@@ -66,7 +60,7 @@ export function Done({
 }: {
   battery?: string;
   nextOpens: string | null;
-  /** Closes the pop-up. Without it, the button links to the first page. */
+  /** Closes the pop-up. Without it, the button links to the Mental Health page. */
   onClose?: () => void;
   headingRef: React.Ref<HTMLHeadingElement>;
 }) {
@@ -114,7 +108,7 @@ export function Done({
             {label}
           </button>
         ) : (
-          <Link href="/" className={buttonClass}>
+          <Link href="/care" className={buttonClass}>
             {label}
           </Link>
         )}

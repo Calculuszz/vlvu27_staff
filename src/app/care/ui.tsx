@@ -10,9 +10,11 @@ export const quietButton =
 /** A phone-width page with the bar of the Mental Health system on top. */
 export function CarePage({
   title,
+  back = { href: "/care", label: "กลับไปหน้า Mental Health" },
   children,
 }: {
   title: React.ReactNode;
+  back?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   return (
@@ -20,8 +22,8 @@ export function CarePage({
       <header className="h-[70px] bg-[url(/textures/bar-care.png)] bg-size-[100%_100%] px-2 pt-1">
         <div className="mx-auto flex max-w-[480px] items-center gap-1">
           <Link
-            href="/"
-            aria-label="กลับไปหน้าแรก"
+            href={back.href}
+            aria-label={back.label}
             className="grid size-11 place-items-center rounded-control"
           >
             <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />
@@ -36,10 +38,17 @@ export function CarePage({
   );
 }
 
+/** Marks a row or card as something to press. */
+export const arrow = (
+  <span className="grid size-10 shrink-0 place-items-center bg-[url(/textures/crayon-ring.png)] bg-contain">
+    <Image src="/icons/caret-right.svg" alt="" width={18} height={18} />
+  </span>
+);
+
 export function Notice({
   title,
   picture,
-  main = { href: "/", label: "กลับไปหน้าแรก" },
+  main = { href: "/care", label: "กลับไปหน้าแรก" },
   more,
   children,
 }: {
