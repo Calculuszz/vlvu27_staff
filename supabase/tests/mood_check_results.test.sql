@@ -29,8 +29,9 @@ insert into public.survey_responses (survey_id, answers) values
   ('00000000-0000-0000-0000-000000000001', '{"mood":"high","score":5}'),
   ('00000000-0000-0000-0000-000000000001', '{"mood":"high"}');
 insert into public.survey_responses (survey_id, answers)
-select '00000000-0000-0000-0000-000000000002', jsonb_build_object('mood', 'low', 'text', text)
-from unnest(array['b', ' a ', 'd', 'c']) text;
+select '00000000-0000-0000-0000-000000000002', '{"mood":"low"}' from generate_series(1, 4);
+insert into private.survey_texts (survey_id, question_id, body)
+select '00000000-0000-0000-0000-000000000002', 'text', body from unnest(array['b', 'a', 'd', 'c']) body;
 insert into public.survey_responses (survey_id, answers)
 select '00000000-0000-0000-0000-000000000003', '{"mood":"low"}' from generate_series(1, 6);
 

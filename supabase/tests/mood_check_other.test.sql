@@ -25,11 +25,9 @@ values ('00000000-0000-0000-0000-000000000001', 1, current_date - 20, current_da
   '[{"id":"why","type":"choice","prompt":"Why?","required":true,"multiple":true,"options":[{"id":"work","label":"งาน"},{"id":"other","label":"อื่น ๆ"}]}]');
 insert into public.survey_responses (survey_id, answers, department)
 select '00000000-0000-0000-0000-000000000001', answers, 'Workshop'
-from (values
-  ('{"why":["other"],"why:other":"b "}'::jsonb),
-  ('{"why":["work","other"],"why:other":"a"}'),
-  ('{"why":["other"]}')
-) as given (answers);
+from (values ('{"why":["other"]}'::jsonb), ('{"why":["work","other"]}'), ('{"why":["other"]}')) as given (answers);
+insert into private.survey_texts (survey_id, question_id, body)
+select '00000000-0000-0000-0000-000000000001', 'why', body from unnest(array['b', 'a']) body;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","app_metadata":{"roles":["care_admin"]}}', true);
