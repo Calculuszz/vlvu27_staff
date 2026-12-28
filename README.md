@@ -114,6 +114,8 @@ Step 4 needs the following values under **Settings > Secrets and variables > Act
 
 Do not edit a migration after it has been merged. Add a new one instead.
 
+See [Database Design](docs/database.md) for how the tables fit together.
+
 ## Who Answers Requests to HR
 
 Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
@@ -185,6 +187,7 @@ src/lib/          Supabase clients, logging, and shared code
 src/env.ts        Environment variable validation
 src/test/         Unit test setup
 e2e/              Browser tests
+docs/             Database design
 supabase/         Local Supabase configuration and database tests
 ```
 
@@ -200,7 +203,7 @@ Git hooks check changed files and the commit message on every commit, and check 
 
 Anonymous answers must stay anonymous, including in the database and logs. Please follow these rules:
 
-- Enable row level security on every table in the `public` schema. A database test checks this.
+- Enable row level security on every table in the `public` and `private` schemas. A database test checks this.
 - Never log what a person writes. Never log a user ID alongside Mood Check or Anonymous Feedback activity.
 - Keep what people type in a Mood Check in `private.survey_texts`, never next to their department or their other answers.
 - Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
