@@ -4,6 +4,7 @@ import { useId } from "react";
 export function Dialog({
   title,
   busy,
+  roomy = false,
   onClose,
   onSubmit,
   children,
@@ -11,6 +12,8 @@ export function Dialog({
   title: string;
   /** Closing it now would hide whether it worked. */
   busy: boolean;
+  /** A little wider, with more space around the text. */
+  roomy?: boolean;
   onClose: () => void;
   onSubmit: () => void;
   children: React.ReactNode;
@@ -22,7 +25,7 @@ export function Dialog({
         if (dialog && !dialog.open) dialog.showModal();
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-[492px] bg-transparent text-ink backdrop:bg-[#3a22308c]"
+      className={`m-auto w-[calc(100%-2rem)] bg-transparent text-ink backdrop:bg-[#3a22308c] ${roomy ? "max-w-[511px]" : "max-w-[492px]"}`}
       onCancel={(event) => {
         if (busy) event.preventDefault();
       }}
@@ -30,7 +33,7 @@ export function Dialog({
     >
       <form
         noValidate
-        className="px-6 py-5 surface-paper"
+        className={`surface-paper ${roomy ? "px-6 py-7 sm:px-8" : "px-6 py-5"}`}
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();

@@ -56,7 +56,8 @@ const headers: Record<StaffField | "first_name" | "last_name", string[]> = {
   ],
 };
 
-const plain = (header: string) =>
+/** A title without spaces and signs, to compare it with an alias. */
+export const plain = (header: string) =>
   header
     .normalize("NFC")
     .toLowerCase()
@@ -87,7 +88,7 @@ const findFoodColumns = (titles: string[]) =>
   });
 
 /** The cells of a file, always as text. */
-async function readCells(file: File): Promise<string[][]> {
+export async function readCells(file: File): Promise<string[][]> {
   if (/\.xlsx$/i.test(file.name)) {
     const { readSheet } =
       await import("read-excel-file/universal-single-thread");
