@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { levelsOf, type RoundResults, trendOf } from "./results";
+import { forDepartment, levelsOf, type RoundResults, trendOf } from "./results";
 import type { Question } from "./schema";
 
 const battery = (id: string, prompt = "วันนี้แบตเหลือเท่าไร"): Question => ({
@@ -21,6 +21,7 @@ const round = (
   round: number,
   responses: counts && 5,
   questions: [question],
+  departments: [],
   results: counts && {
     [question.id]: {
       answered: Object.values(counts).reduce((a, b) => a + b, 0),
@@ -58,4 +59,25 @@ test("only battery pictures and scores have levels", () => {
   const photos = battery("a");
   if (photos.type === "image") photos.options[0]!.image = "photo.png";
   expect(levelsOf(photos)).toBeNull();
+});
+
+test("a department has its own trend, with gaps where it is hidden", () => {
+  const shown = round(2, battery("a"), { full: 5, empty: 5 });
+  shown.departments = [
+    {
+      name: "ฝ่ายวิชาการ",
+      responses: 5,
+      results: { a: { answered: 5, counts: { full: 5 }, texts: [] } },
+    },
+  ];
+  const rounds = [shown, round(1, battery("a"), { empty: 6 })];
+  expect(
+    trendOf(
+      battery("a"),
+      rounds.map((r) => forDepartment(r, "ฝ่ายวิชาการ")),
+    ),
+  ).toEqual([
+    { round: 1, responses: null, average: null },
+    { round: 2, responses: 5, average: 5 },
+  ]);
 });

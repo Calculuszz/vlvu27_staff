@@ -335,7 +335,8 @@ export function MoodCheckForm({
       <div className="mt-auto flex flex-col items-center">
         {last && (
           <p className="mb-3 text-center text-sm leading-[22px]">
-            คำตอบไม่ผูกกับชื่อของคุณ ส่งแล้วแก้ไม่ได้
+            คำตอบไม่ผูกกับชื่อของคุณ ส่งแล้วแก้ไม่ได้ เราเก็บแค่ว่ามาจากฝ่ายไหน
+            และไม่แสดงผลแยกของฝ่ายที่ตอบน้อยกว่า 5 คน
           </p>
         )}
         <button

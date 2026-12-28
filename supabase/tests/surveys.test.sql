@@ -96,7 +96,7 @@ select lives_ok(
 
 reset role;
 select columns_are(
-  'public', 'survey_responses', array['id', 'survey_id', 'answers'],
+  'public', 'survey_responses', array['id', 'survey_id', 'answers', 'department'],
   'answers hold no user ID and no time'
 );
 

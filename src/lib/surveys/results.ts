@@ -8,22 +8,25 @@ export const MIN_RESPONSES = 5;
 /** How many rounds fit in the trend. */
 const TREND_ROUNDS = 8;
 
+const tallies = z.record(
+  z.string(),
+  z.object({
+    answered: z.number(),
+    /** By option ID or score. Options nobody picked are left out. */
+    counts: z.record(z.string(), z.number()).default({}),
+    texts: z.array(z.string()).default([]),
+  }),
+);
 const round = z
   .object({
     round: z.number(),
     response_count: z.number().nullable(),
     questions: surveyInput.shape.questions,
-    results: z
-      .record(
-        z.string(),
-        z.object({
-          answered: z.number(),
-          /** By option ID or score. Options nobody picked are left out. */
-          counts: z.record(z.string(), z.number()).default({}),
-          texts: z.array(z.string()).default([]),
-        }),
-      )
-      .nullable(),
+    results: tallies.nullable(),
+    /** Only the departments that can be shown, without short texts. */
+    departments: z.array(
+      z.object({ name: z.string(), responses: z.number(), results: tallies }),
+    ),
   })
   .transform(({ response_count, ...rest }) => ({
     ...rest,
@@ -39,6 +42,16 @@ export async function listResults() {
   const { data, error } = await supabase.rpc("survey_results");
   if (error) throw new Error(`survey_results failed: ${error.code}`);
   return z.array(round).parse(data);
+}
+
+/** The same round as answered by one department, or hidden if it is not shown. */
+export function forDepartment(round: RoundResults, name: string): RoundResults {
+  const department = round.departments.find((d) => d.name === name);
+  return {
+    ...round,
+    responses: department?.responses ?? null,
+    results: department?.results ?? null,
+  };
 }
 
 export type Level = {

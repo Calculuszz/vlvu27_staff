@@ -192,7 +192,7 @@ export function Trend({
                 </span>
                 <span className="block text-ink-muted">
                   {responses === null
-                    ? "คนตอบน้อย"
+                    ? "ไม่แสดงผล"
                     : average === null
                       ? "ไม่มีผลข้อนี้"
                       : `${responses} คน`}
@@ -216,7 +216,7 @@ export function Trend({
             <tr key={round}>
               <th scope="row">รอบที่ {round}</th>
               <td>{average === null ? "ไม่มีผล" : shown(average)}</td>
-              <td>{responses === null ? "น้อยเกินไป" : `${responses} คน`}</td>
+              <td>{responses === null ? "ไม่แสดงผล" : `${responses} คน`}</td>
             </tr>
           ))}
         </tbody>
