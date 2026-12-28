@@ -103,7 +103,10 @@ function Question({ item }: { item: DataQuestion }) {
   );
 }
 
-/** One tab for each week from Monday to Sunday, the oldest on the left. */
+/**
+ * One tab for each week from Monday to Sunday, the oldest on the left. In
+ * each, those without an answer come first, then the oldest.
+ */
 export function QuestionList({ items }: { items: DataQuestion[] }) {
   const weeks = [...Map.groupBy(items, ({ week }) => week)];
   const waiting = items.filter(({ answer }) => !answer);
@@ -201,7 +204,10 @@ export function QuestionList({ items }: { items: DataQuestion[] }) {
           hidden={week !== current}
         >
           <ul className="mt-3 flex max-w-3xl flex-col gap-5">
-            {questions.map((item) => (
+            {[
+              ...questions.filter(({ answer }) => !answer),
+              ...questions.filter(({ answer }) => answer),
+            ].map((item) => (
               <Question key={item.id} item={item} />
             ))}
           </ul>

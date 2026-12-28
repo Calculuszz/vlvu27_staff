@@ -83,3 +83,22 @@ test("shows one week at a time, the latest first", () => {
   expect(document.getElementById("a")).toHaveFocus();
   expect(screen.getByLabelText("คำตอบ")).toHaveValue("ยังพิมพ์ไม่จบ");
 });
+
+test("puts those without an answer first, then the oldest", () => {
+  render(
+    <QuestionList
+      items={[
+        { ...waiting, id: "a", question: "หนึ่ง", answer: "ใช่" },
+        { ...waiting, id: "b", question: "สอง" },
+        { ...waiting, id: "c", question: "สาม", answer: "ใช่" },
+        { ...waiting, id: "d", question: "สี่" },
+      ]}
+    />,
+  );
+  expect(screen.getAllByRole("listitem").map(({ id }) => id)).toEqual([
+    "b",
+    "d",
+    "a",
+    "c",
+  ]);
+});
