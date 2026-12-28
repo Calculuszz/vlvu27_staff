@@ -76,12 +76,12 @@ test("saves a half-written draft without the checks", async () => {
 
 test("keeps the text and its id when saving fails", async () => {
   vi.mocked(saveChange)
-    .mockResolvedValueOnce("มีข้อความที่ตรงกับความเห็นนิรนามอยู่")
+    .mockResolvedValueOnce("มีข้อความที่ตรงกับสิ่งที่ Staff พิมพ์อยู่")
     .mockRejectedValueOnce(new Error("offline"));
   render(<ChangesBoard header={null} items={[]} />);
   type("คุณบอกว่า", "แอร์หนาวเกินไป");
   press("บันทึกร่าง");
-  expect(await screen.findByText(/ตรงกับความเห็นนิรนาม/)).toBeInTheDocument();
+  expect(await screen.findByText(/ตรงกับสิ่งที่ Staff พิมพ์/)).toBeInTheDocument();
   press("บันทึกร่าง");
   expect(await screen.findByText(/เชื่อมต่อไม่ได้/)).toBeInTheDocument();
   expect(screen.getByLabelText("คุณบอกว่า")).toHaveValue("แอร์หนาวเกินไป");

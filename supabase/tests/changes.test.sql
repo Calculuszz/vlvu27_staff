@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(30);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -19,6 +19,21 @@ insert into public.feedback (id, message) values
   (pg_temp.id(1), 'The room on the second floor is far too loud after lunch'),
   (pg_temp.id(2), 'Please add many more plugs'),
   (pg_temp.id(3), 'More light');
+
+-- The same kinds of text, kept elsewhere
+insert into public.feedback (id, message, category, topic)
+values (pg_temp.id(4), 'Short', 'other', 'Parking behind the old hall');
+insert into auth.users (id) values (pg_temp.id(8));
+insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions) values (
+  pg_temp.id(1), 1, '2020-01-01', '2020-01-08', '18:00',
+  '[{"id": "q1", "type": "text", "prompt": "Anything else?", "required": false},
+    {"id": "q2", "type": "choice", "prompt": "Why?", "required": false, "multiple": false,
+     "options": [{"id": "a", "label": "Work"}, {"id": "b", "label": "อื่น ๆ"}]}]'
+);
+insert into public.survey_responses (survey_id, answers) values (pg_temp.id(1),
+  '{"q1": "My commute from the far side of town takes hours", "q2": "b", "q2:other": "Looking after my little brother"}');
+insert into public.support_requests (user_id, topic, channel, contact, details)
+values (pg_temp.id(8), 'mind', 'line', 'example', 'I would rather talk after six in the evening');
 
 -- Signed out
 set local role anon;
@@ -50,6 +65,10 @@ select throws_ok(
   '23514', null, 'part of an anonymous message is refused, whatever its spaces and capitals'
 );
 select throws_ok(pg_temp.save(1, 'Rooms', 'You said "please add many more plugs"', true, true), '23514', null, 'a whole short message is refused, in either text');
+select throws_ok(pg_temp.save(1, 'Parking behind the old hall', 'New signs', true, true), '23514', null, 'the heading of a message is refused');
+select throws_ok(pg_temp.save(1, 'My commute from the far side of town takes too long', 'Later start', true, true), '23514', null, 'a short text from a Mood Check is refused');
+select throws_ok(pg_temp.save(1, 'Looking after my little brother', 'Days off', true, true), '23514', null, 'what someone meant by other in a Mood Check is refused');
+select throws_ok(pg_temp.save(1, 'I would rather talk after six in the evening', 'Longer hours', true, true), '23514', null, 'the details of a request to HR are refused');
 select lives_ok(pg_temp.save(2, 'More light and quiet', 'New lamps', true, true), 'a few words in common are fine');
 select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', true, true), 'a confirmed summary can be published');
 

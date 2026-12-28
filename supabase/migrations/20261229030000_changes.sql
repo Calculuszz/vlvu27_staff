@@ -15,17 +15,36 @@ create table public.changes (
 alter table public.changes enable row level security;
 revoke all on public.changes from anon, authenticated;
 
--- True when the text has 30 characters in a row, not counting spaces, from an
--- anonymous message, or the whole of a shorter message of at least 20. Such a
--- text could show who wrote the message.
-create function private.copies_feedback(summary text)
+-- True when the summary has 30 characters in a row, not counting spaces, from
+-- something Staff typed, or the whole of a shorter text of at least 20. Wording
+-- like that could show who wrote it. Covers anonymous messages and their
+-- headings, what people type in a Mood Check, and the details of requests to HR.
+create function private.copies_staff_text(summary text)
 returns boolean
 language sql
 stable
 set search_path = ''
 as $$
-  with message as materialized (
-    select regexp_replace(lower(f.message), '\s+', '', 'g') as body from public.feedback f
+  with typed (body) as (
+    select f.message from public.feedback f
+    union all
+    select f.topic from public.feedback f
+    union all
+    select r.answers ->> (question ->> 'id' || suffix)
+    from public.survey_responses r
+    join public.surveys s on s.id = r.survey_id
+    cross join lateral jsonb_array_elements(s.questions) as list (question)
+    -- A short text is the answer itself. "อื่น ๆ" keeps its text next to it.
+    cross join lateral (
+      select case question ->> 'type' when 'text' then '' else ':other' end
+    ) as kept (suffix)
+    union all
+    select r.details from public.support_requests r
+  ),
+  message as materialized (
+    select regexp_replace(lower(t.body), '\s+', '', 'g') as body
+    from typed t
+    where t.body is not null
   )
   select exists (
     select
@@ -35,7 +54,7 @@ as $$
       and strpos(regexp_replace(lower(summary), '\s+', '', 'g'), substr(m.body, start.at, 30)) > 0
   );
 $$;
-revoke execute on function private.copies_feedback(text) from public;
+revoke execute on function private.copies_staff_text(text) from public;
 
 -- Drafts first, then what Staff see, newest first.
 create function public.list_changes()
@@ -105,8 +124,8 @@ begin
     raise exception 'Invalid summary' using errcode = '22023';
   end if;
 
-  if publish and (private.copies_feedback(new_heard) or private.copies_feedback(new_done)) then
-    raise exception 'Copied from an anonymous message' using errcode = '23514';
+  if publish and (private.copies_staff_text(new_heard) or private.copies_staff_text(new_done)) then
+    raise exception 'Copied from something Staff typed' using errcode = '23514';
   end if;
 
   insert into public.changes as c (id, heard, done, published_at)
