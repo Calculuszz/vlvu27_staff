@@ -120,6 +120,26 @@
     }
   }
 
+  --animate-sheet-in: sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-dialog-in: dialog-in 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+  --animate-fade-in: fade-in 0.22s ease-out;
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      transform: translateY(12px) scale(0.94);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   --radius-paper: 4px;
   --radius-control: 12px;
   --radius-card: 18px;
@@ -128,6 +148,85 @@
 @layer base {
   body {
     @apply bg-ground font-sans leading-7 font-medium text-ink;
+  }
+
+  /*
+   * Everything that can be pressed goes down like paper, and with a mouse it
+   * lifts a little first. Large papers move less. --lift is the shadow of the
+   * surfaces below.
+   */
+  a,
+  button:enabled,
+  label:has(> input:is([type="radio"], [type="checkbox"]):enabled) {
+    -webkit-tap-highlight-color: transparent;
+
+    &[class*="surface-paper"] {
+      --press: 0.985;
+    }
+    @media (hover: hover) {
+      &[class*="surface-"]:hover {
+        --lift: 5px;
+      }
+    }
+    &:active,
+    &[class*="surface-"]:active {
+      --lift: 1px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1),
+        translate 0.15s ease-out,
+        filter 0.15s ease-out,
+        background-color 0.15s ease-out;
+
+      @media (hover: hover) {
+        &[class*="surface-"]:hover {
+          translate: 0 -2px;
+        }
+      }
+      &:active {
+        scale: var(--press, 0.97);
+        /* Down at once, so that a quick tap can be seen too. */
+        transition-duration: 0.05s;
+      }
+      /* Moving must not take the edge away from under the pointer. */
+      &:active::after,
+      &[class*="surface-"]:hover::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+      }
+      &:active::after,
+      &[class*="surface-"]:active::after {
+        inset: -8px;
+      }
+    }
+  }
+}
+
+/* For a dialog at the bottom of a phone. On a larger screen it is in the middle. */
+@utility opens-as-sheet {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-sheet-in);
+
+    &::backdrop {
+      animation: var(--animate-fade-in);
+    }
+    @variant sm {
+      animation: var(--animate-dialog-in);
+    }
+  }
+}
+
+/* For a dialog in the middle of the screen. */
+@utility opens-as-dialog {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-dialog-in);
+
+    &::backdrop {
+      animation: var(--animate-fade-in);
+    }
   }
 }
 
@@ -138,13 +237,13 @@
 @utility surface-paper {
   border: 1px solid transparent;
   border-image: url("/textures/paper-white.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-sun {
   border: 1px solid transparent;
   border-image: url("/textures/paper-sun.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-slip {
@@ -171,14 +270,14 @@
 @utility surface-label-main {
   border: 1px solid transparent;
   border-image: var(--label) 40 44 fill / 20px 22px round stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-label-plain {
   border: 1px solid transparent;
   border-image: url("/textures/label-plain.png") 40 44 fill / 20px 22px round
     stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-outline {
@@ -206,43 +305,43 @@
 @utility surface-paper-mist {
   border: 1px solid transparent;
   border-image: url("/textures/paper-mist.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-lilac {
   border: 1px solid transparent;
   border-image: url("/textures/paper-lilac.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-cream {
   border: 1px solid transparent;
   border-image: url("/textures/paper-cream.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-kraft {
   border: 1px solid transparent;
   border-image: url("/textures/paper-kraft.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-teal {
   border: 1px solid transparent;
   border-image: url("/textures/paper-teal.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-coral {
   border: 1px solid transparent;
   border-image: url("/textures/paper-coral.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 @utility surface-paper-blush {
   border: 1px solid transparent;
   border-image: url("/textures/slip-danger.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 /* A chosen chip. Chips that are not chosen use the plain label. */
@@ -259,7 +358,7 @@
     url("/textures/page-end.png") bottom / 100% 16px no-repeat,
     linear-gradient(#f4f0e3, #f4f0e3) 1px 60px / calc(100% - 2px)
       calc(100% - 74px) no-repeat;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 /* The same with ruled lines and a margin, to read a letter on. */
@@ -267,7 +366,7 @@
   background:
     url("/textures/page-top.png") top / 100% 62px no-repeat,
     url("/textures/page-end.png") bottom / 100% 16px no-repeat;
-  filter: drop-shadow(0 3px 2px #3a223052);
+  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 
   &::before {
     content: "";

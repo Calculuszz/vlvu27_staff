@@ -287,3 +287,19 @@ for (const { user, path, heading } of [
     expect(violations).toEqual([]);
   });
 }
+
+test("a button that goes down is still pressed at its edge", async ({
+  page,
+}) => {
+  await page.goto("/no-such-page");
+  const button = page.getByRole("link", { name: /กลับ/ });
+  const { x, y, height } = (await button.boundingBox())!;
+  await page.mouse.move(x + 1, y + height / 2);
+  await page.mouse.down();
+  // Until it is as small as it gets.
+  await expect
+    .poll(() => button.evaluate((link) => getComputedStyle(link).scale))
+    .toBe("0.97");
+  await page.mouse.up();
+  await expect(page).toHaveURL("/");
+});

@@ -27,7 +27,7 @@ export function Sheet({
     <dialog
       ref={dialog}
       aria-labelledby={id}
-      className="mx-auto mt-auto mb-0 max-h-dvh w-full max-w-[480px] overflow-y-auto bg-transparent text-ink drop-shadow-[0_-6px_14px_#3a223033] backdrop:bg-[#3a22308c] sm:mb-auto"
+      className="mx-auto mt-auto mb-0 max-h-dvh w-full max-w-[480px] opens-as-sheet overflow-y-auto bg-transparent text-ink drop-shadow-[0_-6px_14px_#3a223033] backdrop:bg-[#3a22308c] sm:mb-auto"
       onCancel={(event) => {
         if (locked) event.preventDefault();
       }}
