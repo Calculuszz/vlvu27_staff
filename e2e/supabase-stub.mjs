@@ -283,6 +283,56 @@ const answers = {
       status,
       confirmed: status === "open",
     })),
+  // As in the design: 64 pairs, 9 of them without any mission.
+  pair_participation: () =>
+    [
+      ["มะปราง", "ต้นข้าว", 2, 25],
+      ["ภูมิ", "ใบเตย", 2, 45],
+      ["นัท", "แพรว", 0, 0],
+      ...Array.from({ length: 61 }, (_, n) =>
+        n === 60
+          ? ["W".repeat(20), "M".repeat(20), 0, 0]
+          : [`Buddy ${n}`, `Budder ${n}`, ...(n < 7 ? [0, 0] : [1, 10])],
+      ),
+    ].map(([buddy, budder, missions_done, score], n) => ({
+      id: String(n),
+      buddy,
+      buddy_department: "Workshop",
+      buddy_state: "joined",
+      budder,
+      budder_department: "Stage",
+      budder_state: n === 2 ? "waiting" : "joined",
+      missions_done,
+      missions_total: 3,
+      score,
+      last_week: missions_done || null,
+      has_talked: n < 3,
+      is_quiet: n > 60,
+      last_visit: new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Bangkok",
+      }).format(at(0)),
+    })),
+  week_participation: () =>
+    [58, 51, 22].map((pairs, n) => ({
+      week_no: n + 1,
+      ends_on: `2027-01-${n === 0 ? "03" : 3 + n * 7}`,
+      is_open: n === 2,
+      pairs,
+    })),
+  export_participation: () => [
+    {
+      buddy: "มะปราง",
+      buddy_department: "Workshop",
+      budder: "ต้นข้าว",
+      budder_department: null,
+      signed_in: 2,
+      missions_done: 2,
+      missions_total: 3,
+      score: 25,
+      last_week: 2,
+      has_talked: true,
+    },
+  ],
   list_staff_roles: () => [
     {
       id: "1",
