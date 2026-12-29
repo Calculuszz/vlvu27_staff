@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { MainPage } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
@@ -127,7 +127,7 @@ export default function MyDataPage() {
           </p>
         </section>
       ))}
-      <Suspense
+      <Arriving
         fallback={
           <div className={`${paper} py-7 surface-paper`}>
             <Bar className="h-6 w-40" />
@@ -137,7 +137,7 @@ export default function MyDataPage() {
         }
       >
         <MyData />
-      </Suspense>
+      </Arriving>
       <p
         className={`${paper} -mt-1 py-[27px] text-[15px] leading-6 surface-paper`}
       >

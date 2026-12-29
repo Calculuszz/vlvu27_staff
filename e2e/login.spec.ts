@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 test("the login page has no accessibility violations", async ({ page }) => {
@@ -8,7 +8,7 @@ test("the login page has no accessibility violations", async ({ page }) => {
     await expect(
       page.getByRole("button", { name: "เข้าสู่ระบบด้วย Google" }),
     ).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = await findViolations(page);
     expect(violations).toEqual([]);
     await page.setViewportSize({ width: 360, height: 640 });
     expect(
@@ -65,7 +65,7 @@ test("someone who is not on the Staff list gets no further", async ({
       () => document.documentElement.scrollWidth - innerWidth,
     ),
   ).toBeLessThanOrEqual(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 });
 
@@ -102,15 +102,15 @@ test("admin pages have no accessibility violations and fit a phone", async ({
   ]) {
     await page.goto(path);
     await expect(page.getByRole("table")).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = await findViolations(page);
     expect(violations, path).toEqual([]);
     await page
       .getByRole("button", { name: /^(แก้|ถอนสิทธิ์)/ })
       .first()
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    const open = await new AxeBuilder({ page }).analyze();
-    expect(open.violations, `${path} with a dialog`).toEqual([]);
+    const open = await findViolations(page);
+    expect(open, `${path} with a dialog`).toEqual([]);
     await page.keyboard.press("Escape");
   }
 });
@@ -123,13 +123,13 @@ test("the page for announcements has no accessibility violations and fits", asyn
   await page.goto("/buddy/admin/announcements");
   await page.getByRole("button", { name: "ลงประกาศ" }).click();
   await expect(page.getByText("ยังลงประกาศไม่ได้")).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 
   await page.getByRole("button", { name: "ยกเลิกกิจกรรม" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  const open = await new AxeBuilder({ page }).analyze();
-  expect(open.violations).toEqual([]);
+  const open = await findViolations(page);
+  expect(open).toEqual([]);
   await page.keyboard.press("Escape");
 
   for (const width of [360, 768, 1024, 1280]) {
@@ -156,13 +156,13 @@ test("reported messages have no accessibility violations and fit a phone", async
         () => document.documentElement.scrollWidth - innerWidth,
       ),
     ).toBeLessThanOrEqual(0);
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = await findViolations(page);
     expect(violations, `at ${width}`).toEqual([]);
     for (const name of ["ซ่อนข้อความนี้", "ส่งต่อให้ HR"]) {
       await page.getByRole("button", { name }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
-      const open = await new AxeBuilder({ page }).analyze();
-      expect(open.violations, `${name} at ${width}`).toEqual([]);
+      const open = await findViolations(page);
+      expect(open, `${name} at ${width}`).toEqual([]);
       await page.keyboard.press("Escape");
     }
   }

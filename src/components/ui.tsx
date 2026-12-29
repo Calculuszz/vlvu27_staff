@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useId } from "react";
+import { Leaving } from "./leaving";
 import { OfflineStrip } from "./offline-strip";
 
 export const mainButton =
@@ -27,6 +28,7 @@ export function Page({
   action,
   tabs,
   fixed = false,
+  waiting = false,
   children,
 }: {
   title: React.ReactNode;
@@ -45,36 +47,49 @@ export function Page({
    * scrolls a part of itself, such as the chat.
    */
   fixed?: boolean;
+  /**
+   * Stands in for a page that is loading. For the first half second only the bar
+   * and the menu are there, or it would flash before the real page.
+   */
+  waiting?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
-    >
-      <header className="h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px]">
-        <div className="mx-auto flex max-w-[480px] items-center gap-1">
-          <Link
-            href={back.href}
-            aria-label={back.label}
-            onClick={back.onClick}
-            className="grid size-11 place-items-center rounded-control"
-          >
-            <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />
-          </Link>
-          <div className="min-w-0 flex-1 truncate text-[21px] leading-8 font-bold">
-            {title}
-          </div>
-          {action}
-        </div>
-      </header>
-      <OfflineStrip />
-      <main
-        className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"}`}
+    <Leaving waiting={waiting}>
+      <div
+        className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
       >
-        {children}
-      </main>
-      {tabs}
-    </div>
+        <header className="h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
+          <div className="mx-auto flex max-w-[480px] items-center gap-1">
+            <Link
+              href={back.href}
+              aria-label={back.label}
+              data-back
+              onClick={back.onClick}
+              className="grid size-11 place-items-center rounded-control"
+            >
+              <Image
+                src="/icons/caret-left.svg"
+                alt=""
+                width={22}
+                height={22}
+              />
+            </Link>
+            <div className="min-w-0 flex-1 truncate text-[21px] leading-8 font-bold">
+              {title}
+            </div>
+            {action}
+          </div>
+        </header>
+        <OfflineStrip />
+        <main
+          className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
+        >
+          {children}
+        </main>
+        {tabs}
+      </div>
+    </Leaving>
   );
 }
 
@@ -103,9 +118,11 @@ export function MainPage({
   back?: { href: string; label: string };
 }) {
   return (
-    <Paper system="main">
-      <Page back={back} {...page} />
-    </Paper>
+    <Leaving waiting={page.waiting}>
+      <Paper system="main">
+        <Page back={back} {...page} />
+      </Paper>
+    </Leaving>
   );
 }
 
@@ -117,9 +134,11 @@ export function BuddyPage({
   back?: { href: string; label: string };
 }) {
   return (
-    <Paper system="buddy">
-      <Page back={back} {...page} />
-    </Paper>
+    <Leaving waiting={page.waiting}>
+      <Paper system="buddy">
+        <Page back={back} {...page} />
+      </Paper>
+    </Leaving>
   );
 }
 
@@ -181,7 +200,7 @@ export function Chip({
           alt=""
           width={20}
           height={18}
-          className="shrink-0"
+          className="shrink-0 motion-safe:animate-pop"
         />
       )}
       {children}
@@ -216,7 +235,7 @@ export function Choice({
             alt=""
             width={38}
             height={36}
-            className="max-w-none -rotate-6"
+            className="max-w-none -rotate-6 motion-safe:animate-pop"
           />
         ) : (
           <Image

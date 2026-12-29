@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { quietButton } from "@/components/ui";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { requireStaff } from "@/lib/staff/current";
@@ -113,9 +112,9 @@ async function MoodCheck() {
 export default function MoodCheckPage() {
   return (
     <CarePage title={<span className="font-head font-normal">Mood Check</span>}>
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <MoodCheck />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

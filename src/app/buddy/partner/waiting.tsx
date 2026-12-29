@@ -94,7 +94,10 @@ export function NoPartner({ me }: { me: Me }) {
         </p>
       </div>
       <div className="mt-auto flex flex-col items-center pt-8 pb-3">
-        <Link href="/buddy/setup" className={`${mainButton} mb-2.5 w-full`}>
+        <Link
+          href="/buddy/setup?next=%2Fbuddy%2Fpartner"
+          className={`${mainButton} mb-2.5 w-full`}
+        >
           เขียนสมุดเฟรนด์ชิพ
         </Link>
         <HrContact />

@@ -119,7 +119,7 @@ test("without a partner there is something to do while waiting", () => {
   render(<NoPartner me={me} />);
   expect(screen.getByRole("link", { name: "เขียนสมุดเฟรนด์ชิพ" })).toHaveAttribute(
     "href",
-    "/buddy/setup",
+    "/buddy/setup?next=%2Fbuddy%2Fpartner",
   );
   expect(screen.getByText("ติดต่อ HR")).toBeVisible();
 });

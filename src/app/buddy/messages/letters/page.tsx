@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { mainButton, Notice, plainButton } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { listLetters } from "@/lib/letters/data";
@@ -161,9 +160,9 @@ export default function LettersPage() {
   return (
     <MessagesFrame current="letters" title="จดหมายลับ" scrolls>
       <div className="flex flex-1 flex-col pt-7">
-        <Suspense fallback={<Loading />}>
+        <Arriving>
           <Letters />
-        </Suspense>
+        </Arriving>
       </div>
     </MessagesFrame>
   );

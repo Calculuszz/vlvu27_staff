@@ -110,7 +110,7 @@ function Confirm({
         if (dialog && !dialog.open) dialog.showModal();
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-[492px] bg-transparent text-ink backdrop:bg-[#3a22308c]"
+      className="m-auto w-[calc(100%-2rem)] max-w-[492px] opens-as-dialog bg-transparent text-ink backdrop:bg-[#3a22308c]"
       onCancel={(event) => {
         // Closing now would hide whether it worked.
         if (busy) event.preventDefault();

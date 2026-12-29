@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowScreen } from "@/components/state-screen";
 import { MainPage, plainButton } from "@/components/ui";
@@ -144,11 +144,15 @@ async function Profile() {
 export default function ProfilePage() {
   return (
     <MainPage title="โปรไฟล์ของฉัน">
-      <Suspense
+      <Arriving
         fallback={
           <>
             <div className="flex gap-7">
-              <Polaroid size="large" letter="" className="-rotate-5" />
+              <Polaroid
+                size="large"
+                letter=""
+                className="-rotate-5 animate-appear-late"
+              />
               <div className="flex-1 pt-14">
                 <Bar className="h-8 w-28" />
                 <Bar className="mt-4 h-5 w-32" />
@@ -160,7 +164,7 @@ export default function ProfilePage() {
         }
       >
         <Profile />
-      </Suspense>
+      </Arriving>
     </MainPage>
   );
 }

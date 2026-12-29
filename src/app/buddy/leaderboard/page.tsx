@@ -17,6 +17,7 @@ export const metadata: Metadata = { title: "อันดับ | Vid Luv Vid U" 
 
 const Around = (props: {
   action?: React.ReactNode;
+  waiting?: boolean;
   children: React.ReactNode;
 }) => (
   <BuddyPage
@@ -80,7 +81,7 @@ export default function LeaderboardPage({
   return (
     <Suspense
       fallback={
-        <Around>
+        <Around waiting>
           <Loading />
         </Around>
       }

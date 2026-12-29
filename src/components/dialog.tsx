@@ -25,7 +25,7 @@ export function Dialog({
         if (dialog && !dialog.open) dialog.showModal();
       }}
       aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%-2rem)] bg-transparent text-ink backdrop:bg-[#3a22308c] ${roomy ? "max-w-[511px]" : "max-w-[492px]"}`}
+      className={`m-auto w-[calc(100%-2rem)] opens-as-dialog bg-transparent text-ink backdrop:bg-[#3a22308c] ${roomy ? "max-w-[511px]" : "max-w-[492px]"}`}
       onCancel={(event) => {
         if (busy) event.preventDefault();
       }}

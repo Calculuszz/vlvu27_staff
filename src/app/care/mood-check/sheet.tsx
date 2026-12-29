@@ -22,7 +22,7 @@ export function MoodCheckSheet(
       ref={dialog}
       data-system="care"
       aria-label="Mood Check"
-      className="mx-auto mt-auto mb-0 max-h-dvh w-full max-w-[480px] overflow-y-auto bg-transparent text-ink drop-shadow-[0_-6px_14px_#3a223033] backdrop:bg-[#3a22308c] sm:mb-auto"
+      className="mx-auto mt-auto mb-0 max-h-dvh w-full max-w-[480px] opens-as-sheet overflow-y-auto bg-transparent text-ink drop-shadow-[0_-6px_14px_#3a223033] backdrop:bg-[#3a22308c] sm:mb-auto"
     >
       <div className="h-12 bg-[url(/textures/sheet-top.png)] bg-size-[100%_100%]" />
       <Image

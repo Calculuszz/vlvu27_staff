@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { requireStaff } from "@/lib/staff/current";
 import { CarePage } from "../ui";
 import { Changes } from "./list";
@@ -17,9 +16,9 @@ export default function ChangesPage() {
     <CarePage
       title={<span className="font-head font-normal">You Said, We Did</span>}
     >
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <MyChanges />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

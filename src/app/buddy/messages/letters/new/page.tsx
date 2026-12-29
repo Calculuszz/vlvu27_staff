@@ -11,10 +11,17 @@ import { WriteLetter } from "./form";
 
 export const metadata: Metadata = { title: "เขียนจดหมายลับ | Vid Luv Vid U" };
 
-const Around = ({ children }: { children: React.ReactNode }) => (
+const Around = ({
+  waiting,
+  children,
+}: {
+  waiting?: boolean;
+  children: React.ReactNode;
+}) => (
   <Page
     title="เขียนจดหมายลับ"
     back={{ href: "/buddy/messages/letters", label: "กลับไปที่จดหมายลับ" }}
+    waiting={waiting}
   >
     {children}
   </Page>
@@ -72,7 +79,7 @@ export default function WriteLetterPage({
   return (
     <Suspense
       fallback={
-        <Around>
+        <Around waiting>
           <Loading />
         </Around>
       }

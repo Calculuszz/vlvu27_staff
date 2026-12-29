@@ -28,16 +28,21 @@ export async function getMyBuddyProfile() {
   return parsed.data[0] ?? null;
 }
 
+/** The alias of the visitor, or null for someone who has none yet. */
+export async function getMyAlias(page: string) {
+  await requireStaff(page);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_alias");
+  if (error) throw new Error(`my_alias failed: ${error.code}`);
+  return z.string().nullable().parse(data);
+}
+
 /**
  * The alias of the visitor. Someone who has none yet is sent to choose one, and
  * then back to `page`. Call it in every Buddy–Budder page for Staff.
  */
 export async function requireAlias(page: string) {
-  await requireStaff(page);
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("my_alias");
-  if (error) throw new Error(`my_alias failed: ${error.code}`);
-  const alias = z.string().nullable().parse(data);
+  const alias = await getMyAlias(page);
   if (!alias) redirect(`/buddy/setup?${new URLSearchParams({ next: page })}`);
   return alias;
 }

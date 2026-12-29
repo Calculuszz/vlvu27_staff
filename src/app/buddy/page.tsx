@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Part } from "@/components/part";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
-import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { getMyBuddyProfile, getMyAlias } from "@/lib/buddy-profile/data";
 import { listClips } from "@/lib/clips/data";
 import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
@@ -17,6 +17,7 @@ import type { PartnerProfile } from "@/lib/partner/schema";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
 import { ReportReminder } from "./admin/reports/reminder";
+import { GoTo } from "./go-to";
 import { MenuRow } from "./menu-row";
 import { Confirmed, MissionPaper } from "./mission-paper";
 import { PairCard } from "./pair-card";
@@ -231,7 +232,7 @@ const TapesOf = async ({ chat }: { chat: string }) => (
 );
 
 const loading = (
-  <BuddyPage title={title} tabs={buddyTabs}>
+  <BuddyPage title={title} tabs={buddyTabs} waiting>
     <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
     {loadingMission}
     <SlowNotice />
@@ -270,7 +271,13 @@ export async function Home({
 }: Pick<PageProps<"/buddy">, "searchParams">) {
   // The role of the visitor in the pair, as on the page about the partner.
   const { as } = await searchParams;
-  const alias = await requireAlias("/buddy");
+  const alias = await getMyAlias("/buddy");
+  if (!alias)
+    return (
+      <BuddyPage title={title} waiting>
+        <GoTo href="/buddy/setup?next=%2Fbuddy" />
+      </BuddyPage>
+    );
   const partners = await partnersIfKnown();
   const partner =
     partners?.find(({ my_role }) => my_role === as) ??

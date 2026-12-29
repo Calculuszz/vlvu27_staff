@@ -16,6 +16,7 @@ export function MessagesFrame({
   title,
   action,
   scrolls = false,
+  waiting,
   children,
 }: {
   current: (typeof parts)[number]["id"];
@@ -23,11 +24,14 @@ export function MessagesFrame({
   action?: React.ReactNode;
   /** An ordinary page, for the letters. The chat scrolls by itself. */
   scrolls?: boolean;
+  /** See Page. */
+  waiting?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <Page
       fixed={!scrolls}
+      waiting={waiting}
       title={title}
       back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
       action={action}

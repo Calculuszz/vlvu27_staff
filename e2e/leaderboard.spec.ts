@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 async function check(page: Page) {
@@ -10,7 +10,7 @@ async function check(page: Page) {
     );
     expect(extra, `at ${width}`).toBeLessThanOrEqual(0);
   }
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 }
 
@@ -45,6 +45,6 @@ test("the admin sees a preview before the ranking changes", async ({
   await page.goto("/buddy/admin/missions");
   await page.getByRole("button", { name: "อัปเดตอันดับ" }).click();
   await expect(page.getByRole("dialog")).toContainText("เทปหน้า B");
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 });
