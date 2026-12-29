@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { type PreviewRow, previewRow } from "@/lib/leaderboard/schema";
 import { missionInput, type MissionInput } from "@/lib/missions/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,4 +58,30 @@ export async function closeMission(id: string) {
   const { error } = await supabase.rpc("close_mission", { mission_id: id });
   if (error) return messages[error.code] ?? failed;
   revalidatePath(page, "layout");
+}
+
+const rankingMessages: Record<string, string> = {
+  "42501": messages["42501"]!,
+  "55000": "ยังไม่มีคู่ไหนได้คะแนน จึงยังไม่มีอันดับให้อัปเดต",
+};
+const rankingFailed = "ทำไม่สำเร็จ ลองอีกครั้ง";
+
+/** What publishLeaderboard would show to Staff now. */
+export async function previewLeaderboard(): Promise<
+  { rows: PreviewRow[] } | { error: string }
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("preview_leaderboard");
+  if (error) return { error: rankingMessages[error.code] ?? rankingFailed };
+  const rows = z.array(previewRow).parse(data);
+  return rows.length ? { rows } : { error: rankingMessages["55000"]! };
+}
+
+/** Shows the scores of this moment to Staff. Returns an error message, or nothing. */
+export async function publishLeaderboard() {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("publish_leaderboard");
+  if (error) return rankingMessages[error.code] ?? rankingFailed;
+  revalidatePath(page, "layout");
+  revalidatePath("/buddy/leaderboard");
 }

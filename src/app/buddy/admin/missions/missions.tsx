@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { mainButton } from "@/components/ui";
+import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listMissions } from "@/lib/missions/data";
 import { nextMission } from "@/lib/missions/next";
 import type { Mission } from "@/lib/missions/schema";
 import { hasRole } from "@/lib/staff/roles";
-import { today } from "@/lib/support/days";
+import { bangkokDay, shortDay, today } from "@/lib/support/days";
 import { NoAccess } from "../../../admin-shell";
 import { MissionBoard } from "./board";
+import { RankingUpdate } from "./ranking";
 
 /** The form next to the list, which all three mission pages show. */
 export async function Missions({
@@ -20,7 +22,11 @@ export async function Missions({
   if (!(await hasRole("buddy_admin", "/buddy/admin/missions"))) {
     return <NoAccess />;
   }
-  const missions = await listMissions();
+  const [missions, ranking] = await Promise.all([
+    listMissions(),
+    getLeaderboard(),
+  ]);
+  const published = ranking[0]?.published_at;
   const chosen = choose(missions);
   if (!chosen) {
     return (
@@ -39,12 +45,15 @@ export async function Missions({
   }
   const mission = chosen === "new" ? undefined : chosen;
   return (
-    <MissionBoard
-      key={mission?.id}
-      missions={missions}
-      mission={mission}
-      suggestion={nextMission(missions, today())}
-      added={added}
-    />
+    <>
+      <MissionBoard
+        key={mission?.id}
+        missions={missions}
+        mission={mission}
+        suggestion={nextMission(missions, today())}
+        added={added}
+      />
+      <RankingUpdate last={published && shortDay(bangkokDay(published))} />
+    </>
   );
 }

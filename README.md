@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat, the letters and the missions work. Its home and leaderboard are not built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat, the letters, the missions and the leaderboard work. Its home is not built yet.
 
 ## Tech Stack
 
@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                                       |
-| ------------------- | ------------------------------------------------------------------------------ |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions, announcements and the Staff list |
-| Mental Health Admin | `/care/admin`                                                                  |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                 |
+| Role                | Can open                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, announcements and the Staff list |
+| Mental Health Admin | `/care/admin`                                                                                  |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                 |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -179,6 +179,14 @@ Nothing is saved before the admin has seen what will change. A blank cell keeps 
 Buddy–Budder admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
 
 Everyone can be the buddy in one pair and the budder in another. The members of a pair never change: a change ends the pair and starts a new, empty one.
+
+## Scores and the Ranking
+
+A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are.
+
+The ranking does not move by itself. After each regular meeting, a Buddy–Budder admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
+
+Write what the first place wins in `src/lib/leaderboard/prize.ts` once HR has decided.
 
 ## Announcements
 
