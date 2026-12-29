@@ -70,7 +70,33 @@ const message = (n, more) => ({
   ...more,
 });
 
+// As in the design, with two aliases as long as they can be.
+const ranking = [
+  [1, "เดินสายไฟ", "หลอดทดลอง", 45],
+  [1, "เทปหน้า B", "ปากกาหมุนเทป", 45],
+  [3, "ลูกอมฮอลล์", "น้ำแข็งใส", 30],
+  [4, "นักซิ่งสะพานลอย", "เจ้าหญิงเทปยืด", 25],
+  [4, "ทาร์ตไข่", "ไอติมกะทิ", 25],
+  [4, "สมุดเลคเชอร์", "ดินสอกด", 25],
+  [7, "รถไฟฟ้า", "เรือด่วน", 10],
+  [7, "หมวกกันน็อก", "ร่มพับ", 10],
+  [7, "แว่นหนา", "รองเท้าแตะ", 10],
+  [7, "W".repeat(20), "M".repeat(20), 10],
+].map(([rank, buddy_alias, budder_alias, score]) => ({
+  rank,
+  buddy_alias,
+  budder_alias,
+  score,
+}));
+
 const answers = {
+  leaderboard: () =>
+    ranking.map((row, index) => ({
+      ...row,
+      published_at: "2027-01-13T12:00:00+00:00",
+      my_role: index === 3 ? "buddy" : null,
+    })),
+  preview_leaderboard: () => ranking,
   announcements: () => announcements,
   get_announcement: (_user, { announcement_id }) =>
     announcements.filter(({ id }) => id === announcement_id),

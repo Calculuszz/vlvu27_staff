@@ -3,10 +3,17 @@
 import Image from "next/image";
 import { useLayoutEffect, useState } from "react";
 import { type Chat, partnerName } from "@/lib/messages/schema";
-import { ChatPicker } from "../chat-picker";
+import { ChatPicker } from "./chat-picker";
 
-/** Says whose missions these are, and leads to those of the other pair. */
-export function PairSwitch({ chat, chats }: { chat: Chat; chats: Chat[] }) {
+/** Says which pair the page is about, and leads to the same for the other one. */
+export function PairSwitch({
+  title,
+  page,
+  chat,
+  chats,
+}: Pick<React.ComponentProps<typeof ChatPicker>, "title" | "page" | "chats"> & {
+  chat: Chat;
+}) {
   const [open, setOpen] = useState(false);
   // Next.js keeps a page that someone left, and this would still be open.
   useLayoutEffect(() => () => setOpen(false), []);
@@ -30,8 +37,8 @@ export function PairSwitch({ chat, chats }: { chat: Chat; chats: Chat[] }) {
       </button>
       {open && (
         <ChatPicker
-          title="ดูภารกิจกับใคร"
-          page="/buddy/missions"
+          title={title}
+          page={page}
           chats={chats}
           current={chat.id}
           onClose={() => setOpen(false)}
