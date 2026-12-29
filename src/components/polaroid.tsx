@@ -11,6 +11,13 @@ const sizes = {
     frame: "h-[94.6px] w-[78px]",
     photo: "top-[5.2px] left-[5.7px] h-[70.2px] w-[66.6px] text-2xl leading-9",
   },
+  /** To put a photo in, so the words in it are small. */
+  frame: {
+    width: 150,
+    frame: "h-[182.5px] w-[150px]",
+    photo:
+      "top-2.5 left-[11px] h-[135px] w-32 pb-[25px] text-[15px] leading-[22.5px]",
+  },
   large: {
     width: 178,
     frame: "h-[216px] w-[178px]",
@@ -24,15 +31,18 @@ const tones = {
   teal: "bg-ci-teal",
 };
 
-/** A photo of the letter someone's nickname starts with. */
+/** A photo, or the letter that someone's name starts with. */
 export function Polaroid({
   letter,
+  photo: picture,
   size,
   tone = "lilac",
   caption,
   className = "",
 }: {
-  letter: string;
+  letter: React.ReactNode;
+  /** A JPEG in base64. */
+  photo?: string | null;
   size: keyof typeof sizes;
   tone?: keyof typeof tones;
   caption?: string;
@@ -54,12 +64,22 @@ export function Polaroid({
         aria-hidden
         className={`absolute grid place-items-center font-bold ${tones[tone]} ${photo}`}
       >
-        {letter}
+        {picture ? (
+          <Image
+            src={`data:image/jpeg;base64,${picture}`}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover"
+          />
+        ) : (
+          letter
+        )}
       </span>
       {caption && (
         <span
           aria-hidden
-          className="absolute inset-x-3 top-[178px] truncate text-center font-hand text-[16.6px] leading-[26px]"
+          className={`absolute truncate text-center font-hand ${size === "frame" ? "inset-x-2 top-[150px] text-sm leading-[22px]" : "inset-x-3 top-[178px] text-[16.6px] leading-[26px]"}`}
         >
           {caption}
         </span>

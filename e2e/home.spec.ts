@@ -9,6 +9,7 @@ const pages = [
   { path: "/profile", heading: "Test" },
   { path: "/profile/foods", heading: "ของที่ชอบกิน" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
+  { path: "/buddy/setup", heading: "คู่จะเรียกคุณว่าอะไร" },
   { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
 ];
 
@@ -42,6 +43,7 @@ test("no page scrolls sideways", async ({ page }) => {
       "/profile",
       "/profile/data",
       "/profile/foods",
+      "/buddy/setup",
       "/care",
       "/admin/deletion",
       "/admin/roles",

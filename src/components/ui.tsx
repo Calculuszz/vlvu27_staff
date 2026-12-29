@@ -87,10 +87,7 @@ export function MainPage({
   );
 }
 
-/**
- * Like MainPage, in the colors of Buddy–Budder. No page uses it yet.
- * @public
- */
+/** Like MainPage, in the colors of Buddy–Budder. */
 export function BuddyPage({
   back = overview,
   ...page
@@ -317,7 +314,7 @@ export function Field({
         className="min-h-[54px] w-full surface-outline bg-surface px-3.5 outline-none placeholder:text-ink-muted disabled:text-ink-muted"
       />
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm leading-[22px]">
+        <p id={`${id}-hint`} className="text-sm leading-[22px] text-ink-muted">
           {hint}
         </p>
       )}

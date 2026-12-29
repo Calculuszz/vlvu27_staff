@@ -23,6 +23,8 @@ const answers = {
     user === "guest"
       ? []
       : [{ ...person, roles: user === "admin" ? allRoles : [] }],
+  my_alias: () => null,
+  my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [
     { ...person, id: "1", active: true, signed_in: true },
