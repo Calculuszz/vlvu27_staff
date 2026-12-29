@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { flushSync, preload } from "react-dom";
 import { SendButton } from "@/components/send-button";
 import { Chip, Field, mainButton, quietButton } from "@/components/ui";
@@ -81,6 +87,10 @@ export function FeedbackForm({ pass }: { pass: string }) {
   /** Kept between tries, so a message that did arrive is not stored twice. */
   const id = useRef<string>(undefined);
 
+  // Next.js hides a page on navigation and keeps its state. Coming back starts a
+  // new message, while one that was not sent yet is still there.
+  useLayoutEffect(() => () => setSent(false), []);
+
   // Shown when the connection drops, which is too late to fetch them.
   preload("/icons/retry.svg", { as: "image" });
   preload("/textures/outline-error.png", { as: "image" });
@@ -100,7 +110,6 @@ export function FeedbackForm({ pass }: { pass: string }) {
     return (
       <Sent
         onAgain={() => {
-          startOver();
           // Now, so the field exists to be focused, and phones open the keyboard.
           flushSync(() => setSent(false));
           field.current?.focus();
@@ -136,7 +145,10 @@ export function FeedbackForm({ pass }: { pass: string }) {
       try {
         const refused = await submitFeedback(input);
         setProblem(refused);
-        if (!refused) setSent(true);
+        if (!refused) {
+          startOver();
+          setSent(true);
+        }
       } catch {
         setProblem("เน็ตหลุดระหว่างส่ง ข้อความยังอยู่ครบ กดหย่อนอีกครั้งได้เลย");
       }

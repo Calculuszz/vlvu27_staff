@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   ErrorText,
   mainButton,
@@ -275,6 +281,13 @@ export function Support({ request }: { request: OpenRequest | null }) {
   const [view, setView] = useState<
     "start" | "edit" | "sent" | "cancelled" | "back"
   >("start");
+
+  // Next.js hides a page on navigation and keeps its state. Coming back shows
+  // where the request is now, while a change that was not saved is still there.
+  useLayoutEffect(
+    () => () => setView((current) => (current === "edit" ? current : "start")),
+    [],
+  );
 
   if (view === "sent") return <Sent onShow={() => setView("back")} />;
   if (view === "cancelled") {

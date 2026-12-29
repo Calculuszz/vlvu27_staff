@@ -246,6 +246,38 @@ const answers = {
     user === "guest"
       ? []
       : [{ ...person, roles: user === "admin" ? ["admin"] : [] }],
+  // Only `asked` gets the Mood Check pop-up on the home page.
+  current_survey: (user) =>
+    user === "asked"
+      ? [
+          {
+            id: "40000000-0000-4000-8000-000000000001",
+            round: 1,
+            closes_on: "2099-01-15",
+            closes_at: "18:00:00",
+            status: "open",
+            questions: [
+              {
+                id: "mood",
+                type: "image",
+                prompt: "How are you?",
+                required: true,
+                options: [
+                  { id: "low", label: "Low", image: "battery-1" },
+                  { id: "high", label: "High", image: "battery-5" },
+                ],
+              },
+            ],
+            answered: false,
+            remind: true,
+            next_opens_on: null,
+          },
+        ]
+      : [],
+  survey_reminder_shown: () => null,
+  submit_survey: () => null,
+  my_support_request: () => [],
+  support_is_ready: () => true,
   my_alias: (user) =>
     ["paired", "left", "alone", "revealed"].includes(user)
       ? "Test alias"

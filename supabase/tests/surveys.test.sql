@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(24);
 
 create function pg_temp.questions(prompt text) returns jsonb language sql as $$
   select jsonb_build_array(
@@ -59,6 +59,47 @@ select results_eq(
   $$ values (2, 'scheduled'), (1, 'open') $$,
   'a new survey becomes the next round'
 );
+
+-- Rounds that overlap. Round 2 is open until 14 January 2099, 18:00.
+select throws_ok(
+  $$ select public.save_survey(null, '2099-01-14', '2099-01-20', '18:00', pg_temp.questions('X')) $$,
+  '23P01', 'The dates overlap with another round', 'a new round cannot open before the last one closes'
+);
+select throws_ok(
+  $$ select public.save_survey('00000000-0000-0000-0000-000000000001', '2098-12-01', '2099-02-01', '18:00', pg_temp.questions('How are you?')) $$,
+  '23P01', null, 'nor can a round be moved over another'
+);
+select is((select count(*) from public.list_surveys()), 2::bigint, 'a refused round is not saved');
+select lives_ok(
+  $$ select public.save_survey(null, '2099-01-15', '2099-01-28', '18:00', pg_temp.questions('X')) $$,
+  'a round can open the day after'
+);
+select lives_ok(
+  $$ select public.save_survey(id, '2099-01-16', '2099-01-28', '18:00', pg_temp.questions('X')) from public.list_surveys() where round = 3 $$,
+  'a round does not overlap with itself'
+);
+reset role;
+delete from public.surveys where round = 3;
+insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions) values
+  ('00000000-0000-0000-0000-000000000003', 3, '2099-01-10', '2099-01-20', '18:00', pg_temp.questions('X'));
+set local role authenticated;
+select lives_ok(
+  $$ select public.save_survey('00000000-0000-0000-0000-000000000003', '2099-01-10', '2099-01-20', '18:00', pg_temp.questions('Y')) $$,
+  'rounds that already overlapped can still get new questions'
+);
+reset role;
+delete from public.surveys where round = 3;
+insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions)
+select '00000000-0000-0000-0000-000000000003', 3, today - 10, today - 1, '18:00', pg_temp.questions('X')
+from (select (now() at time zone 'Asia/Bangkok')::date) t (today);
+set local role authenticated;
+select lives_ok(
+  $$ select public.save_survey(id, opens_on - 5, closes_on, closes_at, pg_temp.questions('How are you?')) from public.list_surveys() where round = 1 $$,
+  'a round that has closed is not in the way'
+);
+reset role;
+delete from public.surveys where round = 3;
+set local role authenticated;
 select throws_ok(
   $$ select public.save_survey(null, '2027-01-02', '2027-01-01', '18:00', pg_temp.questions('X')) $$,
   '23514', null, 'a survey cannot close before it opens'

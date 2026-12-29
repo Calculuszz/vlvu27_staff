@@ -11,12 +11,22 @@ export function MoodCheckSheet(
   props: Omit<MoodCheckFormProps, "sheet" | "onClose">,
 ) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closed = useRef(false);
   const { id } = props;
   useDragAway(dialog);
 
+  // Next.js hides a page on navigation and keeps it. An open pop-up would then
+  // block every other page, so it closes on leaving. It opens again on return,
+  // unless someone had closed it.
   useEffect(() => {
-    dialog.current?.showModal();
+    const sheet = dialog.current;
+    if (!sheet || closed.current) return;
+    sheet.showModal();
     reminderShown(id).catch(() => {});
+    return () => {
+      closed.current = !sheet.open;
+      sheet.close();
+    };
   }, [id]);
 
   return (

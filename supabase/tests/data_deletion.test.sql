@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(49);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -126,10 +126,35 @@ set local role authenticated;
 select public.approve_deletion('project', 'all');
 select public.approve_deletion('leftovers', 'all');
 reset role;
+-- Someone asks for HR after the approval.
+insert into public.support_requests (user_id, topic, channel, contact, requested_at)
+values (pg_temp.id(1), 'mind', 'line', 'late', now() + interval '1 minute');
 select pg_temp.sign_in(6);
 set local role authenticated;
+select results_eq(
+  $$ select requests, open_requests, status from public.list_deletion_items() where kind = 'leftovers' $$,
+  $$ values (1, 1, 'approved') $$, 'an approval covers only the requests from before it'
+);
 select public.delete_data('project', 'all');
 select public.delete_data('leftovers', 'all');
+select is((select counts from public.list_deletions() where kind = 'leftovers'), '{"requests":1}'::jsonb, 'the record counts only those');
+select results_eq(
+  $$ select requests, status from public.list_deletion_items() where kind = 'leftovers' $$,
+  $$ values (1, 'waiting') $$, 'a later request waits for its own approval'
+);
+select throws_ok($$ select public.delete_data('leftovers', 'all') $$, '55000', null, 'and stays until then');
+reset role;
+select isnt_empty($$ select from public.support_requests where contact = 'late' $$, 'so HR can still answer it');
+-- An approval is left over when its only request is taken back.
+insert into private.deletion_approvals values ('leftovers', 'all', 'Head', now());
+select pg_temp.sign_in(5);
+set local role authenticated;
+select lives_ok($$ select public.approve_deletion('leftovers', 'all') $$, 'an old approval does not stand in the way of a new one');
+reset role;
+update private.deletion_approvals set approved_at = now() + interval '2 minutes';
+select pg_temp.sign_in(6);
+set local role authenticated;
+select lives_ok($$ select public.delete_data('leftovers', 'all') $$, 'which then covers the later request');
 select results_eq(
   $$ select counts from public.list_deletions() where kind = 'project' $$,
   $$ values ('{"answers":3,"messages":1,"thanks":0,"pictures":0,"drafts":0,"questions":0}'::jsonb) $$, 'the record counts answers and messages'

@@ -73,6 +73,10 @@ select lives_ok(
   $$ select public.save_survey('00000000-0000-0000-0000-000000000001', pg_temp.today() - 40, pg_temp.today() - 27, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000001'))) $$,
   'saving such a round without a change is fine'
 );
+-- Rounds cannot overlap, so round 3 makes way for the next one.
+reset role;
+update public.surveys set opens_on = pg_temp.today() + 2, closes_on = pg_temp.today() + 9 where round = 3;
+set local role authenticated;
 select lives_ok(
   $$ select public.save_survey('00000000-0000-0000-0000-000000000004', pg_temp.today() - 60, pg_temp.today() + 1, '18:00', (select questions from public.get_survey('00000000-0000-0000-0000-000000000004'))) $$,
   'a round nobody answered can reopen'

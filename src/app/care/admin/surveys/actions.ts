@@ -25,6 +25,9 @@ export async function saveSurvey(id: string | null, input: SurveyInput) {
     closes_at: parsed.data.closesAt,
     questions: parsed.data.questions,
   });
+  if (error?.code === "23P01") {
+    return `วันของรอบนี้ซ้อนกับรอบที่ ${error.details} Staff จะตอบได้แค่รอบเดียว เปลี่ยนวันแล้วลองอีกครั้ง`;
+  }
   if (error) return messages[error.code] ?? "บันทึกไม่สำเร็จ ลองอีกครั้ง";
 
   revalidatePath("/care/admin/surveys");
