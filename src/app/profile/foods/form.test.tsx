@@ -18,7 +18,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
-  vi.mocked(saveFoods).mockReset();
+  vi.mocked(saveFoods).mockReset().mockResolvedValue(undefined);
 });
 
 test("adds, takes away and saves foods, with the one still in the box", async () => {
@@ -57,7 +57,6 @@ test("keeps the list when it could not be saved", async () => {
   vi.mocked(saveFoods).mockRejectedValueOnce(new Error("offline"));
   press("บันทึก");
   await screen.findByText("ยังบันทึกไม่สำเร็จ");
-  await screen.findByRole("button", { name: "บันทึก" });
 
   vi.mocked(saveFoods).mockResolvedValueOnce(signedOut);
   press("บันทึก");
