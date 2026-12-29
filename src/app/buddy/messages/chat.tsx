@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReportSheet } from "@/components/report-sheet";
 import { SessionExpired } from "@/components/session-expired";
-import { Sheet } from "@/components/sheet";
 import { arrow, quietButton, sticker } from "@/components/ui";
 import { outboxOf, setDraft, useOutbox } from "@/lib/messages/outbox";
 import {
@@ -14,8 +13,8 @@ import {
   MAX_DETAILS,
   type Message,
   partnerName,
-  partnerRole,
 } from "@/lib/messages/schema";
+import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
 import { Bubbles, UnsentBubble } from "./bubbles";
 import { Composer } from "./composer";
@@ -46,12 +45,6 @@ const neededOffline = (
     />
   </div>
 );
-
-const about = {
-  open: "",
-  ended: "แชทเก่า",
-  left: "ปิดอยู่",
-};
 
 const closed = {
   ended: "คู่นี้จบแล้ว อ่านแชทเก่าได้ แต่ส่งเพิ่มไม่ได้",
@@ -89,49 +82,6 @@ const nothingYet = (
     </p>
   </div>
 );
-
-/** The other chats of the visitor. Everyone has a buddy and a budder. */
-function ChatPicker({
-  chats,
-  current,
-  onClose,
-}: {
-  chats: ChatInfo[];
-  current: string;
-  onClose: () => void;
-}) {
-  return (
-    <Sheet title="เลือกแชท" onClose={onClose}>
-      <ul className="mt-3 flex flex-col gap-1">
-        {chats.map((chat) => (
-          <li key={chat.id}>
-            <Link
-              href={`/buddy/messages?chat=${chat.id}`}
-              aria-current={chat.id === current ? "page" : undefined}
-              className={`-mx-1.5 flex min-h-[67px] items-center gap-3 px-[22px] py-3.5 ${chat.id === current ? "surface-paper-mist" : "surface-paper"}`}
-              onClick={onClose}
-            >
-              <span className="min-w-0 flex-1">
-                <b className="block wrap-anywhere">{partnerName(chat)}</b>
-                <span className="block text-sm leading-[22px] text-ink-muted">
-                  {[partnerRole(chat.my_role), about[chat.state]]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </span>
-              {arrow}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-3 flex justify-center">
-        <button type="button" className={quietButton} onClick={onClose}>
-          ปิด
-        </button>
-      </div>
-    </Sheet>
-  );
-}
 
 export function Chat({
   chat,
@@ -343,6 +293,8 @@ export function Chat({
       )}
       {open === "picker" && (
         <ChatPicker
+          title="เลือกแชท"
+          page="/buddy/messages"
           chats={chats}
           current={chat.id}
           onClose={() => setOpen(undefined)}
