@@ -1,5 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { answersToSend } from "@/lib/surveys/answers";
 import type { Question } from "@/lib/surveys/schema";
 import { submitMoodCheck } from "./actions";
@@ -58,6 +64,30 @@ function answerTo(mood: string) {
 }
 
 beforeEach(() => vi.mocked(submitMoodCheck).mockReset());
+afterEach(() => vi.useRealTimers());
+
+const wait = (seconds: number) =>
+  act(() => vi.advanceTimersByTime(seconds * 1000));
+
+test("says when 30 seconds are up, and still takes the answer", () => {
+  vi.useFakeTimers();
+  show();
+  expect(screen.getByRole("timer")).toHaveTextContent("30 วินาที");
+  wait(29);
+  expect(screen.getByRole("timer")).toHaveTextContent("1 วินาที");
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  wait(31);
+  expect(screen.getByRole("status")).toHaveTextContent("หมดเวลาแล้ว");
+  expect(screen.getByText(/ข้อ 1 จาก 3/)).toBeInTheDocument();
+
+  // The next question starts again.
+  choose("radio", "แบตหมด");
+  press("ข้อต่อไป");
+  expect(screen.getByText(/ข้อ 2 จาก 3/)).toBeInTheDocument();
+  expect(screen.getByRole("timer")).toHaveTextContent("30 วินาที");
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  expect(submitMoodCheck).not.toHaveBeenCalled();
+});
 
 test("sends the answers, leaving out what was skipped", async () => {
   show();
