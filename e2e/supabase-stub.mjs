@@ -15,7 +15,69 @@ const person = {
 };
 const allRoles = ["buddy_admin", "care_admin", "system_admin"];
 
+const day = 24 * 60 * 60 * 1000;
+const at = (days) => new Date(Date.now() + days * day);
+const announcement = {
+  body: "เตรียมบัตรประจำตัวและน้ำดื่ม",
+  starts_at: null,
+  previous_starts_at: null,
+  place: "",
+  previous_place: null,
+  picture: null,
+  changed_at: null,
+  cancelled: false,
+  cancel_reason: null,
+  upcoming: false,
+  news_at: at(-1).toISOString(),
+};
+const event = {
+  ...announcement,
+  kind: "event",
+  title: "ประชุมสามัญ",
+  starts_at: at(7).toISOString(),
+  place: "หอประชุม",
+};
+const announcements = [
+  {
+    ...event,
+    id: "00000000-0000-4000-8000-000000000001",
+    previous_starts_at: at(6.9).toISOString(),
+    changed_at: at(-0.1).toISOString(),
+    upcoming: true,
+  },
+  {
+    ...announcement,
+    id: "00000000-0000-4000-8000-000000000002",
+    kind: "news",
+    title: "Mood Check รอบใหม่เปิดแล้ว",
+  },
+  {
+    ...event,
+    id: "00000000-0000-4000-8000-000000000003",
+    title: "ซ้อมใหญ่",
+    cancelled: true,
+    cancel_reason: "ฝนตกหนัก",
+  },
+];
+
 const answers = {
+  announcements: () => announcements,
+  get_announcement: (_user, { announcement_id }) =>
+    announcements.filter(({ id }) => id === announcement_id),
+  list_announcements_admin: () => [
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      kind: "event",
+      title: "ประชุมสามัญ",
+      body: "",
+      day: "2099-01-13",
+      clock: "17:00",
+      place: "หอประชุม",
+      picture: null,
+      published: true,
+      cancelled: false,
+    },
+  ],
   claim_staff: (user) => user !== "guest",
   my_support_duty: () => [],
   my_deletion_duty: () => [],
@@ -68,7 +130,7 @@ const answers = {
   ],
 };
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   const reply = (status, body) => {
     response.writeHead(status, { "content-type": "application/json" });
     response.end(JSON.stringify(body));
@@ -83,6 +145,10 @@ createServer((request, response) => {
     return reply(200, { id: user, email: `${user}@example.test` });
   }
   const answer = answers[pathname.replace("/rest/v1/rpc/", "")];
-  if (answer && user) return reply(200, answer(user));
+  if (answer && user) {
+    let body = "";
+    for await (const part of request) body += part;
+    return reply(200, answer(user, JSON.parse(body || "{}")));
+  }
   reply(404, { code: "PGRST202", message: "The stub does not know this" });
 }).listen(54329, "127.0.0.1");

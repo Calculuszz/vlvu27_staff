@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                        |
-| ------------------- | --------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the Staff list |
-| Mental Health Admin | `/care/admin`                                                   |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list  |
+| Role                | Can open                                                                       |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions, announcements and the Staff list |
+| Mental Health Admin | `/care/admin`                                                                  |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                 |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -179,6 +179,12 @@ Nothing is saved before the admin has seen what will change. A blank cell keeps 
 Buddy–Budder admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
 
 Everyone can be the buddy in one pair and the budder in another. The members of a pair never change: a change ends the pair and starts a new, empty one.
+
+## Announcements
+
+Buddy–Budder admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event.
+
+When the day, time or place of a published event changes, Staff see the old one crossed out. A published event is cancelled, not deleted, so its link keeps working and says so.
 
 ## Who Answers Requests to HR
 

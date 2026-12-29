@@ -17,6 +17,16 @@ function parts(date: string) {
   return (type: string) => all.find((p) => p.type === type)?.value;
 }
 
+/** The day in Thailand, written as "2027-01-11". */
+export function bangkokDay(time: string | Date) {
+  return plainDay.format(new Date(time));
+}
+
+/** "09.12", the clock in Thailand. */
+export function clock(time: string) {
+  return clockFormat.format(new Date(time)).replace(":", ".");
+}
+
 /** "จันทร์ 11 ม.ค." */
 export function dayName(date: string) {
   return `${parts(date)("weekday")?.replace(/^วัน/, "")} ${shortDay(date)}`;
@@ -41,12 +51,11 @@ export function weekOf(date: string) {
 
 /** Today in Thailand: "2027-01-11" */
 export function today() {
-  return plainDay.format(new Date());
+  return bangkokDay(new Date());
 }
 
 /** "วันนี้ 09.12 น." or "11 ม.ค. 09.12 น." */
 export function moment(time: string) {
-  const at = new Date(time);
-  const day = plainDay.format(at);
-  return `${day === today() ? "วันนี้" : shortDay(day)} ${clockFormat.format(at).replace(":", ".")} น.`;
+  const day = bangkokDay(time);
+  return `${day === today() ? "วันนี้" : shortDay(day)} ${clock(time)} น.`;
 }
