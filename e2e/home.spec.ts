@@ -128,7 +128,13 @@ test("the chat asks for an alias first", async ({ page }) => {
 test.describe("with a pair", () => {
   test.beforeEach(({ context }) => signIn(context, "paired"));
 
-  for (const path of ["/buddy/messages", "/buddy/messages/letters", "/buddy"]) {
+  for (const path of [
+    "/buddy/messages",
+    "/buddy/messages/letters",
+    "/buddy/missions",
+    "/buddy/missions?mission=20000000-0000-4000-8000-000000000003",
+    "/buddy",
+  ]) {
     test(`${path} fits and has no accessibility violations`, async ({
       page,
     }) => {
