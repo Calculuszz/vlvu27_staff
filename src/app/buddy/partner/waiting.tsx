@@ -49,7 +49,7 @@ function Collage({
 function Nobody({ className }: { className: string }) {
   return (
     <div
-      className={`absolute grid place-items-center surface-outline bg-surface pt-1.5 font-head text-[72px] leading-[72px] ${className}`}
+      className={`absolute grid idle-float place-items-center surface-outline bg-surface pt-1.5 font-head text-[72px] leading-[72px] ${className}`}
     >
       ?
     </div>
@@ -80,7 +80,7 @@ export function NoPartner({ me }: { me: Me }) {
         <MyPhoto
           me={me}
           size="alone"
-          className="absolute! top-[34.3px] -left-3.5 -rotate-7"
+          className="absolute! top-[34.3px] -left-3.5 idle-sway -rotate-7"
         />
         <Nobody className="top-20 left-[196px] h-[214px] w-44 rotate-6" />
       </Collage>
@@ -114,7 +114,7 @@ export function NotJoined({ me, chat }: { me: Me; chat: string }) {
         <MyPhoto
           me={me}
           size="pair"
-          className="absolute! top-[22.3px] left-2 -rotate-6"
+          className="absolute! top-[22.3px] left-2 idle-sway -rotate-6"
         />
         <Polaroid
           size="waiting"
@@ -123,7 +123,7 @@ export function NotJoined({ me, chat }: { me: Me; chat: string }) {
             <Image src="/icons/clock.svg" alt="" width={62} height={62} />
           }
           caption="รอเข้าเว็บ"
-          className="absolute! top-[38px] left-[196px] rotate-5"
+          className="absolute! top-[38px] left-[196px] idle-float rotate-5"
         />
       </Collage>
       <div className={`${scenePaper} pt-[33px] pb-[31.8px]`}>
@@ -156,7 +156,7 @@ export function PairOver({ me, chat }: { me: Me; chat: string }) {
         <MyPhoto
           me={me}
           size="pair"
-          className="absolute! top-[30.3px] left-[22px] -rotate-6"
+          className="absolute! top-[30.3px] left-[22px] idle-sway -rotate-6"
         />
         <Nobody className="top-[62px] left-[208px] h-[190px] w-[156px] rotate-5" />
       </Collage>
