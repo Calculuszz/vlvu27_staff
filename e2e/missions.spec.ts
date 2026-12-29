@@ -8,6 +8,8 @@ test("the missions have no accessibility violations and fit every screen", async
 }) => {
   await signIn(context, "admin");
   await page.goto("/buddy/admin/missions");
+  // The value alone can be read before the page is shown.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByLabel("ชื่อภารกิจ")).toHaveValue(/A mission/);
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });

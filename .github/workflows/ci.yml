@@ -13,9 +13,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Placeholders: nothing in CI talks to a hosted Supabase project.
+  # Every local Supabase starts with these (.env.example). Nothing in CI talks to
+  # a hosted project.
   NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
@@ -67,6 +68,32 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  main-paths:
+    name: Main paths with a database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # As in the job below.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      # Without what the tests do not use, to start sooner.
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,postgres-meta,mailpit
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:db
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-main-paths
+          path: playwright-report
+          retention-days: 7
+
   database:
     name: Migrations and access rules
     runs-on: ubuntu-latest
@@ -89,7 +116,7 @@ jobs:
     name: Apply migrations to production
     # Skipped until the SUPABASE_PROJECT_ID repository variable is set.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SUPABASE_PROJECT_ID != ''
-    needs: [check, e2e, database]
+    needs: [check, e2e, main-paths, database]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

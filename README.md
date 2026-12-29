@@ -86,12 +86,15 @@ Variables are validated in `src/env.ts`. The build stops if a required value is 
 | `pnpm build`         | Create a production build                                                  |
 | `pnpm check`         | Run linting, formatting, type, unused code and unit test checks            |
 | `pnpm test:e2e`      | Run browser tests against the production build                             |
+| `pnpm test:e2e:db`   | Run the main paths against the local Supabase. Requires `pnpm db:start`    |
 | `pnpm test:db`       | Run database access tests. Requires `pnpm db:start`                        |
 | `pnpm db:reset`      | Rebuild the local database from its migrations                             |
 | `pnpm db:test-users` | Create the test users in the local database, or put them back as they were |
 | `pnpm db:types`      | Generate TypeScript types from the local database                          |
 
 Before running the browser tests for the first time, install the browser with `pnpm exec playwright install chromium`. Run `pnpm build` before each `pnpm test:e2e`, and stop the development server first. The browser tests use a small stand-in for Supabase, `e2e/supabase-stub.mjs`.
+
+`pnpm test:e2e:db` is for what needs a real database, such as two people in a chat. Run `pnpm build` before it too, with the local Supabase in `.env.local`. It makes its own two people, one mission and one Mood Check round, starts them over every time and leaves everyone else's data alone. The two people and their pair stay in the database, so run `pnpm db:reset` before `pnpm test:db`.
 
 Run `pnpm db:reset` before `pnpm test:db` if you have created the test users, because the tests expect an empty database. Then create the users again.
 
@@ -182,7 +185,7 @@ Everyone can be the buddy in one pair and the budder in another. The members of 
 
 ## Scores and the Ranking
 
-A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are.
+A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are. Below it is a star for each week that the pair has done, with the points and the streak of this moment.
 
 The ranking does not move by itself. After each regular meeting, a Buddy–Budder admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
 

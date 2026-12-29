@@ -291,6 +291,24 @@ const answers = {
       streak_points: 0,
       ...more,
     })),
+  // Two rows of weeks: one that was missed, the latest still open.
+  my_progress: () => {
+    let total = 0;
+    return [1, 2, 3, null, 4, 5, 6, 7, 8, 9, 10].map((week_no) => {
+      const done = week_no !== 3 && week_no !== 10;
+      const streak = week_no && week_no !== 1 && week_no !== 4;
+      const points = !done ? 0 : !week_no ? 20 : streak ? 15 : 10;
+      total += points;
+      return {
+        kind: week_no ? "weekly" : "special",
+        week_no,
+        is_open: week_no === 10,
+        done,
+        points,
+        total,
+      };
+    });
+  },
   next_mission: () => [{ week_no: 4, starts_on: "2027-01-18" }],
   pair_impact: () => ({ messages: 48, letters: 0, missions: 0, points: 25 }),
   list_missions_admin: () =>

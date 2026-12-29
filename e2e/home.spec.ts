@@ -75,6 +75,11 @@ test("no page scrolls sideways", async ({ page }) => {
       "/buddy/admin/staff",
     ]) {
       await page.goto(path);
+      // An empty page always fits.
+      await expect(
+        page.getByRole("heading", { level: 1 }).first(),
+        path,
+      ).toBeVisible();
       const extra = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );

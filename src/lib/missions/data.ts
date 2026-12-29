@@ -3,6 +3,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { myMission, nextMission, type NextMission } from "./mine";
+import { progressRow } from "./progress";
 import { type Mission, missionKinds, missionStatuses } from "./schema";
 
 const row = z
@@ -44,6 +45,14 @@ export const listMyMissions = cache(async (chat?: string) => {
   if (error) throw new Error(`my_missions failed: ${error.code}`);
   return z.array(myMission).parse(data);
 });
+
+/** What a pair of the visitor has done so far, the earliest first. */
+export async function getMyProgress(chat: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_progress", { pair_id: chat });
+  if (error) throw new Error(`my_progress failed: ${error.code}`);
+  return z.array(progressRow).parse(data);
+}
 
 /** When the next weekly mission opens, if an admin has set one. */
 export const getNextMission = cache(
