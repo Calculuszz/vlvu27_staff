@@ -1,68 +1,75 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Cassette } from "@/components/cassette";
-import { plainButton } from "@/components/ui";
+import { MissionTape } from "@/components/mission-tape";
+import { heart, PixelArt } from "@/components/pixel-art";
+import { Mark } from "@/components/ticket";
+import { mainButton } from "@/components/ui";
 
-const reels = { me: "/reel-me.png", partner: "/reel-mate.png" };
-
-/** Whether one of the two has confirmed. The reel is the one in the cassette. */
+/** Whether one of the two has confirmed. */
 export function Confirmed({
   who,
   confirmed = false,
   children,
 }: {
-  who: keyof typeof reels;
+  who: "me" | "partner";
   confirmed?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 items-start gap-2 leading-[22px] first:w-[51.3%] last:flex-1">
-      <Image
-        src={confirmed ? reels[who] : "/textures/crayon-ring.png"}
-        alt=""
-        width={40}
-        height={40}
-        className="mt-px size-10 shrink-0"
-      />
+    <span className="flex min-w-0 flex-1 items-center gap-2.5 leading-[22px] not-first:border-l-2 not-first:border-dashed not-first:border-[#8a7280] not-first:pl-3 max-[380px]:gap-1.5 max-[380px]:text-sm max-[380px]:not-first:pl-1.5">
+      <Mark on={confirmed} className="max-[380px]:size-7!" />
       <span className="min-w-0">
-        <b className="block">{who === "me" ? "คุณ" : "คู่ของคุณ"}</b>
-        {children}
+        <b className="block text-[17px] max-[380px]:text-base">
+          {who === "me" ? "คุณ" : "คู่ของคุณ"}
+        </b>{" "}
+        <span className={confirmed ? "font-bold text-ok" : ""}>{children}</span>
       </span>
     </span>
   );
 }
 
-/** The coral paper with the mission of this week, under its cassette. */
+/** The coral ticket with the mission of this week, under its tape. */
 export function MissionPaper({
-  cassette,
+  tape,
   label,
   title,
   button,
   children,
 }: {
-  cassette: Omit<React.ComponentProps<typeof Cassette>, "big">;
+  tape: React.ComponentProps<typeof MissionTape>;
   label: string;
   title: React.ReactNode;
   button: { href: React.ComponentProps<typeof Link>["href"]; label: string };
   /** Two lines of 22px. */
   children: React.ReactNode;
 }) {
+  const hearts = "absolute top-[29px] stroke-[#fffbef]";
   return (
     <section
       aria-label="ภารกิจ"
-      className="relative -mx-[10.1px] mt-[41.7px] min-h-[326.6px] px-[24.1px] pt-[117.1px] pb-[16.3px] surface-paper-coral"
+      className="relative -mx-2 mt-11 px-6 py-[15px] surface-ticket"
     >
-      <div className="absolute top-[-37.7px] left-[calc(50%-110px)] w-[222px] -rotate-2">
-        <Cassette big {...cassette} />
+      <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+      <div className="relative bg-[#fffbef]">
+        <div className="relative h-[92px] overflow-hidden bg-[#bcdad5] creased">
+          <PixelArt {...heart} side={6} className={`${hearts} left-1.5`} />
+          <PixelArt {...heart} side={6} className={`${hearts} right-1`} />
+        </div>
+        <div className="absolute -top-[65px] left-[calc(50%-100px)] w-[200px] -rotate-2">
+          <MissionTape {...tape} />
+        </div>
+        <div className="px-2.5 pt-[11px] pb-[13px]">
+          <p className="text-center">{label}</p>
+          <h2 className="min-h-[38px] text-center text-[26px] leading-[38px] font-bold text-balance wrap-anywhere">
+            {title}
+          </h2>
+          <div className="mt-3 flex min-h-[70px] items-stretch border-t-2 border-dashed border-[#8a7280] pt-3">
+            {children}
+          </div>
+          <Link href={button.href} className={`${mainButton} mt-3.5`}>
+            {button.label}
+          </Link>
+        </div>
       </div>
-      <p className="text-center">{label}</p>
-      <h2 className="min-h-[38px] text-center text-[25px] leading-[38px] font-bold wrap-anywhere">
-        {title}
-      </h2>
-      <div className="mt-3 flex min-h-11">{children}</div>
-      <Link href={button.href} className={`${plainButton} mt-[11.2px]`}>
-        {button.label}
-      </Link>
     </section>
   );
 }

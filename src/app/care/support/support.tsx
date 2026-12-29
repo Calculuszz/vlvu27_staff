@@ -14,7 +14,7 @@ import { cancelSupportRequest } from "./actions";
 import { SupportForm } from "./form";
 import { Hotline } from "./ui";
 
-const hr = <span className="font-head font-normal">HR</span>;
+const hr = <span className="font-head font-bold">HR</span>;
 const sticker = "relative h-auto drop-shadow-[0_2px_2px_#3a223047]";
 
 /** Each step replaces the last, so this tells screen readers where they are. */

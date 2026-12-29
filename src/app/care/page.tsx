@@ -67,7 +67,7 @@ const object = "h-auto drop-shadow-[0_5px_4px_#3a223059]";
 export default function CareHome() {
   return (
     <CarePage
-      title={<span className="font-head font-normal">Mental Health</span>}
+      title={<span className="font-head font-bold">Mental Health</span>}
       back={{ href: "/", label: "กลับไปหน้าแรก" }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -96,7 +96,7 @@ export default function CareHome() {
           href="/care/support"
           title={
             <>
-              ขอคุยกับ <span className="font-head font-normal">HR</span>
+              ขอคุยกับ <span className="font-head font-bold">HR</span>
             </>
           }
           className="surface-paper-lilac"
@@ -146,9 +146,7 @@ export default function CareHome() {
         </MenuRow>
         <MenuRow
           href="/care/changes"
-          title={
-            <span className="font-head font-normal">You Said, We Did</span>
-          }
+          title={<span className="font-head font-bold">You Said, We Did</span>}
           className="surface-paper"
           picture={
             <Image

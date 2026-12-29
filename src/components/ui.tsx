@@ -1,4 +1,4 @@
-// What Buddy–Budder, Mental Health and the shared pages all use. The colors of the
+// What Buddy&Budder, Mental Health and the shared pages all use. The colors of the
 // bar, the main button and the paper follow data-system (see globals.css).
 import Image from "next/image";
 import Link from "next/link";
@@ -126,7 +126,7 @@ export function MainPage({
   );
 }
 
-/** Like MainPage, in the colors of Buddy–Budder. */
+/** Like MainPage, in the colors of Buddy&Budder. */
 export function BuddyPage({
   back = overview,
   ...page

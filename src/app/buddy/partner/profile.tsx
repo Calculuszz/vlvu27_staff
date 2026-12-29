@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { foodStrip } from "@/components/food-strip";
+import { heart, PixelArt, smallHeart } from "@/components/pixel-art";
 import { Polaroid } from "@/components/polaroid";
 import { mainButton, plainButton, sticker, Tag } from "@/components/ui";
 import { partnerRole } from "@/lib/messages/schema";
-import type { PartnerProfile } from "@/lib/partner/schema";
+import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 
 const day = (options: Intl.DateTimeFormatOptions, date: Date) =>
@@ -18,36 +19,26 @@ const day = (options: Intl.DateTimeFormatOptions, date: Date) =>
 function Fact({
   name,
   locked,
-  lockedText = "เปิดวันเฉลย",
+  wide,
   children,
 }: {
   name: string;
   locked?: boolean;
-  lockedText?: string;
+  /** Over both columns. */
+  wide?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-sm leading-[22px] text-ink-muted">{name}</dt>
-      <dd className="mt-[0.6px] font-semibold wrap-anywhere">
-        {locked ? (
-          <span className="flex items-start gap-1.5">
-            <Image
-              src="/icons/lock.svg"
-              alt=""
-              width={20}
-              height={20}
-              className="mt-[3.2px] shrink-0"
-            />
-            {lockedText}
-          </span>
-        ) : (
-          (children ?? "ยังไม่มีข้อมูล")
-        )}
+    <div className={`min-w-0 ${wide ? "col-span-2" : ""}`}>
+      <dt className="text-sm leading-[21px] text-ink-muted">{name}</dt>
+      <dd className="leading-[25px] font-bold wrap-anywhere">
+        {locked ? "เปิดวันเฉลย" : (children ?? "ยังไม่มีข้อมูล")}
       </dd>
     </div>
   );
 }
+
+const pixels = "absolute stroke-[#fffbef]";
 
 /** The page of a partner who has come, before and after the reveal. */
 export function Profile({
@@ -58,10 +49,9 @@ export function Profile({
   /** Whether the visitor has two partners, so the page has to say which. */
   several: boolean;
 }) {
-  const { alias, hint, locked, nickname, reveal_at } = partner;
+  const { hint, locked, nickname, reveal_at } = partner;
   const role = partnerRole(partner.my_role);
-  // Someone who never came has no alias, also after the reveal.
-  const name = alias ?? nickname ?? role;
+  const name = calledPartner(partner);
   const foods = partner.favorite_foods?.split(/, */).filter(Boolean) ?? [];
   const isLocked = (field: string) => locked.includes(field);
   const secretName = isLocked("nickname");
@@ -72,47 +62,124 @@ export function Profile({
 
   return (
     <>
-      <section className="relative -mt-7 min-h-[221.3px] pt-[48.8px] pb-3 pl-[172px] max-[360px]:pl-[158px]">
-        <div className="absolute top-[8.3px] left-[80.6px] h-[181.4px] w-[340.8px] rotate-3 surface-paper-lilac" />
-        <Polaroid
-          size="partner"
-          tone="blush"
-          letter={initial(name)}
-          picture={partner.photo ?? undefined}
-          caption={name}
-          className="absolute! top-[18.3px] -left-1 -rotate-4 max-[360px]:-left-4"
-        />
-        <Image
-          src="/headphones.png"
-          alt=""
-          width={62}
-          height={61}
-          className={`idle-sway ${sticker} absolute top-[144px] left-[108px] rotate-10 max-[360px]:left-24`}
-        />
-        <div className="relative">
-          <p>{several ? role : "คู่ของคุณ"}</p>
-          <h1 className="mt-[0.5px] text-[26px] leading-[38px] font-bold wrap-break-word">
-            {name}
-          </h1>
-          <div className="-mt-[0.8px] -ml-1">
-            <Tag tone="ok">
-              <Image
-                src="/icons/check-ok.svg"
-                alt=""
-                width={17}
-                height={17}
-                className="mr-1.5 shrink-0"
+      <article className="relative -mx-2 -mt-5 surface-ticket">
+        <section className="relative px-6 pt-[15px] pb-[11px]">
+          <span className="absolute inset-0 bg-[#a585ae] creased ticket-edge [--end:15px] [--hole:-1px]" />
+          <div className="relative bg-[#fffbef] pb-2">
+            <div className="relative h-44 overflow-hidden bg-[#bcdad5] creased">
+              <PixelArt {...heart} className={`${pixels} top-4 left-2.5`} />
+              <PixelArt {...heart} className={`${pixels} top-4 right-2.5`} />
+              <PixelArt
+                {...smallHeart}
+                side={5}
+                className={`${pixels} top-28 left-[27px] max-[350px]:hidden`}
               />
-              จับคู่แล้ว
-            </Tag>
+            </div>
+            <Polaroid
+              size="partner"
+              tone="blush"
+              letter={initial(name)}
+              picture={partner.photo ?? undefined}
+              caption={name}
+              className="absolute! top-2 left-[calc(50%-75px)] -rotate-3"
+            />
+            <Image
+              src="/headphones.png"
+              alt=""
+              width={70}
+              height={69}
+              className={`idle-sway ${sticker} absolute top-[97px] right-2 rotate-10 max-[350px]:-right-3`}
+            />
+            <div className="px-1.5 pt-[13px] text-center">
+              <p>{several ? role : "คู่ของคุณ"}</p>
+              <h1 className="text-[32px] leading-[42px] font-bold text-balance wrap-break-word max-[350px]:text-[28px]">
+                {name}
+              </h1>
+              <div className="flex justify-center">
+                <Tag tone="ok">
+                  <Image
+                    src="/icons/check-ok.svg"
+                    alt=""
+                    width={17}
+                    height={17}
+                    className="mr-1.5 shrink-0"
+                  />
+                  จับคู่แล้ว
+                </Tag>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+          <span className="absolute inset-x-7 -bottom-0.5 z-1 border-t-4 border-dotted border-[#fffbef]" />
+        </section>
+        <section
+          aria-label="เกี่ยวกับคู่"
+          className="relative -mt-px px-6 pt-[13px] pb-[15px]"
+        >
+          <span className="absolute inset-0 bg-[#a585ae] creased ticket-edge [--hole:-1px] [--top:15px]" />
+          <div className="relative bg-[#fffbef]">
+            <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2 px-[18px] py-2.5 max-[350px]:px-3">
+              <Fact name="ฝ่าย" locked={isLocked("department")}>
+                {partner.department}
+              </Fact>
+              <Fact name="คณะ" locked={isLocked("faculty")}>
+                {partner.faculty}
+              </Fact>
+              <Fact name="ชั้นปี" locked={isLocked("year")}>
+                {partner.year}
+              </Fact>
+              <Fact name="ภาค" locked={isLocked("major")}>
+                {partner.major}
+              </Fact>
+              {!secretName && (
+                <>
+                  <Fact name="ชื่อเล่น">{nickname}</Fact>
+                  <Fact name="ชื่อจริง">{partner.full_name}</Fact>
+                </>
+              )}
+              {/* Not in the design, so only there once HR lets partners see them. */}
+              {(birthday || isLocked("birthday")) && (
+                <Fact name="วันเกิด" locked={isLocked("birthday")}>
+                  {birthday}
+                </Fact>
+              )}
+              {(partner.expectation || isLocked("expectation")) && (
+                <Fact
+                  name="อยากได้อะไรจากโครงการนี้"
+                  locked={isLocked("expectation")}
+                  wide
+                >
+                  {partner.expectation}
+                </Fact>
+              )}
+            </dl>
+            {secretName && (
+              <dl className="flex min-h-11 items-center gap-2 bg-[#efe3ee] px-[18px] py-1 text-[15px] leading-7 font-semibold max-[350px]:px-3">
+                <dt className="flex shrink-0 items-center gap-2">
+                  <Image src="/icons/lock.svg" alt="" width={20} height={20} />
+                  ชื่อเล่น
+                </dt>
+                <dd className="-ml-2">
+                  เปิดวันเฉลย
+                  {reveal_at &&
+                    ` ${day({ timeZone: "Asia/Bangkok" }, new Date(reveal_at))}`}
+                </dd>
+              </dl>
+            )}
+          </div>
+        </section>
+      </article>
 
-      <section className="relative -mx-2.5 min-h-[117.5px] px-6 pt-[29.5px] pb-[30px] surface-paper-sun">
+      <section className="relative -mx-1.5 mt-5 min-h-[100px] -rotate-1 px-[23px] py-[18px] surface-paper-sun">
+        <Image
+          src="/textures/washi.png"
+          alt=""
+          width={92}
+          height={28}
+          className="absolute -top-3.5 -right-3 rotate-20"
+        />
         <h2 className="leading-6 font-bold">คำใบ้จากคู่</h2>
         {hint ? (
-          <p className="-mt-[0.3px] font-hand text-xl leading-8 wrap-break-word whitespace-pre-line">
+          <p className="font-hand text-[22px] leading-[34px] wrap-break-word whitespace-pre-line">
             {hint}
           </p>
         ) : (
@@ -122,52 +189,7 @@ export function Profile({
         )}
       </section>
 
-      <section
-        aria-label="เกี่ยวกับคู่"
-        className="-mx-1.5 mt-[5.2px] px-[22px] pt-[58.2px] pb-[27.2px] surface-page"
-      >
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-[7.4px]">
-          <Fact name="ฝ่าย" locked={isLocked("department")}>
-            {partner.department}
-          </Fact>
-          <Fact name="คณะ" locked={isLocked("faculty")}>
-            {partner.faculty}
-          </Fact>
-          <Fact name="ชั้นปี" locked={isLocked("year")}>
-            {partner.year}
-          </Fact>
-          <Fact name="ภาค" locked={isLocked("major")}>
-            {partner.major}
-          </Fact>
-        </dl>
-        <dl className="mt-[7.2px] flex flex-col gap-[7.4px] border-t-2 border-[#a9c1cc] pt-[10.2px]">
-          <Fact
-            name="ชื่อเล่น"
-            locked={secretName}
-            lockedText={
-              reveal_at
-                ? `เปิดได้วันเฉลย ${day({ timeZone: "Asia/Bangkok" }, new Date(reveal_at))}`
-                : "เปิดได้วันเฉลย"
-            }
-          >
-            {nickname}
-          </Fact>
-          {!secretName && <Fact name="ชื่อจริง">{partner.full_name}</Fact>}
-          {/* Not in the design, so only there once HR lets partners see them. */}
-          {(birthday || isLocked("birthday")) && (
-            <Fact name="วันเกิด" locked={isLocked("birthday")}>
-              {birthday}
-            </Fact>
-          )}
-          {(partner.expectation || isLocked("expectation")) && (
-            <Fact name="อยากได้อะไรจากโครงการนี้" locked={isLocked("expectation")}>
-              {partner.expectation}
-            </Fact>
-          )}
-        </dl>
-      </section>
-
-      <section className="mt-[16.6px]">
+      <section className="mt-4">
         <h2 className="text-[21px] leading-8 font-bold">ของที่ชอบกิน</h2>
         {foods.length > 0 ? (
           <ul className="mt-[3.4px] flex flex-wrap gap-x-1 gap-y-1.5">

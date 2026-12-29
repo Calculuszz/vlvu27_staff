@@ -114,7 +114,7 @@ export function ParticipationBoard({
           className="px-9 pt-[42px] pb-[26px] surface-paper-sun xl:min-h-[228px] xl:-rotate-[1.5deg]"
         >
           <p className="leading-10">
-            <span className="font-head text-[58px]">{never}</span> คู่
+            <span className="font-head text-[58px] font-bold">{never}</span> คู่
           </p>
           <p className="mt-3.5">ยังไม่เคยทำภารกิจสำเร็จเลย</p>
           {never > 0 && (

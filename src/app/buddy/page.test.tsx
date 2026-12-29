@@ -129,7 +129,7 @@ test("shows the partner, the mission, the ways on and the latest news", async ()
   const paper = within(screen.getByRole("region", { name: "ภารกิจ" }));
   expect(paper.getByRole("heading")).toHaveTextContent(mission.title);
   expect(paper.getByText("ภารกิจสัปดาห์นี้ ถึง 17 ม.ค.")).toBeVisible();
-  expect(paper.getByText("ยังไม่ยืนยัน")).toBeVisible();
+  expect(paper.getByText("รอคุณยืนยัน")).toBeVisible();
   expect(paper.getByText("ยืนยันแล้ว")).toBeVisible();
   expect(link(/^จดหมายลับ/)).toHaveAttribute("href", "/buddy/messages/letters");
   expect(link(/^แชทกับคู่/)).toHaveAttribute(
@@ -139,6 +139,17 @@ test("shows the partner, the mission, the ways on and the latest news", async ()
   expect(link(/ประกาศล่าสุด/)).toHaveTextContent(news.title);
   expect(screen.getByText(/^สัปดาห์ 3/)).toHaveTextContent("คุณยังไม่ยืนยัน");
   expect(screen.getByText(/^สัปดาห์ 4/)).toHaveTextContent("ยังไม่เปิด");
+});
+
+test("a partner without an alias goes by their nickname after the reveal", async () => {
+  vi.mocked(listPartners).mockResolvedValue([
+    { ...partner, alias: null, nickname: "จูน" },
+  ]);
+  await open();
+  expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent(/^น.*จจูน.*จูน/);
+  vi.mocked(listPartners).mockResolvedValue([{ ...partner, alias: null }]);
+  await open();
+  expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent("Buddy ของคุณ");
 });
 
 test("says how many letters were not opened yet", async () => {
@@ -254,7 +265,7 @@ test("the menu and the ways on can be used while loading", () => {
   vi.mocked(listPartners).mockReturnValue(new Promise(() => {}));
   render(<BuddyHomePage {...({} as PageProps<"/buddy">)} />);
   expect(
-    screen.getByRole("navigation", { name: "เมนู Buddy–Budder" }),
+    screen.getByRole("navigation", { name: "เมนู Buddy&Budder" }),
   ).toBeVisible();
   expect(link(/ไปที่ภารกิจ/)).toBeVisible();
   expect(link(/^แชทกับคู่/)).toBeVisible();

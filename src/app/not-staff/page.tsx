@@ -78,7 +78,7 @@ export default function NotStaffPage() {
         <h1 className="text-[31px] leading-[45px] font-bold max-[360px]:text-[28px]">
           ไม่พบอีเมลนี้
           <br />
-          ในรายชื่อ <span className="font-head font-normal">Staff</span>
+          ในรายชื่อ <span className="font-head font-bold">Staff</span>
         </h1>
         <p className="-mx-2.5 mt-[10.9px] min-h-[54px] bg-[url(/textures/strip-graph.png)] bg-size-[100%_100%] px-5 pt-[13px] pb-[11px] text-[17px] leading-[30px] font-semibold wrap-anywhere drop-shadow-[0_2px_2px_#3a223047]">
           <Suspense fallback={<Bar className="h-6 w-44" />}>

@@ -46,7 +46,7 @@ export function MissionCard({
           {special ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${weekNo} ·`}{" "}
           {points + mission.streakPoints} คะแนน
         </span>
-        <b className="block font-head text-[21px] leading-8 wrap-anywhere">
+        <b className="block font-head text-[21px] leading-8 font-bold wrap-anywhere">
           {title}
         </b>
         <span className="block">

@@ -114,7 +114,7 @@ function EditAdmin({
           <p className="mt-3 surface-outline bg-danger-soft px-3 py-2">
             {admin
               ? "คนนี้จะเปิดหน้าผู้ดูแลไม่ได้อีก แต่ยังใช้เว็บแบบ Staff ได้เหมือนเดิม"
-              : "ผู้ดูแลเห็นข้อมูลของทั้ง Buddy–Budder และ Mental Health และให้หรือถอนสิทธิ์ใครก็ได้ รวมถึงของคุณ"}
+              : "ผู้ดูแลเห็นข้อมูลของทั้ง Buddy&Budder และ Mental Health และให้หรือถอนสิทธิ์ใครก็ได้ รวมถึงของคุณ"}
           </p>
           {!admin && !person.signed_in && (
             <p className="mt-3 text-sm leading-[22px]">
@@ -227,7 +227,7 @@ export function RolesBoard({
       </div>
       <section className="mt-3 max-w-[467px] -rotate-[0.6deg] px-8 pt-[33px] pb-[30px] surface-paper">
         <h2 className="text-[21px] leading-8 font-bold">
-          รายชื่อ <span className="font-head font-normal">Staff</span> ที่เข้าเว็บได้
+          รายชื่อ <span className="font-head font-bold">Staff</span> ที่เข้าเว็บได้
         </h2>
         <p className="mt-3">{people.length} คน อัปเดตจากไฟล์ของ HR</p>
         <Link href="/buddy/admin/staff" className={`${plainButton} mt-2.5`}>

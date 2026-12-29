@@ -37,8 +37,8 @@ test("both systems are in sight without scrolling on a phone", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  for (const name of ["Buddy–Budder", "Mental Health"]) {
-    await expect(page.getByText(name)).toBeInViewport({ ratio: 1 });
+  for (const name of [/Buddy\s*&Budder/, /Mental\s*Health/]) {
+    await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -55,11 +55,45 @@ for (const { user, open } of [
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await expect(
-      page.getByRole("link", { name: /Buddy–Budder/ }),
+      page.getByRole("link", { name: /Buddy\s*&Budder/ }),
     ).toBeVisible();
     await expect(page.getByText("แชทกับคู่เปิดแล้ว")).toHaveCount(open ? 1 : 0);
   });
 }
+
+test("the photo of the visitor leads to their profile", async ({
+  page,
+  context,
+}) => {
+  await signIn(context, "paired");
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "โปรไฟล์ของฉัน" });
+  const photo = link.locator('img[src^="data:"]');
+  await expect(photo).toBeVisible();
+  expect(
+    await photo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+  ).toBeGreaterThan(0);
+  await link.click();
+  await expect(page.locator('img[src^="data:"]:visible')).toHaveCount(1);
+});
+
+test("the hand on the pager is gone once the event was opened", async ({
+  page,
+  context,
+}, { project }) => {
+  // The stub remembers it, so each project needs someone of its own.
+  await signIn(context, project.name === "mobile" ? "alone" : "left");
+  await page.goto("/");
+  const pager = page.getByRole("link", { name: "ดูรายละเอียดประชุมสามัญ" });
+  await expect(pager.locator("img")).toBeVisible();
+  await pager.click();
+  await expect(page.getByRole("heading", { name: "ประชุมสามัญ" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  // Back to the page that Next.js kept.
+  await page.goBack();
+  await expect(pager).toBeVisible();
+  await expect(pager.locator("img")).toHaveCount(0);
+});
 
 test("a link to an announcement that is not there says so", async ({
   page,
@@ -116,7 +150,7 @@ test("a link opens by itself once the connection is back", async ({
   await expect(page.locator("dialog")).toBeAttached();
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
-  await page.getByRole("link", { name: /Mental Health/ }).click();
+  await page.getByRole("link", { name: /Mental\s*Health/ }).click();
   await expect(
     page.getByRole("heading", { name: "อินเทอร์เน็ตหลุด" }),
   ).toBeVisible();
@@ -154,7 +188,7 @@ test("choosing an alias leads back to the overview, not into a circle", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /Buddy–Budder/ }).click();
+  await page.getByRole("link", { name: /Buddy\s*&Budder/ }).click();
   await expect(page).toHaveURL(/\/buddy\/setup\?next=%2Fbuddy$/);
   await page.getByRole("link", { name: "กลับไปหน้า Overview" }).click();
   await expect(page).toHaveURL("/");
@@ -176,7 +210,7 @@ test.describe("with a pair", () => {
     }) => {
       await page.goto(path);
       await expect(
-        page.getByRole("navigation", { name: "เมนู Buddy–Budder" }),
+        page.getByRole("navigation", { name: "เมนู Buddy&Budder" }),
       ).toBeVisible();
       await page.waitForLoadState("networkidle");
       for (const width of [320, 390, 1280]) {

@@ -10,7 +10,7 @@ import { SignedOut } from "../signed-out";
 
 export const metadata: Metadata = { title: "ข้อมูลของฉัน | Vid Luv Vid U" };
 
-const latin = "font-head font-normal";
+const latin = "font-head font-bold";
 
 /** Who sees what, and for how long. HR has to approve this text (README). */
 const kinds = [

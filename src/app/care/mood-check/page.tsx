@@ -111,7 +111,7 @@ async function MoodCheck() {
 
 export default function MoodCheckPage() {
   return (
-    <CarePage title={<span className="font-head font-normal">Mood Check</span>}>
+    <CarePage title={<span className="font-head font-bold">Mood Check</span>}>
       <Arriving>
         <MoodCheck />
       </Arriving>

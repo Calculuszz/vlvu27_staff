@@ -5,6 +5,7 @@ import { Arriving } from "@/components/arriving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowScreen } from "@/components/state-screen";
 import { MainPage, plainButton } from "@/components/ui";
+import { getMyPhoto } from "@/lib/buddy-profile/data";
 import { getDeletionDuty } from "@/lib/deletion/data";
 import { hrContact } from "@/lib/hr-contact";
 import { initial } from "@/lib/staff/initial";
@@ -65,9 +66,10 @@ async function Profile() {
   await requireStaff("/profile");
   const me = await getMe();
   if (!me) return <SignedOut />;
-  const [support, deletion] = await Promise.all([
+  const [support, deletion, photo] = await Promise.all([
     getSupportDuty(),
     getDeletionDuty(),
+    getMyPhoto(),
   ]);
   const name = me.info?.nickname ?? "";
   const department = me.info?.department;
@@ -88,6 +90,7 @@ async function Profile() {
         <Polaroid
           size="large"
           letter={initial(name)}
+          picture={photo}
           caption={name}
           className="absolute! top-[26px] left-0 -rotate-5"
         />

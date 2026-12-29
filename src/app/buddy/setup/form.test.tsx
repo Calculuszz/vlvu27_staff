@@ -16,9 +16,6 @@ vi.mock("@/lib/thanks/picture", () => ({ redrawPicture: vi.fn() }));
 const staff = {
   nickname: "มะปราง",
   full_name: "Somying Jaidee",
-  faculty: "Arts",
-  year: 2,
-  department: null,
 };
 const blank = {
   alias: "Mango",
@@ -49,7 +46,7 @@ beforeEach(() => {
 
 test("an alias is enough, and the rest can stay empty", async () => {
   show({ next: "/buddy" });
-  expect(screen.getByText("Somying Jaidee")).toBeInTheDocument();
+  expect(screen.queryByText("Somying Jaidee")).toBeNull();
   press("หน้าต่อไป");
   screen.getByText("ตั้งชื่อในวงการก่อน");
   expect(saveBuddyProfile).not.toHaveBeenCalled();

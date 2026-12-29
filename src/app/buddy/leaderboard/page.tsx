@@ -22,7 +22,7 @@ const Around = (props: {
 }) => (
   <BuddyPage
     title="อันดับ"
-    back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
+    back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" }}
     tabs={buddyTabs}
     {...props}
   />

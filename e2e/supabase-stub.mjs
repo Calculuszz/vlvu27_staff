@@ -168,6 +168,9 @@ const letters = [
   ...more,
 }));
 
+/** Who has opened which event, until the stub stops. */
+const opened = new Set();
+
 const answers = {
   leaderboard: () =>
     ranking.map((row, index) => ({
@@ -179,6 +182,12 @@ const answers = {
   announcements: () => announcements,
   get_announcement: (_user, { announcement_id }) =>
     announcements.filter(({ id }) => id === announcement_id),
+  event_opened: (user, { event_id }) => opened.has(`${user} ${event_id}`),
+  open_event: (user, { event_id }) => {
+    const first = !opened.has(`${user} ${event_id}`);
+    opened.add(`${user} ${event_id}`);
+    return first;
+  },
   list_announcements_admin: () => [
     {
       id: "00000000-0000-4000-8000-000000000001",
@@ -270,7 +279,20 @@ const answers = {
       status: "new",
     },
   ],
-  my_buddy_profile: () => [],
+  my_buddy_profile: (user) =>
+    user === "paired"
+      ? [
+          {
+            alias: "Test alias",
+            hint: null,
+            expectation: null,
+            birthday: null,
+            // In lines, as Postgres gives it.
+            photo:
+              "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9V\nXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/2wBDARweHigjKE4rK06kbl1upKSkpKSk\npKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKT/wAARCAAIAAgDASIA\nAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEB\nAQAAAAAAAAAAAAAAAAAAAgT/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwC4Bp3/\n2Q==",
+          },
+        ]
+      : [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [
     { ...person, id: "1", active: true, signed_in: true },

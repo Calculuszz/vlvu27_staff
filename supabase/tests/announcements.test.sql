@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(40);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -45,6 +45,7 @@ select throws_ok(
 );
 select pg_temp.sign_in(4);
 select throws_ok('select * from public.announcements()', '42501', null, 'someone not on the list reads nothing');
+select throws_ok('select public.open_event(pg_temp.id(1))', '42501', null, 'or opens an event');
 
 -- Drafts
 select pg_temp.sign_in(2);
@@ -60,6 +61,7 @@ select is(
 select pg_temp.sign_in(1);
 select is_empty('select * from public.announcements()', 'Staff do not see drafts');
 select is_empty('select * from public.get_announcement(pg_temp.id(1))', 'not even with a direct link');
+select is(public.open_event(pg_temp.id(1)), false, 'and cannot open one');
 
 -- Publishing
 select pg_temp.sign_in(2);
@@ -100,6 +102,18 @@ select throws_ok(
 );
 select throws_ok('select public.delete_announcement(pg_temp.id(1))', 'P0002', null, 'or be deleted');
 select throws_ok('select pg_temp.save_news(1, true)', '55000', null, 'or become news');
+
+-- Who has opened an event
+select pg_temp.sign_in(1);
+select throws_ok('select * from private.opened_events', '42501', null, 'nobody reads who opened an event');
+select is(public.event_opened(pg_temp.id(1)), false, 'an event is new at first');
+select is(public.open_event(pg_temp.id(1)), true, 'opening it counts once');
+select is(public.open_event(pg_temp.id(1)), false, 'and not again');
+select is(public.event_opened(pg_temp.id(1)), true, 'then it is not new any more');
+select is(public.event_opened(pg_temp.id(2)), false, 'but another event still is');
+select is(public.open_event(pg_temp.id(3)), false, 'news does not count');
+select pg_temp.sign_in(2);
+select is(public.event_opened(pg_temp.id(1)), false, 'and it is still new for someone else');
 
 -- Cancelling
 select public.cancel_announcement(pg_temp.id(2), ' Rain ');

@@ -1,13 +1,13 @@
 # Database Design
 
-How the tables of both systems fit together. The Staff list, the pairs, the missions and the Mental Health tables exist. The other Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
+How the tables of both systems fit together. The Staff list, the pairs, the missions and the Mental Health tables exist. The other Buddy&Budder tables are a **draft**: each one is created by the card that needs it.
 
 ## Rules for Every Table
 
 - Turn on row level security, in `public` and in `private`. A database test checks both.
 - Give no direct access. Pages call functions, which check who is asking.
 - Functions use `private.my_staff_id()` to find out who that is. They never take a person from the page, or a pair. The chat is the exception: it takes the pair and checks it, because an open page would otherwise send to a new partner after a change.
-- Buddy–Budder tables refer to `private.staff`, not to `auth.users`, so people can be paired before they first sign in.
+- Buddy&Budder tables refer to `private.staff`, not to `auth.users`, so people can be paired before they first sign in.
 - Anonymous answers never refer to either one, and never hold a time.
 - Anonymous rows never show the order they came in, which could be laid next to `auth.sessions`. Whatever adds one deletes the others and inserts them all again with one `insert … order by random()`. Updating each row is not enough, because it stays on its page.
 
@@ -23,7 +23,7 @@ Someone who leaves is turned off with `active`, not deleted, because pairs and s
 
 The import checks each row before saving it. When a table constraint refuses a row, Postgres writes the whole row to its log, names included.
 
-## Buddy–Budder (Draft)
+## Buddy&Budder (Draft)
 
 ```mermaid
 erDiagram
@@ -150,6 +150,10 @@ erDiagram
     text cancel_reason
     timestamptz updated_at
   }
+  opened_events {
+    uuid announcement_id PK
+    uuid staff_id PK
+  }
 ```
 
 | Table                                   | Created in                                                                                                 |
@@ -163,6 +167,7 @@ erDiagram
 | `mission_confirmations`                 | [VLV-116](https://linear.app/vlvu2027/issue/VLV-116)                                                       |
 | `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
 | `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
+| `opened_events`                         | The new Overview                                                                                           |
 | `clips`, `clip_id` in `messages`        | [VLV-143](https://linear.app/vlvu2027/issue/VLV-143), [VLV-145](https://linear.app/vlvu2027/issue/VLV-145) |
 | `exports`                               | [VLV-131](https://linear.app/vlvu2027/issue/VLV-131)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |

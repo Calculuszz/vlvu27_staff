@@ -29,7 +29,7 @@ export const adminSections: {
   },
   {
     id: "buddy",
-    name: "Buddy–Budder",
+    name: "Buddy&Budder",
     pages: [
       { href: "/buddy/admin/pairs", name: "คู่" },
       { href: "/buddy/admin/missions", name: "ภารกิจ" },

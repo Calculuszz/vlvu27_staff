@@ -40,10 +40,10 @@ function Header({
           ผลสรุป{" "}
           {round ? (
             <>
-              รอบที่ <span className="font-head font-normal">{round}</span>
+              รอบที่ <span className="font-head font-bold">{round}</span>
             </>
           ) : (
-            <span className="font-head font-normal">Mood Check</span>
+            <span className="font-head font-bold">Mood Check</span>
           )}
         </h1>
         <p>{summary}</p>

@@ -39,7 +39,9 @@ export function MoodCheckCard({
         className="-my-6 h-[201px] w-auto shrink-0 -rotate-7 drop-shadow-[0_5px_4px_#3a223059]"
       />
       <div className="min-w-0 flex-1 pl-3">
-        <h2 className="font-head text-[25px] leading-[38px]">Mood Check</h2>
+        <h2 className="font-head text-[25px] leading-[38px] font-bold">
+          Mood Check
+        </h2>
         {lines.map((line) => (
           <p key={line} className="leading-[25px]">
             {line}

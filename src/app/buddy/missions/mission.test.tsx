@@ -32,6 +32,7 @@ const base: MyMission = {
   points: 10,
   streakPoints: 5,
 };
+const letters = { me: "น", partner: "จ" };
 const view = (more: Partial<MyMission>, chat: string | undefined = "pair") => {
   const mission = { ...base, ...more };
   return (
@@ -39,6 +40,7 @@ const view = (more: Partial<MyMission>, chat: string | undefined = "pair") => {
       mission={mission}
       state={missionState(mission, Boolean(chat))}
       chat={chat}
+      letters={letters}
     />
   );
 };
@@ -57,7 +59,8 @@ test("neither has confirmed: there is a button, the last day and the points", ()
   expect(screen.getByText(/ทำได้ถึง 17 ม.ค./)).toBeVisible();
   expect(screen.getByText(/ถึงจะได้ 15 คะแนน/)).toBeVisible();
   expect(screen.queryByText(/รออยู่/)).toBeNull();
-  expect(screen.getAllByText(/ยังไม่ยืนยัน/)).toHaveLength(2);
+  expect(screen.getByText("รอคุณยืนยัน")).toBeVisible();
+  expect(screen.getByText("รอคู่ยืนยัน")).toBeVisible();
 });
 
 test("only the partner has: there is a button, and that they wait", () => {
@@ -123,7 +126,14 @@ test("a page left open past midnight says that the time is over", () => {
 
 test("without a pair the mission is there, but not the button", () => {
   const mission = { ...base };
-  render(<Mission mission={mission} state={missionState(mission, false)} />);
+  render(
+    <Mission
+      mission={mission}
+      state={missionState(mission, false)}
+      letters={{ me: "น", partner: "?" }}
+    />,
+  );
+  expect(screen.getByText("รอจับคู่")).toBeVisible();
   expect(screen.getByRole("heading", { name: "กินข้าว" })).toBeVisible();
   expect(screen.getByText(/HR กำลังจับคู่ให้/)).toBeVisible();
   expect(confirmButton()).toBeNull();

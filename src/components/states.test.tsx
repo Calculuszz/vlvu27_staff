@@ -49,7 +49,7 @@ test.each([
   const picture = { src: "/star.png", width: 48, height: 48 };
   render(
     <TabBar
-      label="Buddy–Budder"
+      label="Buddy&Budder"
       tabs={[
         { href: "/buddy", label: "หน้าแรก", picture },
         { href: "/buddy/letters", label: "ข้อความ", picture },

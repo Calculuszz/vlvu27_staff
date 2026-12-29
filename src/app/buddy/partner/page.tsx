@@ -10,7 +10,7 @@ import { NoPartner, NotJoined, PairOver } from "./waiting";
 
 export const metadata: Metadata = { title: "โปรไฟล์คู่ | Vid Luv Vid U" };
 
-const back = { href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" };
+const back = { href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" };
 
 async function Partner({
   searchParams,
@@ -33,7 +33,7 @@ async function Partner({
   const me = { alias, photo: (await getMyBuddyProfile())?.photo };
   return (
     <BuddyPage
-      title={<span className="font-head font-normal">Buddy–Budder</span>}
+      title={<span className="font-head font-bold">Buddy&Budder</span>}
       back={back}
       action={action}
     >

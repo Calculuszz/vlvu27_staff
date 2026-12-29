@@ -20,7 +20,7 @@ async function Tok({
         title="ยังไม่มีคลิปให้ดู"
         main={{ href: "/buddy", label: "กลับไปหน้าแรก" }}
       >
-        ทีมกำลังเลือกคลิปอยู่ มีเมื่อไรจะขึ้นในหน้าแรกของ Buddy–Budder
+        ทีมกำลังเลือกคลิปอยู่ มีเมื่อไรจะขึ้นในหน้าแรกของ Buddy&Budder
       </Notice>
     );
   }
@@ -42,8 +42,8 @@ async function Tok({
 export default function TokPage({ searchParams }: PageProps<"/buddy/tok">) {
   return (
     <BuddyPage
-      title={<span className="font-head font-normal">Vid Love Tok</span>}
-      back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
+      title={<span className="font-head font-bold">Vid Love Tok</span>}
+      back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" }}
     >
       <Arriving>
         <Tok searchParams={searchParams} />

@@ -6,7 +6,7 @@ import { Polaroid } from "@/components/polaroid";
 import { arrow, sticker } from "@/components/ui";
 import { getMyBuddyProfile } from "@/lib/buddy-profile/data";
 import { partnerRole } from "@/lib/messages/schema";
-import type { PartnerProfile } from "@/lib/partner/schema";
+import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 
 function MyPhoto({ alias, picture }: { alias: string; picture?: string }) {
@@ -29,20 +29,20 @@ export function PairCard({
   alias,
   partner,
   several = false,
-  name = partner?.alias,
+  name = partner && calledPartner(partner),
 }: {
   /** The visitor's own. Missing while it is loading. */
   alias?: string;
   partner?: PartnerProfile;
   /** The visitor has a second partner, so this one is named by their role. */
   several?: boolean;
-  /** What to say in the place of the partner's alias. */
+  /** What to say in the place of the partner's name. */
   name?: React.ReactNode;
 }) {
   return (
     <Link
       href={`/buddy/partner${partner ? (`?as=${partner.my_role}` as const) : ""}`}
-      className="relative -mt-4 block min-h-[142px] pt-[22.8px] pl-[188px]"
+      className="relative -mt-4 block min-h-[142px] pt-[22.8px] pb-4 pl-[188px]"
     >
       <span className="absolute top-3 -left-2 -rotate-6">
         {alias ? (
@@ -64,9 +64,9 @@ export function PairCard({
       <Polaroid
         size="mate"
         tone={partner ? "lilac" : "blank"}
-        letter={initial(partner?.alias ?? "")}
+        letter={partner ? initial(calledPartner(partner)) : ""}
         picture={partner?.photo ?? undefined}
-        caption={partner?.alias ?? undefined}
+        caption={partner && calledPartner(partner)}
         className="absolute! top-1 left-[68px] rotate-4"
       />
       <Image
@@ -83,9 +83,9 @@ export function PairCard({
       <b className="line-clamp-2 min-h-[30px] text-xl leading-[30px] wrap-anywhere">
         {name}
       </b>
-      <span className="flex h-7 items-center justify-between">
+      <span className="flex h-7 items-center justify-between whitespace-nowrap">
         ดูโปรไฟล์คู่
-        <span className="translate-y-[5px]">{arrow}</span>
+        <span className="translate-y-[5px] max-[350px]:hidden">{arrow}</span>
       </span>
     </Link>
   );

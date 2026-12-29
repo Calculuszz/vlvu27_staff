@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vid Luv Vid U",
-  description: "เว็บสำหรับ Staff: Buddy–Budder และ Mental Health",
+  description: "เว็บสำหรับ Staff: Buddy&Budder และ Mental Health",
   robots: { index: false, follow: false },
 };
 

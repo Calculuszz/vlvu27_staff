@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { preload } from "react-dom";
-import { Polaroid } from "@/components/polaroid";
-import { focusRing } from "@/components/ui";
+import { focusRing, sticker } from "@/components/ui";
 import { MAX_FILE_BYTES } from "@/lib/buddy-profile/schema";
 import { redrawPicture } from "@/lib/thanks/picture";
 
@@ -34,17 +33,17 @@ function FileInput({
   );
 }
 
-/** The frame next to what an alias is for. Pressing the frame chooses a photo. */
+/** The ticket of the visitor, with their alias. Pressing the frame chooses a photo. */
 export function PhotoPicker({
   photo,
-  caption,
+  alias,
   disabled,
   onChange,
   onStuck,
 }: {
   /** A JPEG in base64. */
   photo: string | null;
-  caption: string;
+  alias: string;
   disabled: boolean;
   onChange: (photo: string | null) => void;
   /** Whether a photo is being read, or could not be used. */
@@ -79,55 +78,74 @@ export function PhotoPicker({
 
   return (
     <>
-      <div className="relative mt-[14.1px] h-[190px]">
-        <div className="absolute top-[14.9px] -right-11 left-[54px] h-[164px] rotate-3 surface-paper-coral min-[480px]:right-[calc(216px-50vw)]" />
-        <label
-          className={`absolute top-0 left-0 -rotate-4 rounded-[3px] ${focusRing} ${off ? "" : "cursor-pointer"}`}
-        >
-          <span className="sr-only">{photo ? "เปลี่ยนรูป" : "แปะรูปคุณ"}</span>
-          <Polaroid
-            size="frame"
-            tone="sun"
-            picture={photo && !problem ? photo : undefined}
-            caption={caption}
-            letter={
-              problem ? (
+      <div className="relative -mx-2 mt-3.5 px-6 py-[15px] surface-ticket">
+        <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+        <div className="relative flex min-h-[184px] bg-[#fffbef]">
+          <label
+            className={`relative grid w-[130px] shrink-0 place-items-center bg-[#f3c453] creased text-center font-bold max-[350px]:w-[108px] ${focusRing} ${off ? "" : "cursor-pointer"}`}
+          >
+            <span className="sr-only">{photo ? "เปลี่ยนรูป" : "แปะรูปคุณ"}</span>
+            {photo && !problem ? (
+              <Image
+                src={`data:image/jpeg;base64,${photo}`}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="absolute inset-3 flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-ink"
+              >
                 <Image
-                  src="/icons/image-broken.svg"
+                  src={
+                    problem ? "/icons/image-broken.svg" : "/icons/camera.svg"
+                  }
                   alt=""
-                  width={44}
-                  height={44}
-                  className="mt-[22px]"
+                  width={40}
+                  height={40}
                 />
-              ) : reading ? (
-                "กำลังเตรียมรูป…"
-              ) : (
-                "แปะรูปคุณ"
-              )
-            }
-          />
-          <FileInput disabled={off} onChoose={choose} />
-        </label>
-        <div className="absolute top-[60px] -right-2 left-[172px] leading-[25px] font-semibold max-[380px]:text-sm">
-          <p>
-            <span className="inline-block">ใช้ชื่อในวงการแทนชื่อจริง</span>{" "}
-            <span className="inline-block">ทั้งเว็บ จนถึงวันเฉลย</span>
-          </p>
-          {photo && !problem ? (
-            <button
-              type="button"
-              disabled={off}
-              className="text-sm leading-[22px] underline"
-              onClick={() => onChange(null)}
+                {reading ? "กำลังเตรียมรูป…" : !problem && "แปะรูปคุณ"}
+              </span>
+            )}
+            <FileInput disabled={off} onChoose={choose} />
+          </label>
+          <div className="flex min-w-0 flex-1 flex-col items-start px-4 py-[11px] max-[350px]:px-3">
+            <p className="text-sm leading-[22px] text-ink-muted">ชื่อในวงการ</p>
+            <p
+              className={`line-clamp-2 min-h-8 font-head text-[22px] leading-8 font-bold wrap-anywhere ${alias ? "" : "text-ink-muted"}`}
             >
-              เอารูปออก
-            </button>
-          ) : (
-            <p className="text-sm leading-[22px] font-medium">
-              รูปอย่าให้เห็นหน้า ข้ามได้
+              {alias || "ยังไม่ได้ตั้ง"}
             </p>
-          )}
+            {photo && !problem ? (
+              <button
+                type="button"
+                disabled={off}
+                className="text-sm leading-[22px] underline"
+                onClick={() => onChange(null)}
+              >
+                เอารูปออก
+              </button>
+            ) : (
+              <p className="text-sm leading-[22px] text-ink-muted">
+                รูปอย่าให้เห็นหน้า ข้ามได้
+              </p>
+            )}
+            <p className="mt-auto pt-1 text-[15px] leading-[23px]">
+              <span className="inline-block">ใช้แทนชื่อจริงทั้งเว็บ</span>{" "}
+              <span className="inline-block">จนถึงวันเฉลย</span>
+            </p>
+          </div>
         </div>
+        <Image
+          src="/heart.png"
+          alt=""
+          width={46}
+          height={43}
+          loading="eager"
+          className={`absolute -top-4 right-2 idle-beat rotate-12 ${sticker}`}
+        />
       </div>
 
       <div role="alert" className="mt-[12.8px] -mb-[4.8px] empty:hidden">

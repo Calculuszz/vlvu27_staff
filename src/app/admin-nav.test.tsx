@@ -22,14 +22,14 @@ test("the menu has five sections and marks the one that is open", async () => {
   expect(names("เมนูผู้ดูแล")).toEqual([
     "หน้าแรก",
     "กล่องข้อความ",
-    "Buddy–Budder",
+    "Buddy&Budder",
     "Mental Health",
     "สิทธิ์และข้อมูล",
     "กลับไปหน้า Staff",
   ]);
   expect(
     screen.getByRole("link", { current: true, hidden: true }),
-  ).toHaveTextContent("Buddy–Budder");
+  ).toHaveTextContent("Buddy&Budder");
 });
 
 test("the first page is only open at its own address", async () => {
@@ -57,7 +57,7 @@ test("the button on a phone opens and closes the menu", async () => {
 
 test("the tabs are the pages of the section", () => {
   render(<AdminTabs />);
-  expect(names("Buddy–Budder")).toEqual([
+  expect(names("Buddy&Budder")).toEqual([
     "คู่",
     "ภารกิจ",
     "การเข้าร่วม",

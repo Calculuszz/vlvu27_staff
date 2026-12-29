@@ -1,6 +1,8 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { io } from "next/cache";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 import { requireStaff } from "@/lib/staff/current";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,6 +30,18 @@ export async function getMyBuddyProfile() {
   return parsed.data[0] ?? null;
 }
 
+/** For pages that work without the photo, too. */
+export async function getMyPhoto() {
+  // Supabase compares the session's expiry with the clock.
+  await io();
+  try {
+    return (await getMyBuddyProfile())?.photo ?? undefined;
+  } catch (error) {
+    unstable_rethrow(error);
+    logger.error("the photo of the visitor could not load");
+  }
+}
+
 /** The alias of the visitor, or null for someone who has none yet. */
 export async function getMyAlias(page: string) {
   await requireStaff(page);
@@ -39,7 +53,7 @@ export async function getMyAlias(page: string) {
 
 /**
  * The alias of the visitor. Someone who has none yet is sent to choose one, and
- * then back to `page`. Call it in every Buddy–Budder page for Staff.
+ * then back to `page`. Call it in every Buddy&Budder page for Staff.
  */
 export async function requireAlias(page: string) {
   const alias = await getMyAlias(page);

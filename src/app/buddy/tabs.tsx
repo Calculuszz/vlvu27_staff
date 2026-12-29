@@ -1,9 +1,9 @@
 import { TabBar } from "@/components/tab-bar";
 
-/** The menu at the bottom of every Buddy–Budder page. */
+/** The menu at the bottom of every Buddy&Budder page. */
 export const buddyTabs = (
   <TabBar
-    label="เมนู Buddy–Budder"
+    label="เมนู Buddy&Budder"
     tabs={[
       {
         href: "/buddy",

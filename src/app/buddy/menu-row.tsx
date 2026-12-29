@@ -6,10 +6,10 @@ const pictures = {
   envelope: { src: "/envelope.png", width: 78, height: 55, idle: "idle-float" },
   plane: { src: "/paper-plane.png", width: 78, height: 63, idle: "idle-fly" },
   star: { src: "/star.png", width: 67, height: 66, idle: "idle-twinkle" },
-  strip: { src: "/photo-strip.png", width: 23, height: 66, idle: "idle-sway" },
+  tok: { src: "/tok.png", width: 62, height: 69, idle: "idle-sway" },
 };
 
-/** A strip of paper that leads to another page of Buddy–Budder. */
+/** A strip of paper that leads to another page of Buddy&Budder. */
 export function MenuRow({
   href,
   picture,

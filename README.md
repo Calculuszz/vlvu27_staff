@@ -2,10 +2,10 @@
 
 Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign-in gives access to two systems:
 
-- **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
+- **Buddy&Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, the home, pairs, profiles, the chat, the letters, the missions, the leaderboard and Vid Love Tok work.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy&Budder, the home, pairs, profiles, the chat, the letters, the missions, the leaderboard and Vid Love Tok work.
 
 ## Tech Stack
 
@@ -175,7 +175,7 @@ Staff can also write their favorite foods themselves, at `/profile/foods`. A fil
 
 Nothing is saved before the admin has seen what will change. A blank cell keeps what is there, and someone who is missing from the file stays on the list. Turn people off one at a time: they are out at once, and nothing they wrote is lost.
 
-## Buddy–Budder Pairs
+## Buddy&Budder Pairs
 
 Admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
 
@@ -199,7 +199,7 @@ When TikTok says that a clip is gone, Staff can go on to the next one, and the c
 
 ## Announcements
 
-Admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event.
+Admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event. A hand points at the pager until the person has opened that event.
 
 When the day, time or place of a published event changes, Staff see the old one crossed out. A published event is cancelled, not deleted, so its link keeps working and says so.
 
@@ -318,7 +318,7 @@ docs/             Database design
 supabase/         Local Supabase configuration and database tests
 ```
 
-Import buttons, forms and pages from `src/components/ui.tsx`. A Buddy–Budder page is a `BuddyPage`, which sets `data-system="buddy"`, and the bar, the main button and the paper take the colors of that system. `TabBar` is its menu at the bottom, `SendButton` the button of a form, and `state-screen.tsx` has what to show while something loads.
+Import buttons, forms and pages from `src/components/ui.tsx`. A Buddy&Budder page is a `BuddyPage`, which sets `data-system="buddy"`, and the bar, the main button and the paper take the colors of that system. `TabBar` is its menu at the bottom, `SendButton` the button of a form, and `state-screen.tsx` has what to show while something loads.
 
 ## Contributing
 

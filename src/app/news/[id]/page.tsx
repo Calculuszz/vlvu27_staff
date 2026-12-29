@@ -13,13 +13,14 @@ import { calendarPage, changesOf } from "@/lib/announcements/when";
 import { requireStaff } from "@/lib/staff/current";
 import { initial } from "@/lib/staff/initial";
 import { bangkokDay, clock, dayName, moment } from "@/lib/support/days";
+import { Opened } from "./opened";
 import { Clock, Headline, Place } from "../parts";
 
 export const metadata: Metadata = { title: "ประกาศ | Vid Luv Vid U" };
 
 const onsite = (
   <>
-    กิจกรรม <span className="font-head font-normal">onsite</span>
+    กิจกรรม <span className="font-head font-bold">onsite</span>
   </>
 );
 
@@ -35,7 +36,7 @@ function Header({ event, start }: { event: Announcement; start: string }) {
         <p className="absolute inset-x-[21px] top-[11.5px] bg-ci-coral leading-[34px] font-bold">
           {month}
         </p>
-        <p className="absolute inset-x-0 top-[49px] font-head text-[72px] leading-[82px]">
+        <p className="absolute inset-x-0 top-[49px] font-head text-[72px] leading-[82px] font-bold">
           {day}
         </p>
         <p className="absolute inset-x-0 top-[130px] leading-6 font-bold">
@@ -241,6 +242,7 @@ async function Details({ params }: Pick<PageProps<"/news/[id]">, "params">) {
     );
   return (
     <MainPage title={onsite}>
+      <Opened id={item.id} />
       <Header event={item} start={item.starts_at} />
       {item.cancelled ? (
         <CancelledEvent reason={item.cancel_reason} />

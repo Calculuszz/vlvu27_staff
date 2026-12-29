@@ -103,7 +103,7 @@ function CurrentTabs(props: { label: string; tabs: Tab[] }) {
   return <Tabs {...props} pathname={usePathname()} />;
 }
 
-/** The menu at the bottom of Buddy–Budder. Pass it to `BuddyPage` as `tabs`. */
+/** The menu at the bottom of Buddy&Budder. Pass it to `BuddyPage` as `tabs`. */
 export function TabBar(props: { label: string; tabs: Tab[] }) {
   // The address is only known once a page with an ID is requested.
   return (

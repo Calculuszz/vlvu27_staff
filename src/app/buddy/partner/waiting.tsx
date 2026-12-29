@@ -1,60 +1,69 @@
 // What the page says while there is no partner to show.
 import Image from "next/image";
 import Link from "next/link";
-import { Polaroid } from "@/components/polaroid";
+import { PixelArt, question } from "@/components/pixel-art";
 import { scenePaper } from "@/components/scene";
-import { mainButton, plainButton, quietButton } from "@/components/ui";
+import { PairTicket } from "@/components/ticket";
+import { mainButton, plainButton, quietButton, sticker } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
 import { initial } from "@/lib/staff/initial";
 import { MenuRow } from "../menu-row";
 
 type Me = { alias: string; photo?: string | null };
 
-function MyPhoto({
+/**
+ * The ticket of the visitor next to the place for the one of a partner. As wide as
+ * the phone in the design, 390px, up to where the paper starts.
+ */
+function Tickets({
   me,
-  ...polaroid
-}: { me: Me } & Pick<
-  React.ComponentProps<typeof Polaroid>,
-  "size" | "className"
->) {
-  return (
-    <Polaroid
-      tone="sun"
-      letter={initial(me.alias)}
-      picture={me.photo ?? undefined}
-      caption={me.alias}
-      {...polaroid}
-    />
-  );
-}
-
-/** As wide as the phone in the design, 390px, up to where the paper starts. */
-function Collage({
-  className,
+  who = "คู่ของคุณ",
+  state,
   children,
 }: {
-  className: string;
+  me: Me;
+  who?: string;
+  /** Why there is no partner yet. */
+  state: string;
+  /** What is in the place of the partner. */
   children: React.ReactNode;
 }) {
   return (
     <div
       aria-hidden
-      className={`relative left-1/2 -mt-7 w-[390px] shrink-0 -translate-x-1/2 ${className}`}
+      className="relative left-1/2 -mt-7 h-[320px] w-[390px] shrink-0 -translate-x-1/2 max-[380px]:-mb-6 max-[380px]:scale-90 max-[350px]:-mb-10 max-[350px]:scale-[0.82]"
     >
-      {children}
+      <PairTicket
+        missing
+        who={who}
+        name={state}
+        className="top-8 left-[194px] rotate-[3.5deg]"
+      >
+        <span className="idle-float">{children}</span>
+      </PairTicket>
+      <PairTicket
+        who="คุณ"
+        name={me.alias}
+        className="top-[26px] left-2.5 -rotate-4"
+      >
+        {initial(me.alias)}
+        {me.photo && (
+          <Image
+            src={`data:image/jpeg;base64,${me.photo}`}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover"
+          />
+        )}
+      </PairTicket>
     </div>
   );
 }
 
-function Nobody({ className }: { className: string }) {
-  return (
-    <div
-      className={`absolute grid idle-float place-items-center surface-outline bg-surface pt-1.5 font-head text-[72px] leading-[72px] ${className}`}
-    >
-      ?
-    </div>
-  );
-}
+const nobody = (
+  <PixelArt {...question} side={15} className="stroke-[#fffbef] stroke-[1.5]" />
+);
 
 function HrContact() {
   return (
@@ -76,22 +85,25 @@ function HrContact() {
 export function NoPartner({ me }: { me: Me }) {
   return (
     <>
-      <Collage className="h-[319.3px]">
-        <MyPhoto
-          me={me}
-          size="alone"
-          className="absolute! top-[34.3px] -left-3.5 idle-sway -rotate-7"
+      <div className="relative">
+        <Tickets me={me} state="HR กำลังจับคู่">
+          {nobody}
+        </Tickets>
+        <Image
+          src="/heart.png"
+          alt=""
+          width={66}
+          height={62}
+          loading="eager"
+          className={`absolute top-[98px] left-[calc(50%-33px)] idle-beat -rotate-8 ${sticker}`}
         />
-        <Nobody className="top-20 left-[196px] h-[214px] w-44 rotate-6" />
-      </Collage>
+      </div>
       <div className={`${scenePaper} pt-[24.4px] pb-[26px]`}>
         <h1 className="text-[34px] leading-[48px] font-bold max-[360px]:text-[28px]">
           ยังไม่มีคู่ของคุณ
         </h1>
-        <p className="-mt-px">HR กำลังจับคู่ให้ เมื่อเรียบร้อยแล้วรูปคู่ของคุณจะมาแปะตรงนี้</p>
-        <p className="mt-2">
-          ระหว่างรอ เขียนสมุดเฟรนด์ชิพไว้ก่อนได้ ถ้าคิดว่าตกหล่น ทัก HR ได้เลย
-        </p>
+        <p className="mt-1">แวะเขียนสมุดเฟรนด์ชิพรอได้เลย</p>
+        <p>(ถ้ารอนานแล้ว ทัก HR ได้นะ)</p>
       </div>
       <div className="mt-auto flex flex-col items-center pt-8 pb-3">
         <Link
@@ -109,23 +121,9 @@ export function NoPartner({ me }: { me: Me }) {
 export function NotJoined({ me, chat }: { me: Me; chat: string }) {
   return (
     <>
-      <Collage className="h-[285.3px]">
-        <div className="absolute top-[18.4px] left-[143px] h-[233.3px] w-[314px] rotate-5 surface-paper-lilac" />
-        <MyPhoto
-          me={me}
-          size="pair"
-          className="absolute! top-[22.3px] left-2 idle-sway -rotate-6"
-        />
-        <Polaroid
-          size="waiting"
-          tone="blush"
-          letter={
-            <Image src="/icons/clock.svg" alt="" width={62} height={62} />
-          }
-          caption="รอเข้าเว็บ"
-          className="absolute! top-[38px] left-[196px] idle-float rotate-5"
-        />
-      </Collage>
+      <Tickets me={me} state="ยังไม่เคยเข้าเว็บ">
+        <Image src="/icons/clock.svg" alt="" width={78} height={78} />
+      </Tickets>
       <div className={`${scenePaper} pt-[33px] pb-[31.8px]`}>
         <h1 className="text-[28px] leading-10 font-bold">คู่ของคุณยังไม่มา</h1>
         <p className="mt-[6.5px]">
@@ -151,15 +149,9 @@ export function NotJoined({ me, chat }: { me: Me; chat: string }) {
 export function PairOver({ me, chat }: { me: Me; chat: string }) {
   return (
     <>
-      <Collage className="h-[299.7px]">
-        <div className="absolute top-[18.4px] left-[-45.9px] h-[233.3px] w-[331.9px] -rotate-5 surface-paper-coral" />
-        <MyPhoto
-          me={me}
-          size="pair"
-          className="absolute! top-[30.3px] left-[22px] idle-sway -rotate-6"
-        />
-        <Nobody className="top-[62px] left-[208px] h-[190px] w-[156px] rotate-5" />
-      </Collage>
+      <Tickets me={me} who="คู่ใหม่ของคุณ" state="HR กำลังหาให้">
+        {nobody}
+      </Tickets>
       <div className={`${scenePaper} pt-[28.5px] pb-[27.5px]`}>
         <h1 className="text-[28px] leading-10 font-bold">กำลังหาคู่ใหม่ให้คุณ</h1>
         <p className="mt-[6.5px]">คู่เดิมปิดไปแล้ว HR จะจับคู่ให้ใหม่ และแจ้งในหน้านี้</p>

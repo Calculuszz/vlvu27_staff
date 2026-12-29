@@ -1,11 +1,27 @@
-import { getAnnouncements } from "@/lib/announcements/data";
+import { unstable_rethrow } from "next/navigation";
+import { getAnnouncements, hasOpened } from "@/lib/announcements/data";
 import type { Announcement } from "@/lib/announcements/schema";
 import { changesOf } from "@/lib/announcements/when";
+import { logger } from "@/lib/logger";
 import { bangkokDay, moment } from "@/lib/support/days";
 import { LatestCard } from "./latest-card";
 import { Clock, Pager, Place, When } from "./parts";
 
-/** The next onsite event, on the pager. */
+/** Not when that is not known: the pager works without the hand. */
+async function isNew(id: string) {
+  try {
+    return !(await hasOpened(id));
+  } catch (error) {
+    unstable_rethrow(error);
+    logger.error("could not tell whether an event was opened");
+    return false;
+  }
+}
+
+/**
+ * The next onsite event, on the pager. A hand points at it until the visitor has
+ * opened that event.
+ */
 export async function NextEvent() {
   const event = nextEvent(await getAnnouncements());
   if (!event?.starts_at) return <NoEvent />;
@@ -24,6 +40,7 @@ export async function NextEvent() {
       strong={today || Boolean(news)}
       title={event.title}
       href={`/news/${event.id}`}
+      poke={await isNew(event.id)}
     >
       {today ? (
         <>

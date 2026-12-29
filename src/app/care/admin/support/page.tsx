@@ -18,7 +18,7 @@ function Header() {
   return (
     <header>
       <h1 className="text-[28px] leading-[48px] font-bold sm:text-[34px]">
-        คำขอคุยกับ <span className="font-head font-normal">HR</span>
+        คำขอคุยกับ <span className="font-head font-bold">HR</span>
       </h1>
       <p>เห็นเฉพาะ HR 2 คนที่รับเรื่อง และระบบบันทึกทุกครั้งที่มีคนเปิดดู</p>
     </header>

@@ -295,7 +295,7 @@ export function Chat({
       {reporting && (
         <ReportSheet
           text={wordsOf(reporting)}
-          note="Admin Buddy–Budder จะเห็นข้อความที่คุณรายงาน คู่ของคุณจะไม่รู้ว่าคุณรายงาน"
+          note="Admin Buddy&Budder จะเห็นข้อความที่คุณรายงาน คู่ของคุณจะไม่รู้ว่าคุณรายงาน"
           maxDetails={MAX_DETAILS}
           textClassName="-mx-1.5 -mb-2 px-6 py-[18px]"
           choiceClassName="-my-1 min-h-[55px] py-3"

@@ -12,7 +12,8 @@ const event = {
 const text = (node: React.ReactNode) => {
   const { container } = render(node);
   return {
-    all: container.textContent,
+    // The time and its unit stay on one line.
+    all: container.textContent.replaceAll("\u00a0", " "),
     crossed: [...container.querySelectorAll("s")].map((s) => s.textContent),
   };
 };
