@@ -182,7 +182,7 @@ Everyone can be the buddy in one pair and the budder in another. The members of 
 
 ## Scores and the Ranking
 
-A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are.
+A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are. Below it is a star for each week that the pair has done, with the points and the streak of this moment.
 
 The ranking does not move by itself. After each regular meeting, a Buddy–Budder admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
 
