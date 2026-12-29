@@ -180,9 +180,15 @@ Two aliases are the same when `private.alias_key()` returns the same for both, s
 
 Messages, letters and confirmations belong to the pair, not to the person. `change_pair()` ends the old pair and starts a new one, both or neither, and never edits the members. The new pair starts empty and cannot read what the old one wrote. The old members can still read it, but not add to it: writing needs `my_pair_id()`, and reading a row in `pair_members`.
 
+### Missions
+
+Each pair does the missions for itself, so someone with two pairs confirms twice. `mission_confirmations` holds one row for each person who confirmed, and a mission is done when a pair has two. Nothing stores "done". `private.pair_missions(pair_id)` counts it, together with the points: 10 for a week, 5 more when the pair also did the week before, 20 for a special mission. The leaderboard should add those up instead of counting again.
+
+`confirm_mission()` takes the pair from the page and checks it, like `send_message()`, so a page that was open while an admin changed the pair does not confirm for the new one. The last day ends at midnight in Thailand. Until a mission opens, Staff only see its week and its first day.
+
 When someone is turned off, `my_pair_id()` is empty for both until they are turned on again or an admin changes the pair at `/buddy/admin/pairs`.
 
-Before a change, admins see what `pair_impact()` counts. It counts the messages, and returns zeros for the rest until the cards that create letters and missions add their counts there.
+Before a change, admins see what `pair_impact()` counts. It counts the messages, the missions and the points, and returns zero for the letters until the card that creates them adds its count there.
 
 ### When Data Is Deleted
 

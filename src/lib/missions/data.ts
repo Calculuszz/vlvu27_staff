@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { myMission, nextMission } from "./mine";
 import { type Mission, missionKinds, missionStatuses } from "./schema";
 
 const row = z
@@ -28,4 +29,25 @@ export async function listMissions() {
   const { data, error } = await supabase.rpc("list_missions_admin");
   if (error) throw new Error(`list_missions_admin failed: ${error.code}`);
   return z.array(row).parse(data);
+}
+
+/**
+ * What is open, and what has closed since the pair began, the latest first.
+ * Without a pair only what is open.
+ */
+export async function listMyMissions(chat?: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_missions", {
+    pair_id: chat ?? null,
+  });
+  if (error) throw new Error(`my_missions failed: ${error.code}`);
+  return z.array(myMission).parse(data);
+}
+
+/** When the next weekly mission opens, if an admin has set one. */
+export async function getNextMission() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("next_mission");
+  if (error) throw new Error(`next_mission failed: ${error.code}`);
+  return z.array(nextMission).parse(data)[0];
 }

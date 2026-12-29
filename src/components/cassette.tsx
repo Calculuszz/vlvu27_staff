@@ -1,7 +1,28 @@
 import Image from "next/image";
 
-/** The cassette of a mission, with its title written on the label. */
-export function Cassette({ title }: { title: string }) {
+const reels = {
+  me: { src: "/reel-me.png", place: "left-[23.6%]" },
+  partner: { src: "/reel-mate.png", place: "left-[64.9%]" },
+};
+
+/**
+ * The cassette of a mission, with its title written on the label. The left reel
+ * is the visitor, the right one the partner. Each is there once that person has
+ * confirmed.
+ */
+export function Cassette({
+  title,
+  me = false,
+  partner = false,
+  playing = false,
+}: {
+  title: string;
+  me?: boolean;
+  partner?: boolean;
+  /** Turns the reels for a moment. */
+  playing?: boolean;
+}) {
+  const confirmed = { me, partner };
   return (
     <div className="@container relative w-full max-w-[380px]">
       <Image
@@ -12,6 +33,20 @@ export function Cassette({ title }: { title: string }) {
         loading="eager"
         className="h-auto w-full drop-shadow-[0_5px_4px_#3a223059]"
       />
+      {(["me", "partner"] as const).map(
+        (who) =>
+          confirmed[who] && (
+            <Image
+              key={who}
+              src={reels[who].src}
+              alt=""
+              width={80}
+              height={80}
+              loading="eager"
+              className={`absolute top-[37.3%] h-auto w-[11.54%] ${reels[who].place} ${playing ? "motion-safe:animate-reel" : ""}`}
+            />
+          ),
+      )}
       {/* Sized by the cassette, so the writing stays on its line. */}
       <p className="absolute top-[21.7%] left-[10.3%] w-[77%] -rotate-[0.9deg] truncate font-hand text-[4.6cqw] leading-[6.9cqw]">
         {title}
