@@ -153,6 +153,7 @@ erDiagram
 | `mission_confirmations`                 | [VLV-116](https://linear.app/vlvu2027/issue/VLV-116)                                                       |
 | `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
 | `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
+| `exports`                               | [VLV-131](https://linear.app/vlvu2027/issue/VLV-131)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
 | `partner_fields`                        | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
 
@@ -214,6 +215,12 @@ Before a change, admins see what `pair_impact()` counts. It counts the messages,
 `publish_leaderboard()` copies the scores of that moment into `leaderboard_snapshots`, and `leaderboard()` only reads the latest copy, so the ranking stands still between two meetings. Aliases are not copied. Pairs without points and pairs that have ended are left out; one that ends later disappears at once, and the others keep their rank.
 
 `leaderboard()` never returns a pair ID, a Staff ID or a department. `my_role` marks the visitor's own pairs. Both aliases of a pair are in one row, so everyone can see which aliases belong together.
+
+### Participation
+
+`pair_participation()` and `week_participation()` count what is already there, so nothing new is stored about a pair. The missions of a pair are those that `my_missions()` shows it. The last visit comes from `auth.users` and `auth.sessions`, and is only a day, for the pair and not for one of the two.
+
+`export_participation()` returns what goes into the file and writes a row in `private.exports` in the same transaction, so there is no file without a record. None of the three reads a Mental Health table.
 
 ### When Data Is Deleted
 

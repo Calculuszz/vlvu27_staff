@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, announcements and the Staff list |
-| Mental Health Admin | `/care/admin`                                                                                  |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                 |
+| Role                | Can open                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, who takes part, announcements and the Staff list |
+| Mental Health Admin | `/care/admin`                                                                                                  |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                                 |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -232,6 +232,12 @@ Buddy–Budder admins decide about reported messages and letters at `/buddy/admi
 The list does not say who sent a message. An admin can ask for the alias, never the real name, also when a letter was signed with another name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
 
 Admins see a notice on the home page while something waits. Nothing is sent by email, and nothing is passed on to HR by the app.
+
+## Participation and Export
+
+Buddy–Budder admins see how each pair takes part at `/buddy/admin/participation`: the missions it has done, its points and when one of the two last used the app. Of the chat they only see whether there is one. The list can show only the pairs that have done nothing, that are not both on the web yet, or where nobody confirmed or wrote anything for two weeks.
+
+**Export** makes a `.csv` file of every pair, for Excel. The database records who took it and when, in `private.exports`. The file leaves out the last visit, because next to the day an anonymous message came in it could tell who wrote it. Never add anything from Mental Health to this page or the file.
 
 ## Who Answers Requests to HR
 
