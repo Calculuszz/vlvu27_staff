@@ -81,7 +81,7 @@ export function FoodsField({
         </button>
       </div>
 
-      <h2 role="status" className="mt-8 text-[21px] leading-8 font-bold">
+      <h2 aria-live="polite" className="mt-8 text-[21px] leading-8 font-bold">
         ใส่แล้ว {list.length} จาก {MAX_FOODS}
       </h2>
       {list.length === 0 ? (
