@@ -108,6 +108,18 @@
     }
   }
 
+  /* A letter comes out of its envelope. */
+  --animate-letter-out: letter-out 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  @keyframes letter-out {
+    from {
+      transform: translateY(160px) scale(0.86);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
   --radius-paper: 4px;
   --radius-control: 12px;
   --radius-card: 18px;
@@ -248,6 +260,23 @@
     linear-gradient(#f4f0e3, #f4f0e3) 1px 60px / calc(100% - 2px)
       calc(100% - 74px) no-repeat;
   filter: drop-shadow(0 3px 2px #3a223052);
+}
+
+/* The same with ruled lines and a margin, to read a letter on. */
+@utility surface-page-ruled {
+  background:
+    url("/textures/page-top.png") top / 100% 62px no-repeat,
+    url("/textures/page-end.png") bottom / 100% 16px no-repeat;
+  filter: drop-shadow(0 3px 2px #3a223052);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 60px 1px 14px;
+    z-index: -1;
+    background: url("/textures/page-ruled.png") 0 0 / max(100%, 360px) 34px
+      repeat-y;
+  }
 }
 
 /* Ruled lines that move with the text of a textarea. */

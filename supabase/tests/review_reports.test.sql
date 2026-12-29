@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(37);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -15,6 +15,9 @@ create function pg_temp.msg(n integer) returns uuid language sql as $$
 $$;
 create function pg_temp.report(n integer) returns uuid language sql security definer as $$
   select id from private.message_reports where message_id = pg_temp.msg(n);
+$$;
+create function pg_temp.letter_report(n integer) returns uuid language sql security definer as $$
+  select id from private.message_reports where letter_id = pg_temp.msg(n);
 $$;
 create function pg_temp.signals() returns integer language sql security definer as $$
   select count(*)::integer from realtime.messages where topic like 'pair:%';
@@ -150,6 +153,41 @@ select throws_ok(
 );
 select pg_temp.sign_in(5);
 select is(public.count_waiting_reports(), 1, 'another admin does');
+
+-- Letters are handled in the same way
+select pg_temp.sign_in(1);
+select public.send_letter((select a from pair), pg_temp.msg(20), 'a letter', 'Night owl');
+select public.send_letter((select a from pair), pg_temp.msg(21), 'another letter');
+select pg_temp.sign_in(2);
+select public.report_letter(pg_temp.msg(20), 'abusive');
+select public.report_letter(pg_temp.msg(21), 'private');
+create temp table letter_report as
+  select n, pg_temp.letter_report(n) as id from generate_series(20, 21) n;
+select pg_temp.sign_in(5);
+select results_eq(
+  $$ select kind, body, reason from public.list_reports() where kind = 'letter' $$,
+  $$ values ('letter', 'a letter', 'abusive'), ('letter', 'another letter', 'private') $$, 'a reported letter is in the list'
+);
+select is(
+  (select public.open_report_sender(id) from letter_report where n = 20), 'Mango (ลงชื่อในจดหมายว่า Night owl)',
+  'the admin finds out who made up a name'
+);
+select is(
+  (select public.open_report_sender(id) from letter_report where n = 21), 'Mango', 'and sees the alias once when it is the same'
+);
+select public.review_report((select id from letter_report where n = 20), 'hidden');
+select public.review_report((select id from letter_report where n = 21), 'cleared');
+select pg_temp.sign_in(1);
+select results_eq(
+  'select status, body from public.read_letter(pg_temp.msg(20))', $$ values ('hidden', null::text) $$,
+  'the sender no longer reads a hidden letter'
+);
+select pg_temp.sign_in(2);
+select public.open_letter(pg_temp.msg(n)) from generate_series(20, 21) n;
+select results_eq(
+  'select status, body from public.read_letter(pg_temp.msg(20))', $$ values ('hidden', null::text) $$, 'nor does the receiver'
+);
+select is((select body from public.read_letter(pg_temp.msg(21))), 'another letter', 'who gets back a cleared one');
 
 select * from finish();
 rollback;
