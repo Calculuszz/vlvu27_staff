@@ -69,15 +69,21 @@ afterEach(() => vi.useRealTimers());
 const wait = (seconds: number) =>
   act(() => vi.advanceTimersByTime(seconds * 1000));
 
-test("says when 30 seconds are up, and still takes the answer", () => {
+test("asks people to hurry for 4 seconds after 30, and still takes the answer", () => {
   vi.useFakeTimers();
   show();
   expect(screen.getByRole("timer")).toHaveTextContent("30 วินาที");
   wait(29);
   expect(screen.getByRole("timer")).toHaveTextContent("1 วินาที");
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
-  wait(31);
-  expect(screen.getByRole("status")).toHaveTextContent("หมดเวลาแล้ว");
+  wait(1);
+  expect(screen.getByRole("status")).toHaveTextContent("เกิน 30 วินาทีแล้ว");
+  wait(3);
+  expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
+  wait(1);
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  wait(60);
+  expect(screen.getByRole("timer")).toHaveTextContent("0 วินาที");
   expect(screen.getByText(/ข้อ 1 จาก 3/)).toBeInTheDocument();
 
   // The next question starts again.
