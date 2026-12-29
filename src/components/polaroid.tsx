@@ -8,7 +8,7 @@ const sizes = {
     photo: "top-[4.1px] left-[4.5px] h-14 w-[53px] pt-3.5 text-2xl leading-9",
     caption: "",
   },
-  /** The visitor and the partner, on the home of Buddy–Budder. */
+  /** The visitor and the partner, on the home of Buddy&Budder. */
   mine: {
     width: 92,
     paper: "h-[111.9px] w-[92px]",

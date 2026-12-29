@@ -18,7 +18,7 @@ export function PageHeader({
       <div>
         <h1 className="text-[28px] leading-[48px] font-bold sm:text-[34px]">
           แบบสอบถาม{" "}
-          <span className="font-head font-normal whitespace-nowrap">
+          <span className="font-head font-bold whitespace-nowrap">
             Mood Check
           </span>
         </h1>

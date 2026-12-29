@@ -18,7 +18,7 @@ export default function ClipsAdminPage() {
   return (
     <>
       <header>
-        <h1 className="font-head text-[28px] leading-[48px] sm:text-[34px]">
+        <h1 className="font-head text-[28px] leading-[48px] font-bold sm:text-[34px]">
           Vid Love Tok
         </h1>
         <p className="leading-7">คลิปจาก TikTok ที่ทีมเลือกให้ Staff ดูและส่งให้คู่ได้</p>

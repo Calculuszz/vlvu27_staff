@@ -311,7 +311,7 @@ function QuestionCard({
     <li className="px-6 py-6 surface-paper even:sm:ml-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="flex min-w-40 flex-1 items-center gap-3 text-[19px] leading-8 font-bold">
-          <span className="font-head text-[30px] leading-9 font-normal">
+          <span className="font-head text-[30px] leading-9 font-bold">
             <span className="sr-only">คำถามที่ </span>
             {index + 1}
           </span>

@@ -33,7 +33,7 @@ export function MessagesFrame({
       fixed={!scrolls}
       waiting={waiting}
       title={title}
-      back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
+      back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" }}
       action={action}
       // A keyboard on the screen leaves no room for these (see use-screen.ts).
       tabs={<div className="in-data-typing:hidden">{buddyTabs}</div>}

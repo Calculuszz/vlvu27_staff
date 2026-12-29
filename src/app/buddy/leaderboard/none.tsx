@@ -27,7 +27,7 @@ export function NoRanking({ meeting }: { meeting?: string }) {
                 loading="eager"
                 className={`${sticker} w-full`}
               />
-              <span className="absolute inset-0 top-[9px] grid place-items-center font-head">
+              <span className="absolute inset-0 top-[9px] grid place-items-center font-head font-bold">
                 ?
               </span>
             </div>

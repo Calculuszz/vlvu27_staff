@@ -254,7 +254,7 @@ test("the menu and the ways on can be used while loading", () => {
   vi.mocked(listPartners).mockReturnValue(new Promise(() => {}));
   render(<BuddyHomePage {...({} as PageProps<"/buddy">)} />);
   expect(
-    screen.getByRole("navigation", { name: "เมนู Buddy–Budder" }),
+    screen.getByRole("navigation", { name: "เมนู Buddy&Budder" }),
   ).toBeVisible();
   expect(link(/ไปที่ภารกิจ/)).toBeVisible();
   expect(link(/^แชทกับคู่/)).toBeVisible();

@@ -49,13 +49,13 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
                 loading="eager"
                 className={`${sticker} w-full -rotate-6`}
               />
-              <p className="absolute inset-0 top-[5px] grid place-content-center font-head text-[28px] font-normal">
+              <p className="absolute inset-0 top-[5px] grid place-content-center font-head text-[28px] font-bold">
                 <span>
                   <Rank rank={row.rank} />
                 </span>
               </p>
             </div>
-            <p className="font-head text-[38px] font-normal">
+            <p className="font-head text-[38px] font-bold">
               <Score score={row.score} />
             </p>
             <p className={`mt-2.5 wrap-anywhere ${row.my_role ? crayon : ""}`}>
@@ -84,14 +84,14 @@ function Row({ row }: { row: LeaderboardRow }) {
           />
         </span>
       )}
-      <span className="relative w-9 shrink-0 text-center font-head text-[21px] leading-8">
+      <span className="relative w-9 shrink-0 text-center font-head text-[21px] leading-8 font-bold">
         <Rank rank={row.rank} />
       </span>
       <span className="relative min-w-0 flex-1 text-[15px] leading-[23px] wrap-anywhere">
         {mine && <Mine />}
         {buddy} <span className={mine ? "block" : ""}>กับ {budder}</span>
       </span>
-      <span className="relative shrink-0 font-head text-[21px] leading-8">
+      <span className="relative shrink-0 font-head text-[21px] leading-8 font-bold">
         <Score score={row.score} />
       </span>
     </li>
@@ -120,7 +120,7 @@ function Banner({
           >
             {row ? (
               <>
-                อันดับ <span className="font-head font-normal">{row.rank}</span>
+                อันดับ <span className="font-head font-bold">{row.rank}</span>
               </>
             ) : paired ? (
               "ยังไม่มีอันดับ"

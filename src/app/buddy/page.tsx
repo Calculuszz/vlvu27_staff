@@ -26,10 +26,10 @@ import { buddyTabs } from "./tabs";
 import { Tapes } from "./tapes";
 import { ToOther } from "./to-other";
 
-export const metadata: Metadata = { title: "Buddy–Budder | Vid Luv Vid U" };
+export const metadata: Metadata = { title: "Buddy&Budder | Vid Luv Vid U" };
 
-const name = "Buddy–Budder";
-const title = <h1 className="truncate font-head font-normal">{name}</h1>;
+const name = "Buddy&Budder";
+const title = <h1 className="truncate font-head font-bold">{name}</h1>;
 const unknown = "ตอนนี้โหลดไม่ได้";
 
 const Reminder = () => (
@@ -144,9 +144,7 @@ function RankRow({
       href={`/buddy/leaderboard${chat ? (`?chat=${chat}` as const) : ""}`}
       picture="star"
       title={
-        <>
-          อันดับ {rank && <span className="font-head font-normal">{rank}</span>}
-        </>
+        <>อันดับ {rank && <span className="font-head font-bold">{rank}</span>}</>
       }
     >
       {children}
@@ -217,7 +215,7 @@ async function Tok({ chat }: { chat?: string }) {
       <MenuRow
         href={`/buddy/tok${chat ? (`?chat=${chat}` as const) : ""}`}
         picture="strip"
-        title={<span className="font-head font-normal">Vid Love Tok</span>}
+        title={<span className="font-head font-bold">Vid Love Tok</span>}
       >
         คลิปที่ทีมเลือกมาให้ดู
       </MenuRow>
@@ -290,7 +288,7 @@ export async function Home({
     return (
       <BuddyPage
         // The paper has the heading of this page.
-        title={<span className="font-head font-normal">{name}</span>}
+        title={<span className="font-head font-bold">{name}</span>}
         action={action}
       >
         <Reminder />

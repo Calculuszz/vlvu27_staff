@@ -40,7 +40,7 @@ function ClipCard({
         className={`-rotate-6 ${caption ? "" : "opacity-55"}`}
       />
       <span className="min-w-0">
-        <span className="block font-head text-[15px] leading-[23px] font-normal">
+        <span className="block font-head text-[15px] leading-[23px] font-bold">
           Vid Love Tok
         </span>
         {caption ? (

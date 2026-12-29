@@ -29,6 +29,14 @@ export const getAnnouncements = cache(async () => {
   return z.array(announcement).parse(data);
 });
 
+/** Whether the visitor has opened the page of an event. */
+export async function hasOpened(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("event_opened", { event_id: id });
+  if (error) throw new Error(`event_opened failed: ${error.code}`);
+  return z.boolean().parse(data);
+}
+
 /** Null for a draft too, so a link to one gives nothing away. */
 export const getAnnouncement = cache(async (id: string) => {
   if (!z.guid().safeParse(id).success) return null;

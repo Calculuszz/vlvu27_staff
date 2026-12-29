@@ -24,7 +24,7 @@ test("the logo, the profile and both systems are there while loading", () => {
     "href",
     "/profile",
   );
-  expect(screen.getByRole("link", { name: /Mental Health/ })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Mental\s*Health/ })).toHaveAttribute(
     "href",
     "/care",
   );
@@ -32,9 +32,9 @@ test("the logo, the profile and both systems are there while loading", () => {
   expect(screen.queryByText("ยังไม่มีนัดใหม่")).toBeNull();
 });
 
-test("Buddy–Budder leads to its home", () => {
+test("Buddy&Budder leads to its home", () => {
   render(<Home />);
-  expect(screen.getByRole("link", { name: /Buddy–Budder/ })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Buddy\s*&Budder/ })).toHaveAttribute(
     "href",
     "/buddy",
   );

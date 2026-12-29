@@ -49,7 +49,7 @@ function Collage({
 function Nobody({ className }: { className: string }) {
   return (
     <div
-      className={`absolute grid idle-float place-items-center surface-outline bg-surface pt-1.5 font-head text-[72px] leading-[72px] ${className}`}
+      className={`absolute grid idle-float place-items-center surface-outline bg-surface pt-1.5 font-head text-[72px] leading-[72px] font-bold ${className}`}
     >
       ?
     </div>

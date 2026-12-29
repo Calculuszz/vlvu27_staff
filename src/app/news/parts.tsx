@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mainButton } from "@/components/ui";
 import type { Announcement } from "@/lib/announcements/schema";
 import { changesOf } from "@/lib/announcements/when";
 import { bangkokDay, clock, dayName } from "@/lib/support/days";
@@ -11,7 +10,7 @@ export function Headline({ children }: { children: string }) {
     .split(/([A-Za-z]+(?:[ '’&–-]+[A-Za-z]+)*)/)
     .map((part, index) =>
       index % 2 ? (
-        <span key={index} className="font-head font-normal">
+        <span key={index} className="font-head font-bold">
           {part}
         </span>
       ) : (
@@ -43,7 +42,7 @@ export function When({ event, joint = " " }: { event: Event; joint?: string }) {
   if (!now) return null;
   const changes = changesOf(event);
   const day = dayName(bangkokDay(now));
-  const time = `${clock(now)} น.`;
+  const time = `${clock(now)}\u00a0น.`;
   if (before && changes.day)
     return (
       <Changed
@@ -63,7 +62,7 @@ export function When({ event, joint = " " }: { event: Event; joint?: string }) {
 export function Clock({ event }: { event: Event }) {
   const { starts_at: now, previous_starts_at: before } = event;
   if (!now) return null;
-  const time = `${clock(now)} น.`;
+  const time = `${clock(now)}\u00a0น.`;
   return before && changesOf(event).clock ? (
     <Changed from={clock(before)}>{time}</Changed>
   ) : (
@@ -100,6 +99,7 @@ export function Pager({
   strong = false,
   title,
   href,
+  poke = false,
   children,
 }: {
   size?: keyof typeof pagers;
@@ -107,15 +107,15 @@ export function Pager({
   /** For a label that Staff should not miss. */
   strong?: boolean;
   title: React.ReactNode;
-  /** Where the button on the pager leads. */
+  /** Where pressing the pager leads. */
   href?: string;
+  /** Whether a hand taps the pager, for something not opened yet. */
+  poke?: boolean;
   children?: React.ReactNode;
 }) {
   const text = pagers[size];
   return (
-    <div
-      className={`relative aspect-[358/256] ${size === "overview" && href ? "mb-[20.7px]" : ""}`}
-    >
+    <div className="relative aspect-[358/256]">
       <Image
         src="/pager.png"
         alt=""
@@ -130,17 +130,29 @@ export function Pager({
         <p className={`${text.label} ${strong ? "font-bold" : ""}`}>{label}</p>
         <p className={`mt-px line-clamp-2 font-bold ${text.title}`}>{title}</p>
         {children && (
-          <p className="mt-px line-clamp-2 leading-6 font-semibold">
+          <p
+            className={`mt-px line-clamp-2 leading-6 font-semibold ${poke ? "pr-[25%]" : ""}`}
+          >
             {children}
           </p>
         )}
       </div>
       {href && (
-        <Link
-          href={href}
-          className={`${mainButton} absolute! top-[76.6%] left-1/2 w-[206px] -translate-x-1/2`}
-        >
-          ดูรายละเอียด
+        <Link href={href} className="absolute inset-0 rounded-[34px]">
+          <span className="sr-only">ดูรายละเอียด{title}</span>
+          {poke && (
+            <>
+              <span className="absolute top-[51.6%] left-[65.9%] aspect-square w-[11.2%] poke-ring rounded-full border-3 border-ink" />
+              <Image
+                src="/ticket/hand.webp"
+                alt=""
+                width={112}
+                height={117}
+                loading="eager"
+                className="absolute top-[54.7%] left-[68.7%] h-auto w-[31.3%] max-w-none poke-hand rotate-14 drop-shadow-[0_4px_4px_#14080e66]"
+              />
+            </>
+          )}
         </Link>
       )}
     </div>

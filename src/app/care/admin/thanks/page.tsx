@@ -41,7 +41,7 @@ async function Thanks() {
           />
           <h2 className="pl-14 font-medium">ส่งถึงกันแล้ว</h2>
           <p>
-            <span className="block py-3 font-head text-[92px] leading-[96px]">
+            <span className="block py-3 font-head text-[92px] leading-[96px] font-bold">
               {total.toLocaleString("en")}
             </span>
             ข้อความตั้งแต่เริ่มโครงการ

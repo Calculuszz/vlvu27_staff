@@ -14,7 +14,7 @@ async function MyChanges() {
 export default function ChangesPage() {
   return (
     <CarePage
-      title={<span className="font-head font-normal">You Said, We Did</span>}
+      title={<span className="font-head font-bold">You Said, We Did</span>}
     >
       <Arriving>
         <MyChanges />

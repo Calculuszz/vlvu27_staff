@@ -149,7 +149,7 @@ export function StateScreen({
         {picture === "lost" && (
           <p
             aria-hidden
-            className="absolute top-[66.6px] ml-0.5 font-head text-[62px] leading-[70px]"
+            className="absolute top-[66.6px] ml-0.5 font-head text-[62px] leading-[70px] font-bold"
           >
             404
           </p>

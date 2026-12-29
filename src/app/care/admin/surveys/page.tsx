@@ -70,7 +70,7 @@ async function Rounds({
                 <span>
                   <span className="block text-[19px] leading-8 font-bold group-hover:underline">
                     รอบที่{" "}
-                    <span className="font-head text-[30px] font-normal">
+                    <span className="font-head text-[30px] font-bold">
                       {survey.round}
                     </span>
                   </span>

@@ -79,7 +79,7 @@ function Done({
       <p className="mt-1 min-w-0 self-start text-[15px] leading-[23px]">
         <b className="block text-[21px] leading-7">
           ภารกิจสำเร็จ ได้{" "}
-          <span className="font-head font-normal">{points + streakPoints}</span>{" "}
+          <span className="font-head font-bold">{points + streakPoints}</span>{" "}
           คะแนน
         </b>
         <span className="mt-0.5 block">

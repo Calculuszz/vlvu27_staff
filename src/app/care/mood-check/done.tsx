@@ -12,7 +12,7 @@ function HotlineCard() {
       <Image src="/icons/phone.svg" alt="" width={46} height={46} />
       <span className="flex-1">
         <span className="block text-xl leading-[30px] font-bold">
-          โทร <span className="font-head font-normal">1323</span>
+          โทร <span className="font-head font-bold">1323</span>
         </span>
         <span className="block text-[15px] leading-[23px]">
           สายด่วนสุขภาพจิต โทรได้ตลอด 24 ชั่วโมง
@@ -39,7 +39,7 @@ function SupportCard() {
       />
       <span className="flex-1">
         <span className="block text-xl leading-[30px] font-bold">
-          ให้ <span className="font-head font-normal">HR</span> ติดต่อกลับ
+          ให้ <span className="font-head font-bold">HR</span> ติดต่อกลับ
         </span>
         <span className="block text-[15px] leading-[23px]">
           ภายใน 2 วันทำการ

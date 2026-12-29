@@ -35,7 +35,7 @@ export default function SupportPage() {
     <CarePage
       title={
         <>
-          ขอคุยกับ <span className="font-head font-normal">HR</span>
+          ขอคุยกับ <span className="font-head font-bold">HR</span>
         </>
       }
     >

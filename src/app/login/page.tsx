@@ -68,12 +68,12 @@ const front = (
         className="absolute left-[195.9px] h-[54px] w-[60.4px]"
       />
     </div>
-    <h1 className="absolute top-[402.9px] left-1/2 w-[352px] -translate-x-[180px]">
+    <h1 className="absolute top-[398px] left-1/2 w-[390px] -translate-x-1/2">
       <Image
         src="/wordmark.png"
         alt="Vid Luv Vid U 2027"
-        width={352}
-        height={175}
+        width={390}
+        height={186}
         priority
       />
     </h1>

@@ -48,10 +48,10 @@ export function PairTable({
             <th scope="col" className="w-[10%]">
               คู่
             </th>
-            <th scope="col" className="w-[24.9%] font-head font-normal!">
+            <th scope="col" className="w-[24.9%] font-head font-bold!">
               Buddy
             </th>
-            <th scope="col" className="w-[24.9%] font-head font-normal!">
+            <th scope="col" className="w-[24.9%] font-head font-bold!">
               Budder
             </th>
             <th scope="col">สถานะ</th>

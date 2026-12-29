@@ -77,7 +77,7 @@ const Figure = ({
   <div className="flex-1">
     <dt className="text-sm leading-[22px]">{label}</dt>
     <dd className="leading-9 font-bold">
-      <span className="font-head text-[28px] font-normal">{value}</span> {unit}
+      <span className="font-head text-[28px] font-bold">{value}</span> {unit}
     </dd>
   </div>
 );

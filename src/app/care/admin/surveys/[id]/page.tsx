@@ -20,7 +20,7 @@ async function EditSurvey({
       id={survey.id}
       heading={
         <>
-          รอบที่ <span className="font-head font-normal">{survey.round}</span>
+          รอบที่ <span className="font-head font-bold">{survey.round}</span>
         </>
       }
       summary={`รอบที่ ${survey.round} ${statusLabels[survey.status]} ตอบแล้ว ${survey.response_count} คน`}

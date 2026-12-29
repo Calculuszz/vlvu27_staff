@@ -153,7 +153,7 @@ export function StaffBoard({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <header>
           <h1 className="text-[28px] leading-[48px] font-bold sm:text-[34px]">
-            รายชื่อ <span className="font-head font-normal">Staff</span>
+            รายชื่อ <span className="font-head font-bold">Staff</span>
           </h1>
           <p>เข้าเว็บได้ {active} คน เฉพาะคนในรายชื่อนี้เท่านั้น</p>
         </header>

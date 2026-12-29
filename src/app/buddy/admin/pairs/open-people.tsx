@@ -125,7 +125,7 @@ export function OpenPeople({
     >
       <h2 className="text-[21px] leading-8 font-bold">
         {partly ? "ยังมีคู่ไม่ครบ" : "ยังไม่มีคู่"}{" "}
-        <span className="font-head font-normal">{people.length}</span> คน
+        <span className="font-head font-bold">{people.length}</span> คน
       </h2>
       {people.length === 0 ? (
         <p className="mt-2">ทุกคนมีคู่ครบแล้ว</p>
@@ -227,7 +227,7 @@ export function OpenPeople({
                       ] as const
                     ).map(([role, person]) => (
                       <p key={role} className="wrap-anywhere">
-                        <span className="font-head">{role}</span>{" "}
+                        <span className="font-head font-bold">{role}</span>{" "}
                         <b>{person.name}</b>{" "}
                         <span className="block text-sm leading-[22px]">
                           {detailsOf(person)}

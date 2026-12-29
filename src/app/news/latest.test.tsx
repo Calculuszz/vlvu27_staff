@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { getAnnouncements } from "@/lib/announcements/data";
+import { getAnnouncements, hasOpened } from "@/lib/announcements/data";
 import type { Announcement } from "@/lib/announcements/schema";
 import { LatestAnnouncement, NextEvent } from "./latest";
 
-vi.mock("@/lib/announcements/data", () => ({ getAnnouncements: vi.fn() }));
+vi.mock("@/lib/announcements/data", () => ({
+  getAnnouncements: vi.fn(),
+  hasOpened: vi.fn(),
+}));
+vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 
 const event: Announcement = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -36,6 +40,7 @@ const given = (...items: Announcement[]) =>
   vi.mocked(getAnnouncements).mockResolvedValue(items);
 
 beforeEach(() => {
+  vi.mocked(hasOpened).mockResolvedValue(false);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime("2027-01-10T12:00:00+07:00");
 });
@@ -46,10 +51,24 @@ test("the pager shows the next event and leads to it", async () => {
   render(await NextEvent());
   expect(screen.getByText("กิจกรรม onsite ครั้งหน้า")).toBeInTheDocument();
   expect(screen.getByText(/พุธ 13 ม.ค. เวลา 17.00 น./)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "ดูรายละเอียด" })).toHaveAttribute(
-    "href",
-    `/news/${event.id}`,
-  );
+  expect(
+    screen.getByRole("link", { name: "ดูรายละเอียดประชุมสามัญ" }),
+  ).toHaveAttribute("href", `/news/${event.id}`);
+});
+
+test("a hand points at the pager until the event was opened", async () => {
+  given(event);
+  const hand = () => screen.getByRole("link").querySelector("img");
+  const { rerender } = render(await NextEvent());
+  expect(hand()).toBeInTheDocument();
+
+  vi.mocked(hasOpened).mockResolvedValue(true);
+  rerender(await NextEvent());
+  expect(hand()).toBeNull();
+
+  vi.mocked(hasOpened).mockRejectedValue(new Error("no answer"));
+  rerender(await NextEvent());
+  expect(hand()).toBeNull();
 });
 
 test("on the day itself the pager shows the time and the place", async () => {

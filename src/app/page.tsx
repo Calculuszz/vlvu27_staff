@@ -7,8 +7,8 @@ import { Part } from "@/components/part";
 import { Leaving } from "@/components/leaving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
-import { arrow, Paper } from "@/components/ui";
-import { getMyAlias } from "@/lib/buddy-profile/data";
+import { Paper } from "@/components/ui";
+import { getMyAlias, getMyPhoto } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
 import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
@@ -21,7 +21,7 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
-import { SystemLink } from "./system-link";
+import { heart, smile, SystemTicket } from "./system-ticket";
 
 /** Nothing here waits for this, because the page itself shows nothing private. */
 async function OnlyStaff() {
@@ -38,13 +38,21 @@ async function Name() {
 }
 
 async function Photo() {
+  const picture = getMyPhoto();
   let name = "";
   try {
     name = await nickname();
   } catch (error) {
     unstable_rethrow(error);
   }
-  return <Polaroid size="small" letter={initial(name)} className="rotate-4" />;
+  return (
+    <Polaroid
+      size="small"
+      letter={initial(name)}
+      picture={await picture}
+      className="rotate-4"
+    />
+  );
 }
 
 /** Must not say that there is no event when that is not known. */
@@ -88,60 +96,14 @@ function Tag({
 }) {
   return (
     <span
-      className={`-ml-[5px] inline-block px-[17px] py-2 text-sm leading-[22px] font-bold ${className}`}
+      className={`-ml-[5px] inline-block px-3.5 py-2 text-sm leading-[22px] font-bold ${className}`}
     >
       {children}
     </span>
   );
 }
 
-const object = "absolute h-auto max-w-none drop-shadow-[0_5px_4px_#3a223059]";
-
-/** The way into one of the two systems. Without an address it is not open yet. */
-function SystemCard({
-  href,
-  better,
-  name,
-  about,
-  tag,
-  picture,
-  className,
-}: {
-  href?: string;
-  /** See SystemLink. */
-  better?: Promise<string | undefined>;
-  name: string;
-  about: string;
-  tag: React.ReactNode;
-  picture: React.ReactNode;
-  className: string;
-}) {
-  const card = `relative block min-h-[155.5px] pt-[22px] pr-5 pb-4 pl-[154px] max-[380px]:pr-3 max-[380px]:pl-[146px] ${className}`;
-  const content = (
-    <>
-      {picture}
-      <span className="block">
-        <span className="block font-head text-2xl leading-8 font-normal whitespace-nowrap max-[380px]:text-[21px]">
-          {name}
-        </span>
-        <span className="block">{about}</span>
-        <span className="-mt-0.5 block min-h-10">{tag}</span>
-      </span>
-      {href && (
-        <span className="absolute top-14 right-4 max-[380px]:right-1.5">
-          {arrow}
-        </span>
-      )}
-    </>
-  );
-  return href ? (
-    <SystemLink href={href} better={better} className={card}>
-      {content}
-    </SystemLink>
-  ) : (
-    <div className={card}>{content}</div>
-  );
-}
+const object = "absolute h-auto max-w-none drop-shadow-[0_3px_3px_#3a223059]";
 
 export default function Home() {
   return (
@@ -216,56 +178,60 @@ export default function Home() {
                 <Part load={DeletionReminder} />
               </Suspense>
 
-              <h2 className="mt-[8.7px] text-[25px] leading-[38px] font-bold">
+              <h2 className="mt-[5px] text-[25px] leading-[38px] font-bold">
                 วันนี้เข้าอะไรดี
               </h2>
-              <div className="-mx-2 mt-[15.5px] flex one-by-one flex-col gap-[10.5px]">
-                <SystemCard
+              <div className="-mx-2 mt-[10px] flex one-by-one flex-col gap-[10.5px]">
+                <SystemTicket
                   href="/buddy"
                   better={buddyAddress()}
-                  name="Buddy–Budder"
+                  name={["Buddy", "&Budder"]}
                   about="คุยและทำภารกิจกับคู่"
                   tag={
                     <Suspense fallback={<Bar className="mt-2 h-5 w-[134px]" />}>
                       <Part load={ChatTag} />
                     </Suspense>
                   }
-                  className="surface-paper-coral"
+                  paper="bg-[#e6705a]"
+                  frame="bg-[#bcdad5]"
+                  pixels={heart}
                   picture={
                     <>
                       <Image
                         src="/envelope.png"
                         alt=""
-                        width={112}
-                        height={79}
+                        width={96}
+                        height={68}
                         loading="eager"
-                        className={`idle-float ${object} -top-0.5 -left-[7px] w-28 -rotate-10`}
+                        className={`idle-float ${object} top-[70px] left-[30px] w-24 rotate-9`}
                       />
                       <Cassette
                         empty
-                        className="absolute! top-[63px] left-[14px] w-[132px] rotate-6"
+                        className="absolute! top-[92px] -left-1.5 w-[118px] -rotate-7"
                       />
                     </>
                   }
                 />
-                <SystemCard
+                <SystemTicket
                   href="/care"
-                  name="Mental Health"
+                  name={["Mental", "Health"]}
                   about="เช็กอินใจ คุยกับ HR"
                   tag={
                     <Suspense fallback={<Bar className="mt-2 h-5 w-[134px]" />}>
                       <Part load={MoodCheckTag} />
                     </Suspense>
                   }
-                  className="surface-paper-teal"
+                  paper="bg-[#5fa39f]"
+                  frame="bg-[#f3c453]"
+                  pixels={smile}
                   picture={
                     <Image
                       src="/mailbox.png"
                       alt=""
-                      width={136}
-                      height={132}
+                      width={102}
+                      height={99}
                       loading="eager"
-                      className={`idle-sway ${object} top-0 left-[2px] w-[136px] -rotate-3`}
+                      className={`idle-sway ${object} top-[70px] left-2.5 w-[102px] -rotate-3`}
                     />
                   }
                 />

@@ -40,8 +40,7 @@
   --color-accent-soft: var(--accent-soft);
 
   --font-sans: var(--font-noto-sans-thai), sans-serif;
-  --font-head:
-    var(--font-berkshire-swash), var(--font-noto-sans-thai), sans-serif;
+  --font-head: var(--font-inter-tight), var(--font-noto-sans-thai), sans-serif;
   --font-script: var(--font-niconne), cursive;
   --font-hand: var(--font-sriracha), var(--font-noto-sans-thai), cursive;
 }
@@ -614,6 +613,69 @@
       transparent
     ),
     var(--ground);
+}
+
+/*
+ * The two tickets on the overview. The edges are pictures and what is between them
+ * stretches. The shadow is on another element, because the edge would cut it off.
+ */
+@utility surface-ticket {
+  --press: 0.97;
+  filter: drop-shadow(0 var(--lift, 3px) 4px #3a22304d);
+}
+@utility ticket-edge {
+  mask:
+    url("/ticket/edge-left.svg") left / 30px 100% no-repeat,
+    url("/ticket/edge-right.svg") right / 30px 100% no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - 58px) 100% no-repeat;
+}
+@utility creased {
+  background-image: url("/ticket/crease.webp");
+  background-position: center;
+  background-size: cover;
+  background-blend-mode: hard-light;
+}
+
+/* A hand that taps the pager, and the ring that it leaves. */
+@utility poke-hand {
+  transform-origin: 9% 10%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: poke-hand 2.4s ease-in-out infinite;
+  }
+}
+@utility poke-ring {
+  opacity: 0.45;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: poke-ring 2.4s ease-out infinite;
+  }
+}
+@keyframes poke-hand {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translate(7px, 12px);
+  }
+  42% {
+    transform: scale(0.95);
+  }
+}
+@keyframes poke-ring {
+  0%,
+  40% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  46% {
+    opacity: 0.6;
+  }
+  85%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
 }
 
 /* Lettering like the wordmark: a solid fill, a dark outline and a pale glow. */

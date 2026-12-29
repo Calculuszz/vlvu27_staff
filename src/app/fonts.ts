@@ -1,5 +1,5 @@
 import {
-  Berkshire_Swash,
+  Inter_Tight,
   Niconne,
   Noto_Sans_Thai,
   Sriracha,
@@ -10,10 +10,10 @@ const body = Noto_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["500", "600", "700"],
 });
-const head = Berkshire_Swash({
-  variable: "--font-berkshire-swash",
+const head = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
-  weight: "400",
+  weight: "700",
 });
 const script = Niconne({
   variable: "--font-niconne",

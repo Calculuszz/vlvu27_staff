@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const header = (
   <header>
-    <h1 className="font-head text-[28px] leading-[48px] sm:text-[34px]">
+    <h1 className="font-head text-[28px] leading-[48px] font-bold sm:text-[34px]">
       You Said, We Did
     </h1>
     <p>สรุปว่าฟังเรื่องอะไร และเปลี่ยนอะไรแล้ว</p>

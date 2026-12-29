@@ -9,7 +9,7 @@ const pictures = {
   strip: { src: "/photo-strip.png", width: 23, height: 66, idle: "idle-sway" },
 };
 
-/** A strip of paper that leads to another page of Buddy–Budder. */
+/** A strip of paper that leads to another page of Buddy&Budder. */
 export function MenuRow({
   href,
   picture,

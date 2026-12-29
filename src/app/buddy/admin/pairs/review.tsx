@@ -24,10 +24,10 @@ function Problems({ wrong }: { wrong: WrongPair[] }) {
             <th scope="col" className="sm:w-[95px]">
               แถว
             </th>
-            <th scope="col" className="font-head font-normal! sm:w-[210px]">
+            <th scope="col" className="font-head font-bold! sm:w-[210px]">
               Buddy
             </th>
-            <th scope="col" className="font-head font-normal! sm:w-[210px]">
+            <th scope="col" className="font-head font-bold! sm:w-[210px]">
               Budder
             </th>
             <th scope="col">ปัญหา</th>
