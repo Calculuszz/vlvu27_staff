@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { preload } from "react-dom";
+import { flushSync, preload } from "react-dom";
 import { SendButton } from "@/components/send-button";
 import { Chip, Field, mainButton, quietButton } from "@/components/ui";
 import {
@@ -17,7 +17,7 @@ import { submitFeedback } from "./actions";
 
 const mailbox = "h-auto drop-shadow-[0_5px_4px_#3a223059]";
 
-function Sent() {
+function Sent({ onAgain }: { onAgain: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // This replaces the form, so tell screen readers where they are.
   useEffect(() => heading.current?.focus(), []);
@@ -34,10 +34,17 @@ function Sent() {
       <p>HR จะอ่านและนำไปพิจารณา เรื่องที่ปรับปรุงแล้วจะขึ้นใน You Said, We Did</p>
       {/* Neither link is fetched ahead: that would send a request with the
           session, right after the anonymous message. */}
+      <button
+        type="button"
+        className={`${mainButton} mt-8 self-start`}
+        onClick={onAgain}
+      >
+        เขียนอีกเรื่อง
+      </button>
       <Link
         href="/care"
         prefetch={false}
-        className={`${mainButton} mt-8 self-start`}
+        className={`${quietButton} mt-1 self-start`}
       >
         กลับไปหน้าแรก
       </Link>
@@ -79,7 +86,28 @@ export function FeedbackForm({ pass }: { pass: string }) {
   preload("/textures/outline-error.png", { as: "image" });
   preload("/textures/crayon-underline.png", { as: "image" });
 
-  if (sent) return <Sent />;
+  // Starting over asks the server for nothing, and the next message gets its
+  // own ID, so two messages never show that one person wrote both.
+  function startOver() {
+    id.current = undefined;
+    setProblem(undefined);
+    setMessage("");
+    setCategory(undefined);
+    setTopic("");
+  }
+
+  if (sent) {
+    return (
+      <Sent
+        onAgain={() => {
+          startOver();
+          // Now, so the field exists to be focused, and phones open the keyboard.
+          flushSync(() => setSent(false));
+          field.current?.focus();
+        }}
+      />
+    );
+  }
 
   function change(next: string, nextCategory = category) {
     id.current = undefined;
@@ -236,11 +264,7 @@ export function FeedbackForm({ pass }: { pass: string }) {
           disabled={sending}
           className={`${quietButton} mt-1 self-center`}
           onClick={() => {
-            setProblem(undefined);
-            id.current = undefined;
-            setMessage("");
-            setCategory(undefined);
-            setTopic("");
+            startOver();
             field.current?.focus();
           }}
         >

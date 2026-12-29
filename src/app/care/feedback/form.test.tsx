@@ -96,3 +96,31 @@ test("treats an edited message as a new one, and can delete it", async () => {
   expect(screen.getByRole("textbox")).toHaveValue("");
   expect(screen.getByRole("button", { name: "หย่อนลงกล่อง" })).toBeEnabled();
 });
+
+test("lets the person write again, with nothing kept from the last message", async () => {
+  write("ขอที่จอดรถ");
+  fireEvent.click(screen.getByRole("radio", { name: "เรื่องอื่น" }));
+  fireEvent.change(screen.getByLabelText(/หัวข้อ/), {
+    target: { value: "ที่จอดรถ" },
+  });
+  press("หย่อนลงกล่อง");
+
+  for (const message of ["ขอปลั๊กเพิ่ม", "ขอน้ำดื่มเพิ่ม"]) {
+    fireEvent.click(await screen.findByRole("button", { name: "เขียนอีกเรื่อง" }));
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(screen.getByRole("radio", { name: "เรื่องอื่น" })).not.toBeChecked();
+    write(message);
+    press("หย่อนลงกล่อง");
+  }
+  await screen.findByRole("heading", { name: "ถึงกล่องแล้ว" });
+
+  expect(new Set(sentIds()).size).toBe(3);
+  expect(vi.mocked(submitFeedback).mock.calls[2]?.[0]).toEqual({
+    pass,
+    id: expect.any(String),
+    message: "ขอน้ำดื่มเพิ่ม",
+    category: undefined,
+    topic: undefined,
+  });
+});
