@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                       |
-| ------------------- | -------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs and the Staff list              |
-| Mental Health Admin | `/care/admin`                                                  |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list |
+| Role                | Can open                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the Staff list |
+| Mental Health Admin | `/care/admin`                                                   |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list  |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 

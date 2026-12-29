@@ -39,10 +39,14 @@ export function weekOf(date: string) {
   return `${edge(0)} – ${edge(6)}`;
 }
 
+/** Today in Thailand: "2027-01-11" */
+export function today() {
+  return plainDay.format(new Date());
+}
+
 /** "วันนี้ 09.12 น." or "11 ม.ค. 09.12 น." */
 export function moment(time: string) {
   const at = new Date(time);
   const day = plainDay.format(at);
-  const today = plainDay.format(new Date());
-  return `${day === today ? "วันนี้" : shortDay(day)} ${clockFormat.format(at).replace(":", ".")} น.`;
+  return `${day === today() ? "วันนี้" : shortDay(day)} ${clockFormat.format(at).replace(":", ".")} น.`;
 }

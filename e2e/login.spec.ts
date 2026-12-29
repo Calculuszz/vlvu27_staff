@@ -30,6 +30,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/admin/roles",
     "/buddy/admin/pairs",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(
@@ -67,6 +68,7 @@ test("Staff without a role see no admin page", async ({ page, context }) => {
   for (const path of [
     "/admin/roles",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
     "/care/admin/surveys",
   ]) {
     await page.goto(path);
