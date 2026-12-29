@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DeskClock } from "./clock";
 
 const SECONDS = 30;
 
@@ -24,14 +25,12 @@ export function QuestionTimer({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mb-1 text-sm leading-[22px]">
-      <div className="flex justify-between gap-4">
+      <div className="flex items-end justify-between gap-4">
         <p className="text-ink-muted">{children}</p>
-        <p
-          role="timer"
-          className={`shrink-0 font-bold tabular-nums ${left <= 10 ? "text-danger" : ""}`}
-        >
-          {left} วินาที
-        </p>
+        <div role="timer" className="shrink-0">
+          <span className="sr-only">{left} วินาที</span>
+          <DeskClock seconds={left} />
+        </div>
       </div>
       {/* Always here, so screen readers notice when the text appears. */}
       <div role="status">
