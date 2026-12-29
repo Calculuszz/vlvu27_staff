@@ -65,9 +65,9 @@ erDiagram
     uuid staff_id PK
     text alias UK
     text hint
-    text[] favourite_foods
     text expectation
     date birthday
+    bytea photo "a JPEG"
     timestamptz updated_at
   }
   messages {
@@ -161,6 +161,12 @@ erDiagram
 HR decided that everyone has both, so everyone is in two pairs: the buddy in one, the budder in the other. The unique index on active rows is therefore on `(staff_id, role)`, and `private.my_pair_id(role)` and `private.my_partner(role)` take the role that the signed-in person has in the pair. Pages for Staff need a way to switch between the two.
 
 `my_partner()` returns a Staff ID. Never send it to the browser before the reveal.
+
+### Aliases
+
+An alias stands in for the real name until the reveal. `private.alias_of(staff_id)` returns it, or null for someone who has not chosen one. Ask every time instead of keeping a copy, because an alias can change.
+
+Two aliases are the same when `private.alias_key()` returns the same for both, so "Mango", "mango" and "man go" cannot all be taken. Rude words are in `private.blocked_words`; add a row there to refuse another one. The favorite foods stay in `private.staff`, because HR can fill those in too.
 
 ### Changing a Pair
 
