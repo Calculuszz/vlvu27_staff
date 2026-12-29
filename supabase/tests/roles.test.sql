@@ -44,7 +44,8 @@ create function pg_temp.pairing() returns text[] language sql as $$
   select array['change_pair', 'end_pair', 'import_pairs', 'list_pairs', 'pair_impact', 'set_pair'];
 $$;
 create function pg_temp.buddy() returns text[] language sql as $$
-  select array['cancel_announcement', 'delete_announcement', 'list_announcements_admin', 'save_announcement'];
+  select array['cancel_announcement', 'count_waiting_reports', 'delete_announcement', 'list_announcements_admin',
+    'list_reports', 'open_report_sender', 'review_report', 'save_announcement'];
 $$;
 create function pg_temp.missions() returns text[] language sql as $$
   select array['close_mission', 'list_missions_admin', 'save_mission'];
