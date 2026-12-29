@@ -9,12 +9,11 @@ import { listClips } from "@/lib/clips/data";
 import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import { logger } from "@/lib/logger";
-import { partnerRole } from "@/lib/messages/schema";
 import { starterOf } from "@/lib/messages/starters";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import { missionsHref } from "@/lib/missions/mine";
 import { listPartners } from "@/lib/partner/data";
-import type { PartnerProfile } from "@/lib/partner/schema";
+import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
@@ -69,11 +68,12 @@ const noMissionKnown = (
 
 async function Mission({
   alias,
-  partner: { pair_id: chat, alias: partnerAlias, my_role },
+  partner,
 }: {
   alias: string;
   partner: PartnerProfile;
 }) {
+  const chat = partner.pair_id;
   const open = (await listMyMissions(chat)).filter((one) => one.open);
   const mission = open.find(({ kind }) => kind === "weekly") ?? open[0];
   if (!mission) {
@@ -107,7 +107,7 @@ async function Mission({
         title: special ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${mission.weekNo}`,
         me: { letter: initial(alias), on: mission.byMe },
         partner: {
-          letter: initial(partnerAlias ?? partnerRole(my_role)),
+          letter: initial(calledPartner(partner)),
           on: mission.byPartner,
         },
       }}

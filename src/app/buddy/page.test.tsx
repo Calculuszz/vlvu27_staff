@@ -141,6 +141,17 @@ test("shows the partner, the mission, the ways on and the latest news", async ()
   expect(screen.getByText(/^สัปดาห์ 4/)).toHaveTextContent("ยังไม่เปิด");
 });
 
+test("a partner without an alias goes by their nickname after the reveal", async () => {
+  vi.mocked(listPartners).mockResolvedValue([
+    { ...partner, alias: null, nickname: "จูน" },
+  ]);
+  await open();
+  expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent(/^น.*จจูน.*จูน/);
+  vi.mocked(listPartners).mockResolvedValue([{ ...partner, alias: null }]);
+  await open();
+  expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent("Buddy ของคุณ");
+});
+
 test("says how many letters were not opened yet", async () => {
   const letter = { is_open: false, status: "shown" } as Envelope;
   vi.mocked(listLetters).mockResolvedValue([

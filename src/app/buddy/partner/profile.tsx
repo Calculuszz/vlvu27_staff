@@ -5,7 +5,7 @@ import { heart, PixelArt, smallHeart } from "@/components/pixel-art";
 import { Polaroid } from "@/components/polaroid";
 import { mainButton, plainButton, sticker, Tag } from "@/components/ui";
 import { partnerRole } from "@/lib/messages/schema";
-import type { PartnerProfile } from "@/lib/partner/schema";
+import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 
 const day = (options: Intl.DateTimeFormatOptions, date: Date) =>
@@ -49,10 +49,9 @@ export function Profile({
   /** Whether the visitor has two partners, so the page has to say which. */
   several: boolean;
 }) {
-  const { alias, hint, locked, nickname, reveal_at } = partner;
+  const { hint, locked, nickname, reveal_at } = partner;
   const role = partnerRole(partner.my_role);
-  // Someone who never came has no alias, also after the reveal.
-  const name = alias ?? nickname ?? role;
+  const name = calledPartner(partner);
   const foods = partner.favorite_foods?.split(/, */).filter(Boolean) ?? [];
   const isLocked = (field: string) => locked.includes(field);
   const secretName = isLocked("nickname");
@@ -155,7 +154,7 @@ export function Profile({
             </dl>
             {secretName && (
               <dl className="flex min-h-11 items-center gap-2 bg-[#efe3ee] px-[18px] py-1 text-[15px] leading-7 font-semibold max-[350px]:px-3">
-                <dt className="flex shrink-0 gap-2">
+                <dt className="flex shrink-0 items-center gap-2">
                   <Image src="/icons/lock.svg" alt="" width={20} height={20} />
                   ชื่อเล่น
                 </dt>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partnerRole } from "@/lib/messages/schema";
 
 const text = z.string().nullable();
 
@@ -38,3 +39,7 @@ export const partnerProfile = z.object({
 });
 
 export type PartnerProfile = z.infer<typeof partnerProfile>;
+
+/** Someone who never came has no alias, also after the reveal. */
+export const calledPartner = ({ alias, nickname, my_role }: PartnerProfile) =>
+  alias ?? nickname ?? partnerRole(my_role);
