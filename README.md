@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles and the chat work. Its home, letters, missions and leaderboard are not built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat and the missions work. Its home, letters and leaderboard are not built yet.
 
 ## Tech Stack
 

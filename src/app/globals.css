@@ -89,6 +89,25 @@
     }
   }
 
+  /* A mission is done. Only use these with motion-safe. */
+  --animate-reel: reel 2.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+  --animate-land: land 0.5s ease-out;
+  @keyframes reel {
+    to {
+      rotate: -720deg;
+    }
+  }
+  @keyframes land {
+    from {
+      scale: 0.6;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.12;
+      opacity: 1;
+    }
+  }
+
   --radius-paper: 4px;
   --radius-control: 12px;
   --radius-card: 18px;

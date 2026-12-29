@@ -160,6 +160,27 @@ const answers = {
       budder_id: "2",
     },
   ],
+  my_missions: () =>
+    [
+      { title: "A mission for this week", confirmed_by_partner: true },
+      { title: `A special one ${"a".repeat(60)}`, kind: "special" },
+      { title: "One that closed", week_no: 2, status: "closed" },
+    ].map((more, n) => ({
+      id: `20000000-0000-4000-8000-00000000000${n + 1}`,
+      details: `1. Meet up\n2. https://example.com/${"a".repeat(200)}`,
+      kind: "weekly",
+      week_no: more.kind === "special" ? null : 3,
+      starts_on: "2027-01-11",
+      ends_on: "2027-01-17",
+      status: "open",
+      confirmed_by_me: false,
+      confirmed_by_partner: false,
+      done: false,
+      points: more.kind === "special" ? 20 : 10,
+      streak_points: 0,
+      ...more,
+    })),
+  next_mission: () => [{ week_no: 4, starts_on: "2027-01-18" }],
   pair_impact: () => ({ messages: 48, letters: 0, missions: 0, points: 25 }),
   list_missions_admin: () =>
     ["open", "scheduled", "draft", "closed"].map((status, index) => ({
