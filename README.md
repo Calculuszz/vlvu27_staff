@@ -329,5 +329,6 @@ Anonymous answers must stay anonymous, including in the database and logs. Pleas
 - Requests to talk to HR name the person. Never link one to a Mood Check answer or an anonymous message, not even by saying which page the person came from.
 - Questions about data (`/care/data-questions`) keep the account, only to bring the answer back. Admins never see it. Never store which page the person came from.
 - The notice above each form (`src/app/care/privacy.tsx`) says what is kept, who sees it and for how long. Change it together with the code it describes, and have HR approve the text.
+- A page that sends something without a name belongs in `anonymousForms` in `src/proxy.ts`. Checking the session there would make Supabase log the person next to what they send.
 - Keep Sentry limited to errors and stack traces. The settings are in `src/lib/sentry-options.ts`.
 - Never commit `.env.local` or any secret key.

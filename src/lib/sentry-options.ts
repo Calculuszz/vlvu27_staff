@@ -20,6 +20,8 @@ export const sentryOptions = {
   },
   beforeSend(event: ErrorEvent) {
     delete event.user;
+    // What a function was called with when it failed in the browser.
+    delete event.extra;
     if (event.request) {
       event.request = { method: event.request.method };
     }

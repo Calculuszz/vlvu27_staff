@@ -9,6 +9,7 @@ How the tables of both systems fit together. The Staff list, the pairs, the miss
 - Functions use `private.my_staff_id()` to find out who that is. They never take a person from the page, or a pair. The chat is the exception: it takes the pair and checks it, because an open page would otherwise send to a new partner after a change.
 - Buddy–Budder tables refer to `private.staff`, not to `auth.users`, so people can be paired before they first sign in.
 - Anonymous answers never refer to either one, and never hold a time.
+- Anonymous rows never show the order they came in, which could be laid next to `auth.sessions`. Whatever adds one deletes the others and inserts them all again with one `insert … order by random()`. Updating each row is not enough, because it stays on its page.
 
 ## Staff and Roles
 
