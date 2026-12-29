@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 const path = "/buddy/admin/participation";
@@ -24,7 +24,7 @@ test("only the table scrolls sideways, and nothing is hard to reach", async ({
   expect(await table.evaluate((all) => all.scrollWidth > all.clientWidth)).toBe(
     true,
   );
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 
   await page.getByRole("button", { name: "ดูรายชื่อ" }).click();

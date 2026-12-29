@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 test.beforeEach(({ context }) => signIn(context, "staff"));
@@ -27,7 +27,7 @@ for (const { path, heading } of pages) {
       page.getByRole("heading", { name: heading }).first(),
     ).toBeVisible();
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = await findViolations(page);
     expect(violations).toEqual([]);
   });
 }
@@ -120,7 +120,7 @@ test("a link opens by itself once the connection is back", async ({
   await expect(
     page.getByRole("heading", { name: "อินเทอร์เน็ตหลุด" }),
   ).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 
   await context.setOffline(false);
@@ -135,7 +135,7 @@ test("Mental Health page loads without accessibility violations", async ({
     page.getByRole("heading", { name: "เล่าได้ทุกเรื่อง" }),
   ).toBeVisible();
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 });
 
@@ -186,7 +186,7 @@ test.describe("with a pair", () => {
         );
         expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
       }
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const violations = await findViolations(page);
       expect(violations).toEqual([]);
     });
   }
@@ -214,7 +214,7 @@ test.describe("with a pair", () => {
         );
         expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
       }
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const violations = await findViolations(page);
       expect(violations).toEqual([]);
     });
   }
@@ -243,7 +243,7 @@ test.describe("with a pair", () => {
 
     await again.getByRole("link", { name: "กลับไปที่จดหมายลับ" }).click();
     await expect(again.getByRole("dialog")).toBeVisible();
-    const { violations } = await new AxeBuilder({ page: again }).analyze();
+    const violations = await findViolations(again);
     expect(violations).toEqual([]);
     await again.getByRole("button", { name: "เก็บไว้เขียนต่อ" }).click();
     await expect(again).toHaveURL(/\/letters$/);
@@ -293,7 +293,7 @@ for (const { user, path, heading } of [
       );
       expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
     }
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = await findViolations(page);
     expect(violations).toEqual([]);
   });
 }

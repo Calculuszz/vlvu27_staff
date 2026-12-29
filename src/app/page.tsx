@@ -8,6 +8,7 @@ import { Leaving } from "@/components/leaving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { arrow, Paper } from "@/components/ui";
+import { getMyAlias } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
 import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
@@ -20,6 +21,7 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
+import { SystemLink } from "./system-link";
 
 /** Nothing here waits for this, because the page itself shows nothing private. */
 async function OnlyStaff() {
@@ -60,6 +62,12 @@ async function ChatTag() {
   return <Tag className="surface-slip-lilac">แชทกับคู่เปิดแล้ว</Tag>;
 }
 
+/** Without an alias, /buddy would only pass people on to the page to choose one. */
+async function buddyAddress() {
+  const alias = await getMyAlias("/");
+  return alias ? undefined : "/buddy/setup?next=%2Fbuddy";
+}
+
 async function MoodCheckTag() {
   const survey = await getCurrentSurvey();
   if (!survey || survey === "signed-out") return null;
@@ -92,6 +100,7 @@ const object = "absolute h-auto max-w-none drop-shadow-[0_5px_4px_#3a223059]";
 /** The way into one of the two systems. Without an address it is not open yet. */
 function SystemCard({
   href,
+  better,
   name,
   about,
   tag,
@@ -99,6 +108,8 @@ function SystemCard({
   className,
 }: {
   href?: string;
+  /** See SystemLink. */
+  better?: Promise<string | undefined>;
   name: string;
   about: string;
   tag: React.ReactNode;
@@ -124,9 +135,9 @@ function SystemCard({
     </>
   );
   return href ? (
-    <Link href={href} className={card}>
+    <SystemLink href={href} better={better} className={card}>
       {content}
-    </Link>
+    </SystemLink>
   ) : (
     <div className={card}>{content}</div>
   );
@@ -208,6 +219,7 @@ export default function Home() {
               <div className="-mx-2 mt-[15.5px] flex flex-col gap-[10.5px]">
                 <SystemCard
                   href="/buddy"
+                  better={buddyAddress()}
                   name="Buddy–Budder"
                   about="คุยและทำภารกิจกับคู่"
                   tag={

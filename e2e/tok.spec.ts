@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 /** Answers in place of TikTok: the first clip plays, the others are gone. */
@@ -29,7 +29,7 @@ async function check(page: Page) {
     );
     expect(extra, `at ${width}`).toBeLessThanOrEqual(0);
   }
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 }
 

@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { findViolations } from "./accessibility";
 import { signIn } from "./session";
 
 test("the missions have no accessibility violations and fit every screen", async ({
@@ -18,11 +18,11 @@ test("the missions have no accessibility violations and fit every screen", async
     );
     expect(extra, `at ${width}`).toBeLessThanOrEqual(0);
   }
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const violations = await findViolations(page);
   expect(violations).toEqual([]);
 
   await page.getByRole("button", { name: "ปิดภารกิจ" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  const open = await new AxeBuilder({ page }).analyze();
-  expect(open.violations, "with a dialog").toEqual([]);
+  const open = await findViolations(page);
+  expect(open, "with a dialog").toEqual([]);
 });
