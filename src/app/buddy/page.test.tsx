@@ -129,7 +129,7 @@ test("shows the partner, the mission, the ways on and the latest news", async ()
   const paper = within(screen.getByRole("region", { name: "ภารกิจ" }));
   expect(paper.getByRole("heading")).toHaveTextContent(mission.title);
   expect(paper.getByText("ภารกิจสัปดาห์นี้ ถึง 17 ม.ค.")).toBeVisible();
-  expect(paper.getByText("ยังไม่ยืนยัน")).toBeVisible();
+  expect(paper.getByText("รอคุณยืนยัน")).toBeVisible();
   expect(paper.getByText("ยืนยันแล้ว")).toBeVisible();
   expect(link(/^จดหมายลับ/)).toHaveAttribute("href", "/buddy/messages/letters");
   expect(link(/^แชทกับคู่/)).toHaveAttribute(

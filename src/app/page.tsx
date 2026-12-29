@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { OfflineStrip } from "@/components/offline-strip";
 import { Part } from "@/components/part";
 import { Leaving } from "@/components/leaving";
+import { heart, smile } from "@/components/pixel-art";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { Paper } from "@/components/ui";
@@ -21,7 +22,7 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
-import { heart, smile, SystemTicket } from "./system-ticket";
+import { SystemTicket } from "./system-ticket";
 
 /** Nothing here waits for this, because the page itself shows nothing private. */
 async function OnlyStaff() {

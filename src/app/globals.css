@@ -623,11 +623,53 @@
   --press: 0.97;
   filter: drop-shadow(0 var(--lift, 3px) 4px #3a22304d);
 }
+/*
+ * Round corners cut out, a hole halfway down both sides, and teeth in between. A
+ * ticket in two parts gives each part a corner as large as the hole, and no hole.
+ */
 @utility ticket-edge {
+  --cut: calc(100% - var(--edge, 4px));
+  --teeth: ellipse var(--edge, 4px) calc(var(--tooth, 8.5px) / 2);
   mask:
-    url("/ticket/edge-left.svg") left / 30px 100% no-repeat,
-    url("/ticket/edge-right.svg") right / 30px 100% no-repeat,
-    linear-gradient(#000 0 0) center / calc(100% - 58px) 100% no-repeat;
+    radial-gradient(
+      circle at var(--edge, 4px) 0,
+      #0000 var(--top, var(--corner, 14px)),
+      #000 calc(var(--top, var(--corner, 14px)) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--cut) 0,
+      #0000 var(--top, var(--corner, 14px)),
+      #000 calc(var(--top, var(--corner, 14px)) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--edge, 4px) 100%,
+      #0000 var(--end, var(--corner, 14px)),
+      #000 calc(var(--end, var(--corner, 14px)) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--cut) 100%,
+      #0000 var(--end, var(--corner, 14px)),
+      #000 calc(var(--end, var(--corner, 14px)) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--edge, 4px) 50%,
+      #0000 var(--hole, 15px),
+      #000 calc(var(--hole, 15px) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--cut) 50%,
+      #0000 var(--hole, 15px),
+      #000 calc(var(--hole, 15px) + 0.5px)
+    ),
+    radial-gradient(var(--teeth) at 100% 50%, #000 94%, #0000) left /
+      var(--edge, 4px) var(--tooth, 8.5px) no-repeat round,
+    radial-gradient(var(--teeth) at 0 50%, #000 94%, #0000) right /
+      var(--edge, 4px) var(--tooth, 8.5px) no-repeat round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--edge, 4px) + 1px)
+      100% no-repeat;
+  mask-composite:
+    intersect, intersect, intersect, intersect, intersect, intersect, add, add,
+    add;
 }
 @utility creased {
   background-image: url("/ticket/crease.webp");

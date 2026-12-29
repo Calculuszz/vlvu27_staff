@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
 import { saveFoods } from "@/app/profile/foods/actions";
 import { type Foods, FoodsField, withTyped } from "@/components/foods-field";
+import { PixelArt, stepDone, stepLeft } from "@/components/pixel-art";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
 import { Field, quietButton } from "@/components/ui";
@@ -33,42 +33,7 @@ const empty: BuddyProfile = {
   photo: null,
 };
 
-type Staff = {
-  nickname: string | null;
-  full_name: string | null;
-  faculty: string | null;
-  year: number | null;
-  department: string | null;
-};
-
-/** What HR has already filled in, so nobody has to type it again. */
-function FromHr({ staff }: { staff: Staff }) {
-  const facts = [
-    ["ชื่อ", staff.full_name ?? staff.nickname],
-    ["คณะ", staff.faculty],
-    ["ชั้นปี", staff.year],
-    ["ฝ่าย", staff.department],
-  ];
-  return (
-    <section aria-labelledby="from-hr" className="mt-[14.8px]">
-      <h2
-        id="from-hr"
-        className="flex items-center gap-[7.8px] leading-6 font-bold"
-      >
-        <Image src="/icons/check.svg" alt="" width={20} height={20} />
-        HR มีข้อมูลเหล่านี้แล้ว
-      </h2>
-      <dl className="mt-[5.4px] grid grid-cols-2 gap-x-4 gap-y-[7.4px]">
-        {facts.map(([name, value]) => (
-          <div key={name} className="min-w-0">
-            <dt className="text-sm leading-[22px] text-ink-muted">{name}</dt>
-            <dd className="font-semibold wrap-anywhere">{value ?? "ยังไม่มี"}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
+type Staff = { nickname: string | null; full_name: string | null };
 
 /** Handwriting on ruled lines, with its label on top. */
 function Writing({
@@ -212,8 +177,17 @@ export function SetupForm({
   return (
     <>
       <form noValidate onSubmit={save} className="flex flex-1 flex-col">
-        <p className="-mt-[13.8px] text-sm leading-[22px] text-ink-muted">
+        <p className="-mt-[13.8px] flex items-center gap-2.5 text-sm leading-[22px] text-ink-muted">
           หน้า {page} จาก {titles.length}
+          <span aria-hidden className="flex gap-2">
+            {titles.map((title, index) => (
+              <PixelArt
+                key={title}
+                {...(index < page ? stepDone : stepLeft)}
+                side={3}
+              />
+            ))}
+          </span>
         </p>
         <h1
           ref={heading}
@@ -227,12 +201,12 @@ export function SetupForm({
           <>
             <PhotoPicker
               photo={profile.photo}
-              caption={profile.alias}
+              alias={profile.alias}
               disabled={saving}
               onChange={(photo) => change({ photo })}
               onStuck={setPhotoStuck}
             />
-            <div ref={aliasBox} className="mt-[18px] flex">
+            <div ref={aliasBox} className="mt-3.5 flex">
               <Field
                 label="ชื่อในวงการ"
                 placeholder="เช่น นักซิ่งสะพานลอย"
@@ -253,7 +227,6 @@ export function SetupForm({
                 }}
               />
             </div>
-            <FromHr staff={staff} />
           </>
         )}
 

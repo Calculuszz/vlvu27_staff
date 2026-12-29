@@ -1,53 +1,6 @@
+import { PixelArt, type Pixels } from "@/components/pixel-art";
 import { arrow } from "@/components/ui";
 import { SystemLink } from "./system-link";
-
-type Pixels = { color: string; left: number; art: string[] };
-
-export const heart: Pixels = {
-  color: "#d9553e",
-  left: 16,
-  art: [".##.##.", "#..#..#", "#.....#", ".#...#.", "..#.#..", "...#..."],
-};
-export const smile: Pixels = {
-  color: "#2f7f7a",
-  left: 16,
-  art: [
-    "..#...#..",
-    "..#...#..",
-    ".........",
-    "#.......#",
-    ".#.....#.",
-    "..#####..",
-  ],
-};
-
-const side = 10;
-
-function PixelArt({ color, left, art }: Pixels) {
-  return (
-    <svg
-      aria-hidden
-      fill={color}
-      className="absolute top-2 h-[60px] w-[90px] origin-top-left stroke-[#fffbef] max-[350px]:scale-75"
-      style={{ left }}
-    >
-      {art.flatMap((row, y) =>
-        [...row].map(
-          (pixel, x) =>
-            pixel === "#" && (
-              <rect
-                key={`${x} ${y}`}
-                x={x * side}
-                y={y * side}
-                width={side}
-                height={side}
-              />
-            ),
-        ),
-      )}
-    </svg>
-  );
-}
 
 /** The way into one of the two systems: a ticket with a picture on it. */
 export function SystemTicket({
@@ -85,7 +38,10 @@ export function SystemTicket({
         <span
           className={`relative w-[122px] shrink-0 overflow-hidden creased max-[350px]:w-[92px] ${frame}`}
         >
-          <PixelArt {...pixels} />
+          <PixelArt
+            {...pixels}
+            className="absolute top-2 left-4 origin-top-left stroke-[#fffbef] max-[350px]:scale-75"
+          />
           {picture}
         </span>
         <span className="flex min-w-0 flex-1 flex-col pt-[11px] pr-1 pb-2 pl-3.5 max-[350px]:pl-2.5">

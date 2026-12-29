@@ -9,11 +9,13 @@ import { listClips } from "@/lib/clips/data";
 import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import { logger } from "@/lib/logger";
+import { partnerRole } from "@/lib/messages/schema";
 import { starterOf } from "@/lib/messages/starters";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import { missionsHref } from "@/lib/missions/mine";
 import { listPartners } from "@/lib/partner/data";
 import type { PartnerProfile } from "@/lib/partner/schema";
+import { initial } from "@/lib/staff/initial";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
 import { ReportReminder } from "./admin/reports/reminder";
@@ -40,7 +42,7 @@ const Reminder = () => (
 
 const loadingMission = (
   <MissionPaper
-    cassette={{ title: "", me: true, partner: true }}
+    tape={{ title: "" }}
     label="ภารกิจสัปดาห์นี้"
     title={<Bar className="mx-auto h-[26px] w-[220px] translate-y-[5px]" />}
     button={{ href: "/buddy/missions", label: "ไปที่ภารกิจ" }}
@@ -56,7 +58,7 @@ const loadingMission = (
 
 const noMissionKnown = (
   <MissionPaper
-    cassette={{ title: "" }}
+    tape={{ title: "" }}
     label="ภารกิจสัปดาห์นี้"
     title={unknown}
     button={{ href: "/buddy/missions", label: "ไปที่ภารกิจ" }}
@@ -65,14 +67,20 @@ const noMissionKnown = (
   </MissionPaper>
 );
 
-async function Mission({ chat }: { chat: string }) {
+async function Mission({
+  alias,
+  partner: { pair_id: chat, alias: partnerAlias, my_role },
+}: {
+  alias: string;
+  partner: PartnerProfile;
+}) {
   const open = (await listMyMissions(chat)).filter((one) => one.open);
   const mission = open.find(({ kind }) => kind === "weekly") ?? open[0];
   if (!mission) {
     const next = await getNextMission();
     return (
       <MissionPaper
-        cassette={{ title: next ? `สัปดาห์ที่ ${next.weekNo}` : "เร็ว ๆ นี้" }}
+        tape={{ title: next ? `สัปดาห์ที่ ${next.weekNo}` : "เร็ว ๆ นี้" }}
         label="ตอนนี้ยังไม่ต้องทำอะไร"
         title={
           next
@@ -93,13 +101,15 @@ async function Mission({ chat }: { chat: string }) {
     );
   }
   const special = mission.kind === "special";
-  const status = (confirmed: boolean) => (confirmed ? "ยืนยันแล้ว" : "ยังไม่ยืนยัน");
   return (
     <MissionPaper
-      cassette={{
+      tape={{
         title: special ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${mission.weekNo}`,
-        me: mission.byMe,
-        partner: mission.byPartner,
+        me: { letter: initial(alias), on: mission.byMe },
+        partner: {
+          letter: initial(partnerAlias ?? partnerRole(my_role)),
+          on: mission.byPartner,
+        },
       }}
       label={`${special ? "ภารกิจพิเศษ" : "ภารกิจสัปดาห์นี้"} ${
         mission.done ? "สำเร็จแล้ว" : `ถึง ${shortDay(mission.endsOn)}`
@@ -111,10 +121,10 @@ async function Mission({ chat }: { chat: string }) {
       }}
     >
       <Confirmed who="me" confirmed={mission.byMe}>
-        {status(mission.byMe)}
+        {mission.byMe ? "ยืนยันแล้ว" : "รอคุณยืนยัน"}
       </Confirmed>
       <Confirmed who="partner" confirmed={mission.byPartner}>
-        {status(mission.byPartner)}
+        {mission.byPartner ? "ยืนยันแล้ว" : "รอคู่ยืนยัน"}
       </Confirmed>
     </MissionPaper>
   );
@@ -306,9 +316,12 @@ export async function Home({
         name={partner ? undefined : unknown}
       />
       <Reminder />
-      {chat ? (
+      {partner ? (
         <Suspense fallback={loadingMission}>
-          <Part load={() => Mission({ chat })} failed={noMissionKnown} />
+          <Part
+            load={() => Mission({ alias, partner })}
+            failed={noMissionKnown}
+          />
         </Suspense>
       ) : (
         noMissionKnown

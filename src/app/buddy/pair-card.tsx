@@ -42,7 +42,7 @@ export function PairCard({
   return (
     <Link
       href={`/buddy/partner${partner ? (`?as=${partner.my_role}` as const) : ""}`}
-      className="relative -mt-4 block min-h-[142px] pt-[22.8px] pl-[188px]"
+      className="relative -mt-4 block min-h-[142px] pt-[22.8px] pb-4 pl-[188px]"
     >
       <span className="absolute top-3 -left-2 -rotate-6">
         {alias ? (
@@ -83,9 +83,9 @@ export function PairCard({
       <b className="line-clamp-2 min-h-[30px] text-xl leading-[30px] wrap-anywhere">
         {name}
       </b>
-      <span className="flex h-7 items-center justify-between">
+      <span className="flex h-7 items-center justify-between whitespace-nowrap">
         ดูโปรไฟล์คู่
-        <span className="translate-y-[5px]">{arrow}</span>
+        <span className="translate-y-[5px] max-[350px]:hidden">{arrow}</span>
       </span>
     </Link>
   );

@@ -13,6 +13,7 @@ import {
 import { scenePaper } from "@/components/scene";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
+import { ConfirmTicket } from "@/components/ticket";
 import { ErrorText, mainButton, quietButton, sticker } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
 import {
@@ -25,13 +26,15 @@ import {
 import { signedOut } from "@/lib/staff/messages";
 import { shortDay } from "@/lib/support/days";
 import { confirmMission, unconfirmMission } from "./actions";
-import { CassetteOnPaper } from "./parts";
+import { TapeOnPaper } from "./parts";
 
 type MissionProps = {
   mission: MyMission;
   state: MissionState;
   /** The ID of the pair. Missing while the visitor has none. */
   chat?: string;
+  /** The letters of the visitor and the partner, for the tape. */
+  letters: { me: string; partner: string };
 };
 
 /** What a screen reader hears when the state changes on an open page. */
@@ -43,22 +46,6 @@ const news: Partial<Record<MissionState, string>> = {
   missed: "ภารกิจนี้หมดเวลาแล้ว",
 };
 
-const Person = ({
-  name,
-  className,
-  children,
-}: {
-  name: string;
-  className: string;
-  children: React.ReactNode;
-}) => (
-  <p
-    className={`absolute top-0 w-[41%] -translate-x-1/2 text-center text-[15px] leading-[24.5px] ${className}`}
-  >
-    <b className="block text-base leading-[26px]">{name}</b> {children}
-  </p>
-);
-
 function Done({
   mission: { points, streakPoints },
   isNew,
@@ -67,7 +54,7 @@ function Done({
   isNew: boolean;
 }) {
   return (
-    <div className="-mx-2.5 mt-[7px] flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
+    <div className="-mx-2.5 mt-3 flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
       <Image
         src="/star.png"
         alt=""
@@ -143,7 +130,7 @@ function Steps({ details }: { details: string }) {
   );
 }
 
-function MissionView({ mission, state, chat }: MissionProps) {
+function MissionView({ mission, state, chat, letters }: MissionProps) {
   const router = useRouter();
   const [busy, startWork] = useTransition();
   const [problem, setProblem] = useState<string>();
@@ -179,7 +166,8 @@ function MissionView({ mission, state, chat }: MissionProps) {
     });
   };
 
-  const notYet = state === "missed" ? "ไม่ได้ยืนยัน" : "ยังไม่ยืนยัน";
+  const { byMe, byPartner } = mission;
+  const late = state === "missed" && "ไม่ได้ยืนยัน";
   const total = mission.points + mission.streakPoints;
   const errorText = problem && problem !== signedOut && (
     <div role="alert" className="mt-2 flex justify-center">
@@ -199,34 +187,30 @@ function MissionView({ mission, state, chat }: MissionProps) {
       >
         {mission.title}
       </h1>
-      <div className="mt-[11px]">
-        <CassetteOnPaper
+      <div className="mt-2.5">
+        <TapeOnPaper
           title={mission.title}
-          me={mission.byMe}
-          partner={mission.byPartner}
+          me={{ letter: letters.me, on: byMe }}
+          partner={{ letter: letters.partner, on: byPartner }}
           playing={changed && state === "done"}
-          className="w-[91.2%]"
-          strip="top-[50px] h-[167px]"
         />
-        <div className="relative mx-auto mt-2.5 h-[49px] w-[91.2%] max-w-[380px]">
-          <Person name="คุณ" className="left-[29.2%]">
-            {mission.byMe ? "ยืนยันแล้ว" : notYet}
-          </Person>
-          <Person name="คู่ของคุณ" className="left-[70.8%]">
-            {state === "unpaired"
-              ? "รอจับคู่"
-              : mission.byPartner
-                ? "ยืนยันแล้ว"
-                : notYet}
-          </Person>
-        </div>
       </div>
+      <ul className="-mx-1 mt-3 grid grid-cols-2 gap-2.5 max-[380px]:gap-1.5">
+        <ConfirmTicket who="me" on={byMe}>
+          {byMe ? "ยืนยันแล้ว" : late || "รอคุณยืนยัน"}
+        </ConfirmTicket>
+        <ConfirmTicket who="partner" on={byPartner}>
+          {byPartner
+            ? "ยืนยันแล้ว"
+            : late || (state === "unpaired" ? "รอจับคู่" : "รอคู่ยืนยัน")}
+        </ConfirmTicket>
+      </ul>
       <p role="status" className="sr-only">
         {changed && news[state]}
       </p>
 
       {(state === "todo" || state === "my-turn") && (
-        <div className="mt-[17px] mb-[22px] flex flex-col">
+        <div className="mt-4 mb-[22px] flex flex-col">
           <div className="-mx-1.5">
             <SendButton
               type="button"
@@ -245,7 +229,7 @@ function MissionView({ mission, state, chat }: MissionProps) {
         </div>
       )}
       {state === "waiting" && (
-        <div className="mt-[18px] mb-[18px] flex flex-col">
+        <div className="mt-4 mb-[18px] flex flex-col">
           <p className="text-center">คุณยืนยันแล้ว เหลือคู่ของคุณอีกคน</p>
           <Link
             href={`/buddy/messages?chat=${chat}`}

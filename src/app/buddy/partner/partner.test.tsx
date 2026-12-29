@@ -50,7 +50,7 @@ test("before the reveal, what is secret says when it opens", () => {
   expect(screen.getByText("คู่ของคุณ")).toBeVisible();
   for (const name of ["ฝ่าย", "คณะ", "ชั้นปี", "ภาค"])
     expect(fact(name)).toBe("เปิดวันเฉลย");
-  expect(fact("ชื่อเล่น")).toBe("เปิดได้วันเฉลย");
+  expect(fact("ชื่อเล่น")).toBe("เปิดวันเฉลย");
   expect(screen.queryByText("ชื่อจริง")).toBeNull();
   expect(screen.queryByText("วันเกิด")).toBeNull();
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
@@ -63,7 +63,7 @@ test("the day of the reveal is the day in Bangkok", () => {
       several
     />,
   );
-  expect(fact("ชื่อเล่น")).toBe("เปิดได้วันเฉลย 14 กุมภาพันธ์");
+  expect(fact("ชื่อเล่น")).toBe("เปิดวันเฉลย 14 กุมภาพันธ์");
   expect(screen.getByText("Buddy ของคุณ")).toBeVisible();
 });
 

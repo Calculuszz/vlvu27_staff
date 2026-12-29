@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowScreen } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile } from "@/lib/buddy-profile/data";
@@ -29,13 +28,7 @@ async function Setup({ searchParams }: PageProps<"/buddy/setup">) {
       <SetupForm
         saved={saved}
         savedFoods={staff.favorite_foods?.split(/, */) ?? []}
-        staff={{
-          nickname: staff.nickname,
-          full_name: staff.full_name,
-          faculty: staff.faculty,
-          year: staff.year,
-          department: staff.department,
-        }}
+        staff={{ nickname: staff.nickname, full_name: staff.full_name }}
         next={next}
       />
     </BuddyPage>
@@ -48,7 +41,10 @@ export default function SetupPage(props: PageProps<"/buddy/setup">) {
       fallback={
         <BuddyPage title={title} waiting>
           <Bar className="h-8 w-56" />
-          <Polaroid size="frame" letter="" className="mt-8 -rotate-4" />
+          <div className="relative -mx-2 mt-8 h-[214px] surface-ticket">
+            <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+            <span className="absolute inset-x-6 inset-y-[15px] bg-[#fffbef]" />
+          </div>
           <Bar className="mt-10 h-12 w-full" />
           <SlowScreen />
         </BuddyPage>

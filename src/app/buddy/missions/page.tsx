@@ -5,8 +5,10 @@ import { Loading } from "@/components/state-screen";
 import { BuddyPage, plainButton } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
+import { partnerName } from "@/lib/messages/schema";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import { mainMission, missionState } from "@/lib/missions/mine";
+import { initial } from "@/lib/staff/initial";
 import { buddyTabs } from "../tabs";
 import { MissionCard } from "./card";
 import { Mission } from "./mission";
@@ -33,7 +35,7 @@ async function Missions({
   searchParams,
 }: Pick<PageProps<"/buddy/missions">, "searchParams">) {
   const { chat: wantedChat, mission: wanted } = await searchParams;
-  await requireAlias("/buddy/missions");
+  const alias = await requireAlias("/buddy/missions");
   // Everyone is in two pairs, and each does the missions for itself.
   const chats = (await listChats()).filter(({ state }) => state === "open");
   // An old link, or none. The database checks the ID again.
@@ -69,6 +71,10 @@ async function Missions({
           mission={main}
           state={state}
           chat={chat?.id}
+          letters={{
+            me: initial(alias),
+            partner: chat ? initial(partnerName(chat)) : "?",
+          }}
         />
       ) : (
         <NoMission next={next} />
