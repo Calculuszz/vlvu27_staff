@@ -21,6 +21,14 @@ const sizes = {
       "top-[8.1px] left-[8.9px] h-[110px] w-[104px] text-[36px] leading-[54px]",
     caption: "inset-x-2 top-[122px] text-[11.4px] leading-[18px]",
   },
+  /** To put a photo in, so the words in it are small. */
+  frame: {
+    width: 150,
+    paper: "h-[182.5px] w-[150px]",
+    photo:
+      "top-2.5 left-[11px] h-[135px] w-32 pb-[25px] text-[15px] leading-[22.5px]",
+    caption: "inset-x-2 top-[150px] text-sm leading-[22px]",
+  },
   large: {
     width: 178,
     paper: "h-[216px] w-[178px]",
@@ -52,7 +60,7 @@ export function Polaroid({
   caption,
   className = "",
 }: {
-  letter: string;
+  letter: React.ReactNode;
   /** The address of a picture, which covers the letter. */
   picture?: string;
   size: keyof typeof sizes;

@@ -1,15 +1,13 @@
 import { MAX_PICTURE_BYTES } from "./schema";
 
-const MAX_SIDE = 1280;
-
 /**
  * Draws a chosen picture again as a small JPEG, in base64. The new file has none
  * of what a phone writes into a photo, such as the place, the time and the
  * model, and the name of the file is never sent.
  */
-export async function redrawPicture(file: File) {
+export async function redrawPicture(file: File, maxSide = 1280) {
   const picture = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(picture.width, picture.height));
+  const scale = Math.min(1, maxSide / Math.max(picture.width, picture.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(picture.width * scale));
   canvas.height = Math.max(1, Math.round(picture.height * scale));

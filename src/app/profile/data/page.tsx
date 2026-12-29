@@ -40,6 +40,12 @@ const kinds = [
     kept: "กำลังรอระยะเวลาจาก HR",
     paper: "surface-paper-blush",
   },
+  {
+    name: "สมุดเฟรนด์ชิพ",
+    seen: "คุณกับคู่ของคุณ",
+    kept: "กำลังรอระยะเวลาจาก HR",
+    paper: "surface-paper-coral",
+  },
 ];
 
 const paper = "-mx-2.5 px-[25px]";
@@ -109,7 +115,7 @@ export default function MyDataPage() {
       </p>
       {kinds.map(({ name, seen, kept, paper: color }) => (
         <section
-          key={kept}
+          key={seen}
           className={`${paper} -mt-[3px] pt-[27px] pb-[26px] ${color}`}
         >
           <h2 className="text-[21px] leading-8 font-bold">{name}</h2>

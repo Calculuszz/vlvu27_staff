@@ -16,6 +16,7 @@ const pages = [
   { path: news(1), heading: "ประชุมสามัญ" },
   { path: news(2), heading: "Mood Check รอบใหม่เปิดแล้ว" },
   { path: news(3), heading: "นัดนี้ไม่มีแล้ว" },
+  { path: "/buddy/setup", heading: "คู่จะเรียกคุณว่าอะไร" },
   { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
 ];
 
@@ -67,6 +68,7 @@ test("no page scrolls sideways", async ({ page }) => {
       news(1),
       news(2),
       news(3),
+      "/buddy/setup",
       "/care",
       "/admin/deletion",
       "/admin/roles",

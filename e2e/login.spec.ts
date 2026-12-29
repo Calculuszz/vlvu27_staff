@@ -28,6 +28,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/care/thanks",
     "/care/admin/surveys",
     "/admin/roles",
+    "/buddy/setup",
     "/buddy/admin/announcements",
     "/buddy/admin/pairs",
     "/buddy/admin/staff",
