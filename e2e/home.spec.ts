@@ -131,6 +131,7 @@ test.describe("with a pair", () => {
   for (const path of [
     "/buddy/messages",
     "/buddy/messages/letters",
+    "/buddy/messages/letters/kept",
     "/buddy/missions",
     "/buddy/missions?mission=20000000-0000-4000-8000-000000000003",
     "/buddy",
@@ -154,6 +155,72 @@ test.describe("with a pair", () => {
       expect(violations).toEqual([]);
     });
   }
+
+  const letter = (n: number) =>
+    `/buddy/messages/letters/30000000-0000-4000-8000-00000000000${n}`;
+
+  for (const { path, name } of [
+    { path: "/buddy/messages/letters/new", name: /เขียนจดหมายลับถึง/ },
+    { path: letter(1), name: /จาก Someone/ },
+    { path: letter(2), name: /จดหมายจาก Test partner/ },
+    { path: letter(3), name: /จดหมายที่คุณส่งถึง/ },
+    { path: letter(4), name: "จดหมายลับ" },
+  ]) {
+    test(`${path} fits and has no accessibility violations`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name })).toBeAttached();
+      await page.waitForLoadState("networkidle");
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        );
+        expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+      }
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations).toEqual([]);
+    });
+  }
+
+  test("a letter of someone else is not found", async ({ page }) => {
+    await page.goto(letter(9));
+    await expect(
+      page.getByRole("heading", { name: "ปั่นมาผิดทาง" }),
+    ).toBeVisible();
+  });
+
+  test("a letter survives closing the tab, but not signing out", async ({
+    page,
+    context,
+  }) => {
+    const text = "Written before the tab closed";
+    await page.goto("/buddy/messages/letters/new");
+    await page.getByRole("textbox").fill(text);
+    await expect.poll(() => page.evaluate(() => localStorage.length)).toBe(1);
+    await page.close();
+
+    const again = await context.newPage();
+    await again.goto("/buddy/messages/letters/new");
+    await expect(again.getByRole("textbox")).toHaveValue(text);
+    await expect(again.getByText(/มีร่างที่เขียนค้างไว้/)).toBeVisible();
+
+    await again.getByRole("link", { name: "กลับไปที่จดหมายลับ" }).click();
+    await expect(again.getByRole("dialog")).toBeVisible();
+    const { violations } = await new AxeBuilder({ page: again }).analyze();
+    expect(violations).toEqual([]);
+    await again.getByRole("button", { name: "เก็บไว้เขียนต่อ" }).click();
+    await expect(again).toHaveURL(/\/letters$/);
+
+    // Back to the page that Next.js kept.
+    await again.getByRole("link", { name: "เขียนจดหมายลับ" }).click();
+    await expect(again.getByRole("textbox")).toHaveValue(text);
+
+    await again.goto("/profile");
+    await again.getByRole("button", { name: "ออกจากระบบ" }).click();
+    await expect.poll(() => again.evaluate(() => localStorage.length)).toBe(0);
+  });
 
   test("the chat starts at the last message and leads to the other chat", async ({
     page,

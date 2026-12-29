@@ -54,10 +54,10 @@ async function Missions({
         chat &&
         chats.length > 1 && (
           <PairSwitch
-            title="ดูภารกิจกับใคร"
-            page="/buddy/missions"
             chat={chat}
             chats={chats}
+            title="ดูภารกิจกับใคร"
+            page="/buddy/missions"
           />
         )
       }

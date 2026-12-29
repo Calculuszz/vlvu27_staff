@@ -86,7 +86,6 @@ erDiagram
     boolean show_real_name
     timestamptz sent_at
     timestamptz opened_at
-    boolean hidden
   }
   message_reports {
     uuid id PK
@@ -163,8 +162,8 @@ erDiagram
 - A mission is a draft, not open yet, open or closed. `private.mission_status()` works that out from its dates, and pages for Staff must only show the last two. Closing one early makes yesterday its last day.
 - Once someone has confirmed a mission, its kind and week are locked and it cannot be hidden. [VLV-116](https://linear.app/vlvu2027/issue/VLV-116) has to replace `private.mission_is_confirmed()`, which says no until then.
 - Scores are not stored. `private.pair_score()` counts them from `mission_confirmations`, and only the published ranking is kept.
-- A message is hidden when its report says so. The message itself does not change.
-- Admins reach reported messages only through `private.reports_for_me()`. The card that creates `letters` adds them to that function, and gives `message_reports.letter_id` its reference. The list, the count and the decisions then cover both.
+- A message or a letter is hidden when its report says so. The row itself does not change.
+- Admins reach reported messages and letters only through `private.reports_for_me()`, so the list, the count and the decisions cover both. For a letter, `open_report_sender()` adds the name it was signed with when that is not the alias.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.
 
 ### A Buddy and a Budder
@@ -178,6 +177,16 @@ HR decided that everyone has both, so everyone is in two pairs: the buddy in one
 An alias stands in for the real name until the reveal. `private.alias_of(staff_id)` returns it, or null for someone who has not chosen one. Ask every time instead of keeping a copy, because an alias can change.
 
 Two aliases are the same when `private.alias_key()` returns the same for both, so "Mango", "mango" and "man go" cannot all be taken. Rude words are in `private.blocked_words`; add a row there to refuse another one. The favorite foods stay in `private.staff`, because HR can fill those in too.
+
+A name for one letter follows the same rules, in `private.checked_name()`, and cannot be the alias of someone else.
+
+### Letters
+
+`my_letters()` lists the envelopes and never what is inside. `read_letter()` returns the text only once the letter is open, and never opens one itself, because Next.js may load a page before anyone looks at it. `open_letter()` does that, for the one who got it, and keeps the first time.
+
+The page makes up the ID of a letter, like that of a message, so sending the same one again saves it once. The limit of 5 a day counts for each pair and starts again at midnight in Thailand.
+
+`letters.show_real_name` is only a wish. `private.letters_for_me()` returns the real name when that is set and `private.revealed()` is true. `reveal_date()` tells the page which day to mention.
 
 ### The Reveal
 
@@ -197,7 +206,7 @@ Each pair does the missions for itself, so someone with two pairs confirms twice
 
 When someone is turned off, `my_pair_id()` is empty for both until they are turned on again or an admin changes the pair at `/buddy/admin/pairs`.
 
-Before a change, admins see what `pair_impact()` counts. It counts the messages, the missions and the points, and returns zero for the letters until the card that creates them adds its count there.
+Before a change, admins see what `pair_impact()` counts. It counts the messages, the letters, the missions and the points.
 
 ### The Ranking
 

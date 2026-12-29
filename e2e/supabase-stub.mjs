@@ -133,6 +133,30 @@ const report = (n, more) => ({
   ...more,
 });
 
+// One that waits, one that is open, one that was sent and one that is hidden.
+const letters = [
+  { signed_as: "Someone with a name", is_open: false, sent_at: at(0) },
+  {
+    signed_as: "Test partner",
+    is_open: true,
+    body: `First line\nhttps://example.com/${"a".repeat(200)}`,
+  },
+  { is_mine: true, signed_as: "Test alias", body: "Hello" },
+  { status: "hidden", is_open: true },
+].map((more, n) => ({
+  id: `30000000-0000-4000-8000-00000000000${n + 1}`,
+  pair_id: chat,
+  my_role: "buddy",
+  is_mine: false,
+  signed_as: null,
+  real_name: null,
+  sent_at: "2026-12-01T05:00:00+00:00",
+  is_open: null,
+  status: "shown",
+  body: null,
+  ...more,
+}));
+
 const answers = {
   leaderboard: () =>
     ranking.map((row, index) => ({
@@ -188,6 +212,10 @@ const answers = {
     message(2, { body: `https://example.com/${"a".repeat(200)}` }),
     message(1, { is_mine: true }),
   ],
+  my_letters: () => letters.map((letter) => ({ ...letter, body: undefined })),
+  read_letter: (_user, { letter_id }) =>
+    letters.filter(({ id }) => id === letter_id),
+  reveal_date: () => null,
   // One that is read, one long one with a story, and two that were decided.
   list_reports: () => [
     report(1, { reported_at: new Date().toISOString() }),

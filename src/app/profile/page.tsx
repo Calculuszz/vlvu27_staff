@@ -11,7 +11,7 @@ import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getSupportDuty } from "@/lib/support/desk";
-import { signOut } from "../login/actions";
+import { SignOutForm } from "./sign-out-form";
 import { SignedOut } from "./signed-out";
 
 export const metadata: Metadata = { title: "โปรไฟล์ของฉัน | Vid Luv Vid U" };
@@ -133,7 +133,7 @@ async function Profile() {
         ))}
       </ul>
 
-      <form action={signOut} className="mt-auto pt-10 pb-4">
+      <SignOutForm account={me.account} className="mt-auto pt-10 pb-4">
         <button
           type="submit"
           className={`${plainButton} min-h-[58px]! w-full gap-2`}
@@ -141,7 +141,7 @@ async function Profile() {
           <Image src="/icons/sign-out.svg" alt="" width={24} height={24} />
           ออกจากระบบ
         </button>
-      </form>
+      </SignOutForm>
     </>
   );
 }
