@@ -6,7 +6,7 @@ How the tables of both systems fit together. The Staff list and the Mental Healt
 
 - Turn on row level security, in `public` and in `private`. A database test checks both.
 - Give no direct access. Pages call functions, which check who is asking.
-- Functions use `private.my_staff_id()` to find out who that is. They never take a person or a pair from the page.
+- Functions use `private.my_staff_id()` to find out who that is. They never take a person from the page, or a pair. The chat is the exception: it takes the pair and checks it, because an open page would otherwise send to a new partner after a change.
 - Buddy–Budder tables refer to `private.staff`, not to `auth.users`, so people can be paired before they first sign in.
 - Anonymous answers never refer to either one, and never hold a time.
 
@@ -76,7 +76,6 @@ erDiagram
     uuid sender_id FK
     text body
     timestamptz sent_at
-    boolean hidden
   }
   letters {
     uuid id PK
@@ -95,6 +94,7 @@ erDiagram
     uuid letter_id FK
     uuid reporter_id FK
     text reason
+    text details
     timestamptz reported_at
     text review "hidden or cleared"
     uuid reviewed_by FK
@@ -154,7 +154,8 @@ erDiagram
 - `messages`, `letters` and `mission_confirmations` refer to `pair_members` by pair **and** person, so nobody can write in a pair they are not in.
 - A pair has at most one buddy and one budder: `pair_members` is unique on `(pair_id, role)`.
 - Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
-- `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy.
+- A message is hidden when its report says so. The message itself does not change.
+- `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.
 
 ### A Buddy and a Budder
 
@@ -174,7 +175,7 @@ Messages, letters and confirmations belong to the pair, not to the person. `chan
 
 When someone is turned off, `my_pair_id()` is empty for both until they are turned on again or an admin changes the pair at `/buddy/admin/pairs`.
 
-Before a change, admins see what `pair_impact()` counts. It returns zeros until the cards that create messages, letters and missions add their counts there.
+Before a change, admins see what `pair_impact()` counts. It counts the messages, and returns zeros for the rest until the cards that create letters and missions add their counts there.
 
 ### When Data Is Deleted
 
