@@ -71,7 +71,7 @@ select is(
       and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.system() || pg_temp.duties())
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
   'ask_data_question cancel_support_request current_survey feedback_pass list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty '
-  || 'my_sent_thanks my_support_duty my_support_request my_thanks published_changes report_message report_thanks request_support save_buddy_profile '
+  || 'my_partner_profiles my_sent_thanks my_support_duty my_support_request my_thanks published_changes report_message report_thanks request_support save_buddy_profile '
   || 'send_message send_thanks set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture',
   'every function is for admins or listed here as for all Staff'
 );

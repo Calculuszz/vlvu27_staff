@@ -148,6 +148,7 @@ erDiagram
 | `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
 | `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
+| `partner_fields`                        | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
 
 ### Rules the Tables Enforce
 
@@ -168,6 +169,12 @@ HR decided that everyone has both, so everyone is in two pairs: the buddy in one
 An alias stands in for the real name until the reveal. `private.alias_of(staff_id)` returns it, or null for someone who has not chosen one. Ask every time instead of keeping a copy, because an alias can change.
 
 Two aliases are the same when `private.alias_key()` returns the same for both, so "Mango", "mango" and "man go" cannot all be taken. Rude words are in `private.blocked_words`; add a row there to refuse another one. The favorite foods stay in `private.staff`, because HR can fill those in too.
+
+### The Reveal
+
+`public.my_partner_profiles()` returns up to two partners, one for each role, and never an ID of theirs. `private.revealed()` compares `private.project.reveal_at` with the time, and without a date it is false. `private.partner_fields` says when a partner sees the rest: `always`, `after_reveal` or `never`. The names are not in that table, so no setting can open them early.
+
+What is still secret comes back as null, with its name in `locked`. That is how the page tells it apart from what was never filled in. A pair that ended and a partner who was turned off both come back as `left`, so nobody can tell why.
 
 ### Changing a Pair
 

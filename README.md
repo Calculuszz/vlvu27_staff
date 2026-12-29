@@ -188,6 +188,21 @@ Only the two of them can read a chat. Buddy–Budder admins see how many message
 
 A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
 
+### The Reveal
+
+At `/buddy/partner`, Staff see their partner's alias, hint and favorite foods. The names and the rest stay in the database until the reveal, and nothing is revealed before there is a date. Set it, or take it away again with `null`, in the SQL editor of the Supabase dashboard. It counts at once.
+
+```sql
+insert into private.project (reveal_at) values ('2099-12-31 18:00+07')
+on conflict (only_row) do update set reveal_at = excluded.reveal_at;
+```
+
+`private.partner_fields` says when a partner sees each of the other things: `always`, `after_reveal` or `never`. HR has not decided yet, so it shows the least, and what someone expects of the project and their birthday are on `never`. The names always wait for the reveal.
+
+```sql
+update private.partner_fields set shown = 'always' where field = 'faculty';
+```
+
 ## Who Answers Requests to HR
 
 Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
