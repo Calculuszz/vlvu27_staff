@@ -160,6 +160,36 @@ test("someone with two pairs chooses, and trying again keeps the ID", async () =
   expect(first![0]).toMatchObject({ chat: other.id, body: "ดูนี่" });
 });
 
+test("another note is another message, and the old one again is not", async () => {
+  vi.mocked(sendMessage).mockRejectedValue(new Error("offline"));
+  show();
+  press("ส่งเข้าแชทของเรา");
+  for (const note of ["one", "two", "one"]) {
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: note } });
+    await act(async () => press("ส่งคลิปนี้"));
+  }
+  const ids = vi.mocked(sendMessage).mock.calls.map(([{ id }]) => id);
+  expect(ids[1]).not.toBe(ids[0]);
+  expect(ids[2]).toBe(ids[0]);
+});
+
+test("a clip that was hidden while the page was kept does not break it", async () => {
+  const { rerender } = show({ start: 2 });
+  await say("onPlayerError", { errorCode: 1001 });
+  expect(screen.getByRole("alert")).toBeVisible();
+  rerender(<Clips clips={clips.slice(0, 2)} chats={[chat]} />);
+  expect(screen.getByText("คลิปที่ 1 จาก 2")).toBeVisible();
+  // It was the other clip that did not open.
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("stays on the same clip when one before it is hidden", () => {
+  const { rerender } = show({ start: 1 });
+  rerender(<Clips clips={clips.slice(1)} chats={[chat]} />);
+  expect(screen.getByRole("heading")).toHaveTextContent("Two");
+  expect(screen.getByText("คลิปที่ 1 จาก 2")).toBeVisible();
+});
+
 test("without an open chat there is no button to send", () => {
   show({ chats: [] });
   expect(screen.queryByRole("button", { name: "ส่งเข้าแชทของเรา" })).toBeNull();

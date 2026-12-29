@@ -13,7 +13,7 @@ import { SendSheet } from "./send-sheet";
 /** How far a finger has to move sideways to turn the page. */
 const SWIPE = 50;
 
-type Failure = { why: "gone" | "stuck"; told?: boolean };
+type Failure = { clip: string; why: "gone" | "stuck"; told?: boolean };
 
 /** One clip at a time. After the last one comes the first again. */
 export function Clips({
@@ -31,27 +31,34 @@ export function Clips({
   chat?: string;
 }) {
   const router = useRouter();
-  const [index, setIndex] = useState(start);
+  /** The ID and not the place, because the list can change while this is kept. */
+  const [current, setCurrent] = useState(clips[start]?.id);
   /** Goes up to load the same clip again. */
   const [attempt, setAttempt] = useState(0);
-  const [failure, setFailure] = useState<Failure>();
+  const [failed, setFailed] = useState<Failure>();
   const [sending, setSending] = useState(false);
   const finger = useRef<{ x: number; y: number }>(undefined);
   const count = useRef<HTMLParagraphElement>(null);
   // Next.js keeps a page that someone left, and this would still be open.
   useLayoutEffect(() => () => setSending(false), []);
 
+  // Hidden since, perhaps. Then it begins again with the first one.
+  const index = Math.max(
+    clips.findIndex(({ id }) => id === current),
+    0,
+  );
   const clip = clips[index]!;
+  const failure = failed?.clip === clip.id ? failed : undefined;
   const several = clips.length > 1;
 
   function open(next: number) {
-    setIndex((next + clips.length) % clips.length);
-    setFailure(undefined);
+    setCurrent(clips[(next + clips.length) % clips.length]!.id);
+    setFailed(undefined);
   }
 
   function again() {
     setAttempt(attempt + 1);
-    setFailure(undefined);
+    setFailed(undefined);
     count.current?.focus({ preventScroll: true });
   }
 
@@ -62,11 +69,13 @@ export function Clips({
   }
 
   async function fail(why: Failure["why"]) {
-    setFailure({ why });
+    setFailed({ clip: clip.id, why });
     if (why !== "gone") return;
     const told = await reportGone(clip.id).catch(() => false);
     // Unless someone has moved on by now.
-    if (told) setFailure((now) => now && { ...now, told });
+    if (told) {
+      setFailed((now) => (now?.clip === clip.id ? { ...now, told } : now));
+    }
   }
 
   return (
