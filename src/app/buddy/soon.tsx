@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
-import { BuddyPage, Notice } from "@/components/ui";
+import { BuddyPage, Notice, quietButton } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { buddyTabs } from "./tabs";
 
@@ -15,7 +16,15 @@ export async function SoonNotice({
 }) {
   await requireAlias(page);
   return (
-    <Notice title={`${name}ยังไม่เปิด`} main={toChat}>
+    <Notice
+      title={`${name}ยังไม่เปิด`}
+      main={toChat}
+      more={
+        <Link href="/buddy/partner" className={quietButton}>
+          ดูโปรไฟล์คู่
+        </Link>
+      }
+    >
       กำลังทำอยู่ ระหว่างนี้คุยกับคู่ในแชทได้เลย
     </Notice>
   );

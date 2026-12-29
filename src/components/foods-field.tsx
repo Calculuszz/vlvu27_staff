@@ -2,17 +2,12 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { foodStrip } from "./food-strip";
 import { Field, plainButton } from "./ui";
 
 const MAX_FOODS = 5;
 /** Five of these, with commas between them, fit in the 200 that are allowed. */
 const MAX_LENGTH = 36;
-
-const strips = [
-  "bg-[url(/textures/strip-lined.png)]",
-  "bg-[url(/textures/strip-kraft.png)]",
-  "bg-[url(/textures/strip-pink.png)]",
-];
 
 /** `text` is what is in the box and has not been added yet. */
 export type Foods = { list: string[]; text: string };
@@ -94,7 +89,7 @@ export function FoodsField({
                 type="button"
                 disabled={disabled}
                 aria-label={`เอา ${food} ออก`}
-                className={`flex min-h-[45px] max-w-full items-center gap-2 bg-size-[100%_100%] py-2 pr-4 pl-[18px] text-left leading-[26px] font-semibold drop-shadow-[0_2px_2px_#3a223047] ${strips[index % strips.length]}`}
+                className={`flex min-h-[45px] max-w-full items-center gap-2 py-2 pr-4 pl-[18px] text-left ${foodStrip(index)}`}
                 onClick={() => {
                   onChange({ list: list.filter((one) => one !== food), text });
                   // The button that was pressed is gone.
