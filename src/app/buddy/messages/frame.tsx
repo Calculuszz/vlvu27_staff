@@ -9,22 +9,25 @@ const parts = [
 
 /**
  * The bar, the two parts and the menu around the chat and the letters. The page
- * is as high as the screen, and `children` scroll by themselves.
+ * is as high as the screen, and `children` scroll by themselves, unless `scrolls`.
  */
 export function MessagesFrame({
   current,
   title,
   action,
+  scrolls = false,
   children,
 }: {
   current: (typeof parts)[number]["id"];
   title: React.ReactNode;
   action?: React.ReactNode;
+  /** An ordinary page, for the letters. The chat scrolls by itself. */
+  scrolls?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <Page
-      fixed
+      fixed={!scrolls}
       title={title}
       back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
       action={action}
@@ -33,7 +36,7 @@ export function MessagesFrame({
     >
       <nav
         aria-label="ข้อความ"
-        className="flex shrink-0 gap-1 px-4 in-data-typing:hidden"
+        className={`flex shrink-0 gap-1 px-4 in-data-typing:hidden ${scrolls ? "-mx-6 -mt-[18px]" : ""}`}
       >
         {parts.map(({ id, href, label }) => (
           <Link

@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat, the missions and the home work. The letters and the leaderboard are not built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, the home, pairs, profiles, the chat, the letters and the missions work. Its leaderboard is not built yet.
 
 ## Tech Stack
 
@@ -194,6 +194,14 @@ Only the two of them can read a chat. Buddy–Budder admins see how many message
 
 A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
 
+### Secret Letters
+
+At `/buddy/messages/letters`, Staff write longer letters to their partner, at most 5 a day to each. A letter is signed with the alias or with a name made up for that letter. The partner opens the envelope by pressing it, and only then does the text leave the database. The sender is not told when it is opened.
+
+Whoever writes can tick a box to show their real name too. It has no effect until the reveal, and before that the name does not leave the database either.
+
+A letter that was not sent yet stays in the browser of the one who writes it, separately for each account, until it is sent or thrown away or the account signs out.
+
 ### The Reveal
 
 At `/buddy/partner`, Staff see their partner's alias, hint and favorite foods. The names and the rest stay in the database until the reveal, and nothing is revealed before there is a date. Set it, or take it away again with `null`, in the SQL editor of the Supabase dashboard. It counts at once.
@@ -211,9 +219,9 @@ update private.partner_fields set shown = 'always' where field = 'faculty';
 
 ## Reported Messages
 
-Buddy–Budder admins decide about reported messages at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
+Buddy–Budder admins decide about reported messages and letters at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
 
-The list does not say who sent a message. An admin can ask for the alias, never the real name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
+The list does not say who sent a message. An admin can ask for the alias, never the real name, also when a letter was signed with another name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
 
 Admins see a notice on the home page while something waits. Nothing is sent by email, and nothing is passed on to HR by the app.
 

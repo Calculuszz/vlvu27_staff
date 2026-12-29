@@ -5,6 +5,7 @@ import { Part } from "@/components/part";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { listLetters } from "@/lib/letters/data";
 import { logger } from "@/lib/logger";
 import { starterOf } from "@/lib/messages/starters";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
@@ -116,33 +117,44 @@ async function Mission({ chat }: { chat: string }) {
   );
 }
 
-const LettersRow = () => (
-  <MenuRow href="/buddy/messages/letters" picture="envelope" title="จดหมายลับ">
-    เขียนและเปิดอ่านจดหมาย
-  </MenuRow>
-);
+const aboutLetters = "เขียนและเปิดอ่านจดหมาย";
 
-const RankRow = () => (
-  <MenuRow href="/buddy/leaderboard" picture="star" title="อันดับ">
-    ดูคะแนนของคู่คุณ
-  </MenuRow>
-);
+/** Of both partners, like the page with the letters. */
+async function NewLetters() {
+  const waiting = (await listLetters()).filter(
+    ({ is_open, status }) => is_open === false && status === "shown",
+  ).length;
+  return waiting > 0 ? `มาใหม่ ${waiting} ฉบับ ยังไม่ได้เปิด` : aboutLetters;
+}
 
-function Menu({ chat, starter }: { chat?: string; starter?: string }) {
+/** The three ways on. Only their names while the page is loading. */
+function Menu({ loaded }: { loaded?: { chat?: string; starter: string } }) {
   return (
     <nav
       aria-label="ทำอะไรกับคู่ได้บ้าง"
       className="-mx-2 mt-[11.7px] flex flex-col *:not-first:-mt-0.5"
     >
-      <LettersRow />
       <MenuRow
-        href={`/buddy/messages${chat ? (`?chat=${chat}` as const) : ""}`}
+        href="/buddy/messages/letters"
+        picture="envelope"
+        title="จดหมายลับ"
+      >
+        {loaded && (
+          <Suspense>
+            <Part load={NewLetters} failed={aboutLetters} />
+          </Suspense>
+        )}
+      </MenuRow>
+      <MenuRow
+        href={`/buddy/messages${loaded?.chat ? (`?chat=${loaded.chat}` as const) : ""}`}
         picture="plane"
         title="แชทกับคู่"
       >
-        {starter && `ชวนคุย: ${starter}`}
+        {loaded && `ชวนคุย: ${loaded.starter}`}
       </MenuRow>
-      <RankRow />
+      <MenuRow href="/buddy/leaderboard" picture="star" title="อันดับ">
+        {loaded && "ดูคะแนนของคู่คุณ"}
+      </MenuRow>
     </nav>
   );
 }
@@ -185,7 +197,7 @@ async function Waiting({
   if (!partner) return <NoPartner me={me} />;
   if (partner.state === "left")
     return <PairOver me={me} chat={partner.pair_id} />;
-  return <NotJoined me={me} />;
+  return <NotJoined me={me} chat={partner.pair_id} />;
 }
 
 export async function Home({
@@ -231,7 +243,7 @@ export async function Home({
       ) : (
         noMissionKnown
       )}
-      <Menu chat={chat} starter={starterOf(today())} />
+      <Menu loaded={{ chat, starter: starterOf(today()) }} />
       {/* Together, and at the end, so that nothing moves when they appear. */}
       <Suspense>
         <section aria-label="ประกาศ" className="-mx-2 -mt-0.5">

@@ -30,7 +30,12 @@ export function Page({
   children,
 }: {
   title: React.ReactNode;
-  back: { href: string; label: string };
+  back: {
+    href: string;
+    label: string;
+    /** Can keep someone on the page, with preventDefault. */
+    onClick?: React.MouseEventHandler;
+  };
   /** A button at the end of the bar. */
   action?: React.ReactNode;
   /** A TabBar, for the systems that have one. */
@@ -51,6 +56,7 @@ export function Page({
           <Link
             href={back.href}
             aria-label={back.label}
+            onClick={back.onClick}
             className="grid size-11 place-items-center rounded-control"
           >
             <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />

@@ -3,6 +3,8 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getAnnouncements } from "@/lib/announcements/data";
 import type { Announcement } from "@/lib/announcements/schema";
+import { listLetters } from "@/lib/letters/data";
+import type { Envelope } from "@/lib/letters/schema";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import type { MyMission } from "@/lib/missions/mine";
 import { listPartners } from "@/lib/partner/data";
@@ -23,6 +25,7 @@ vi.mock("@/lib/missions/data", () => ({
   listMyMissions: vi.fn(),
   getNextMission: vi.fn(),
 }));
+vi.mock("@/lib/letters/data", () => ({ listLetters: vi.fn() }));
 vi.mock("@/lib/announcements/data", () => ({ getAnnouncements: vi.fn() }));
 vi.mock("./admin/reports/reminder", () => ({
   ReportReminder: async () => "reminder",
@@ -87,6 +90,7 @@ beforeEach(() => {
     startsOn: "2027-01-18",
   });
   vi.mocked(getAnnouncements).mockResolvedValue([news]);
+  vi.mocked(listLetters).mockResolvedValue([]);
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -121,6 +125,19 @@ test("shows the partner, the mission, the ways on and the latest news", async ()
   expect(screen.getByText(/^สัปดาห์ 4/)).toHaveTextContent("ยังไม่เปิด");
 });
 
+test("says how many letters were not opened yet", async () => {
+  const letter = { is_open: false, status: "shown" } as Envelope;
+  vi.mocked(listLetters).mockResolvedValue([
+    letter,
+    { ...letter, is_open: true },
+    // Sent by the visitor, who is not told whether it was opened.
+    { ...letter, is_open: null },
+    { ...letter, status: "reported" },
+  ]);
+  await open();
+  expect(link(/^จดหมายลับ/)).toHaveTextContent("มาใหม่ 1 ฉบับ ยังไม่ได้เปิด");
+});
+
 test("without a partner it says what HR does and what to do meanwhile", async () => {
   vi.mocked(listPartners).mockResolvedValue([]);
   await open();
@@ -135,7 +152,7 @@ test("a partner who never came gets a letter", async () => {
   await open();
   expect(link(/เขียนจดหมายทิ้งไว้/)).toHaveAttribute(
     "href",
-    "/buddy/messages/letters",
+    `/buddy/messages/letters/new?chat=${notJoined.pair_id}`,
   );
 });
 
@@ -172,6 +189,7 @@ test("without news there is no empty box", async () => {
 test("a part that fails leaves the others", async () => {
   vi.mocked(listMyMissions).mockRejectedValue(new Error("down"));
   vi.mocked(getAnnouncements).mockRejectedValue(new Error("down"));
+  vi.mocked(listLetters).mockRejectedValue(new Error("down"));
   await open();
   expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent("เจ้าหญิงเทปยืด");
   expect(screen.getByText("ตอนนี้โหลดไม่ได้")).toBeVisible();

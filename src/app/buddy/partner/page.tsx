@@ -42,7 +42,7 @@ async function Partner({
       ) : partner.state === "left" ? (
         <PairOver me={me} chat={partner.pair_id} />
       ) : (
-        <NotJoined me={me} />
+        <NotJoined me={me} chat={partner.pair_id} />
       )}
     </BuddyPage>
   );

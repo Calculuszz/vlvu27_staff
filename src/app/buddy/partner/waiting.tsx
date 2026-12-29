@@ -103,7 +103,7 @@ export function NoPartner({ me }: { me: Me }) {
   );
 }
 
-export function NotJoined({ me }: { me: Me }) {
+export function NotJoined({ me, chat }: { me: Me; chat: string }) {
   return (
     <>
       <Collage className="h-[285.3px]">
@@ -132,7 +132,7 @@ export function NotJoined({ me }: { me: Me }) {
       <div className="mt-auto pt-8 pb-2">
         <div className="-mx-3.5">
           <MenuRow
-            href="/buddy/messages/letters"
+            href={`/buddy/messages/letters/new?chat=${chat}`}
             picture="envelope"
             title="เขียนจดหมายทิ้งไว้"
           >
