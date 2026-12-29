@@ -214,7 +214,7 @@ async function Tok({ chat }: { chat?: string }) {
     <div className="-mx-2 -mt-0.5">
       <MenuRow
         href={`/buddy/tok${chat ? (`?chat=${chat}` as const) : ""}`}
-        picture="strip"
+        picture="tok"
         title={<span className="font-head font-bold">Vid Love Tok</span>}
       >
         คลิปที่ทีมเลือกมาให้ดู

@@ -33,10 +33,10 @@ function ClipCard({
   const content = (
     <>
       <Image
-        src="/photo-strip.png"
+        src="/tok.png"
         alt=""
-        width={23}
-        height={66}
+        width={45}
+        height={50}
         className={`-rotate-6 ${caption ? "" : "opacity-55"}`}
       />
       <span className="min-w-0">
