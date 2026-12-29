@@ -135,3 +135,28 @@ test.describe("with a pair", () => {
     await expect(page.getByRole("textbox")).toHaveCount(0);
   });
 });
+
+for (const { user, path, heading } of [
+  { user: "paired", path: "/buddy/partner", heading: /^A+$/ },
+  { user: "paired", path: "/buddy/partner?as=buddy", heading: /ยังไม่มา/ },
+  { user: "left", path: "/buddy/partner", heading: "กำลังหาคู่ใหม่ให้คุณ" },
+  { user: "alone", path: "/buddy/partner", heading: "ยังไม่มีคู่ของคุณ" },
+] as const) {
+  test(`${path} fits and has no accessibility violations for ${user}`, async ({
+    page,
+    context,
+  }) => {
+    await signIn(context, user);
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+  });
+}

@@ -25,6 +25,41 @@ const message = (n, more) => ({
   ...more,
 });
 
+const partner = (more) => ({
+  pair_id: chat,
+  my_role: "buddy",
+  state: "ready",
+  alias: null,
+  hint: null,
+  favorite_foods: null,
+  photo: null,
+  department: null,
+  faculty: null,
+  year: null,
+  major: null,
+  nickname: null,
+  full_name: null,
+  expectation: null,
+  birthday: null,
+  locked: [],
+  reveal_at: null,
+  ...more,
+});
+const partners = {
+  paired: [
+    partner({
+      my_role: "budder",
+      alias: "A".repeat(20),
+      hint: "x".repeat(200),
+      favorite_foods: `Tea, ${"y".repeat(36)}`,
+      locked: ["department", "faculty", "full_name", "nickname", "year"],
+      reveal_at: "2027-02-14T10:00:00+00:00",
+    }),
+    partner({ state: "not_joined" }),
+  ],
+  left: [partner({ state: "left" })],
+};
+
 const answers = {
   claim_staff: (user) => user !== "guest",
   my_support_duty: () => [],
@@ -33,7 +68,9 @@ const answers = {
     user === "guest"
       ? []
       : [{ ...person, roles: user === "admin" ? allRoles : [] }],
-  my_alias: (user) => (user === "paired" ? "Test alias" : null),
+  my_alias: (user) =>
+    ["paired", "left", "alone"].includes(user) ? "Test alias" : null,
+  my_partner_profiles: (user) => partners[user] ?? [],
   my_chats: () => [
     {
       id: chat,
