@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
@@ -31,6 +32,8 @@ export async function getMyBuddyProfile() {
 
 /** For pages that work without the photo, too. */
 export async function getMyPhoto() {
+  // Supabase compares the session's expiry with the clock.
+  await io();
   try {
     return (await getMyBuddyProfile())?.photo ?? undefined;
   } catch (error) {
