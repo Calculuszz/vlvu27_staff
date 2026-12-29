@@ -169,13 +169,20 @@ export function Chip({
 
 /** One of a few answers, each on its own strip of paper. */
 export function Choice({
+  note,
   children,
   ...input
-}: React.ComponentProps<"input"> & { checked: boolean }) {
+}: React.ComponentProps<"input"> & {
+  checked: boolean;
+  /** What choosing it does, under the name. */
+  note?: string;
+}) {
   return (
     <label
-      className={`-mx-1.5 flex min-h-[67px] cursor-pointer items-center gap-3 px-[22px] py-4 font-bold ${focusRing} ${
-        input.checked ? "surface-paper-mist" : "surface-paper"
+      className={`-mx-1.5 flex min-h-[67px] cursor-pointer gap-3 px-[22px] py-4 font-bold ${focusRing} ${note ? "min-h-[90px]! items-start" : "items-center"} ${
+        input.checked
+          ? "surface-paper-mist in-data-[system=buddy]:surface-paper-blush"
+          : "surface-paper"
       }`}
     >
       <input {...input} type="radio" className="sr-only" />
@@ -197,7 +204,14 @@ export function Choice({
           />
         )}
       </span>
-      <span className="min-w-0 wrap-anywhere">{children}</span>
+      <span className="min-w-0 leading-6 wrap-anywhere">
+        {children}
+        {note && (
+          <span className="block text-sm leading-[22px] font-medium text-ink-muted">
+            {note}
+          </span>
+        )}
+      </span>
     </label>
   );
 }

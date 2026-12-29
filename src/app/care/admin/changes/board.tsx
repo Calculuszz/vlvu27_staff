@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { TextBox } from "@/components/text-box";
 import {
   ErrorText,
   focusRing,
@@ -21,46 +22,6 @@ const checks = [
 const unchecked = checks.map(() => false);
 const blank = { id: undefined, heard: "", done: "" };
 type Draft = { id?: string; heard: string; done: string };
-
-function TextBox({
-  label,
-  error,
-  value,
-  ...input
-}: {
-  label: string;
-  error?: string;
-  value: string;
-} & React.ComponentProps<"textarea">) {
-  const id = useId();
-  const left = MAX_TEXT - value.length;
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="leading-6 font-bold">
-        {label}
-      </label>
-      <textarea
-        {...input}
-        id={id}
-        value={value}
-        maxLength={MAX_TEXT}
-        rows={3}
-        autoComplete="off"
-        aria-invalid={Boolean(error)}
-        aria-describedby={
-          error ? `${id}-error` : left <= 100 ? `${id}-left` : undefined
-        }
-        className="block field-sizing-content min-h-[124px] w-full resize-none surface-outline bg-surface px-3.5 py-[11px] outline-none placeholder:text-ink-muted"
-      />
-      {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
-      {!error && left <= 100 && (
-        <p id={`${id}-left`} className="text-sm leading-[22px]">
-          พิมพ์ได้อีก {left} ตัวอักษร
-        </p>
-      )}
-    </div>
-  );
-}
 
 function Check({
   children,
@@ -208,6 +169,8 @@ export function ChangesBoard({
             </div>
           )}
           <TextBox
+            max={MAX_TEXT}
+            rows={3}
             label="คุณบอกว่า"
             value={draft.heard}
             readOnly={busy}
@@ -218,6 +181,8 @@ export function ChangesBoard({
             onChange={(event) => change({ heard: event.target.value })}
           />
           <TextBox
+            max={MAX_TEXT}
+            rows={3}
             label="เราทำแล้ว"
             value={draft.done}
             readOnly={busy}
