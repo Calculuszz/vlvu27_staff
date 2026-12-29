@@ -104,6 +104,16 @@ const partners = {
   ],
   left: [partner({ state: "left" })],
 };
+const report = (n, more) => ({
+  id: `20000000-0000-4000-8000-00000000000${n}`,
+  kind: "chat",
+  body: "Hello",
+  reason: "uncomfortable",
+  details: null,
+  reported_at: "2026-12-01T05:00:00+00:00",
+  status: "waiting",
+  ...more,
+});
 
 const answers = {
   announcements: () => announcements,
@@ -153,6 +163,18 @@ const answers = {
     message(2, { body: `https://example.com/${"a".repeat(200)}` }),
     message(1, { is_mine: true }),
   ],
+  // One that is read, one long one with a story, and two that were decided.
+  list_reports: () => [
+    report(1, { reported_at: new Date().toISOString() }),
+    report(2, {
+      body: `https://example.com/${"a".repeat(200)}`,
+      reason: "other",
+      details: "What the one who reported it added",
+    }),
+    report(3, { kind: "letter", reason: "private", status: "hidden" }),
+    report(4, { reason: "other", status: "cleared" }),
+  ],
+  count_waiting_reports: () => 2,
   my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [

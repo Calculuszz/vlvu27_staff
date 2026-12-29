@@ -147,6 +147,7 @@ erDiagram
 | `pairs`, `pair_members`                 | [VLV-99](https://linear.app/vlvu2027/issue/VLV-99)                                                         |
 | `buddy_profiles`                        | [VLV-102](https://linear.app/vlvu2027/issue/VLV-102)                                                       |
 | `messages`, `message_reports`           | [VLV-108](https://linear.app/vlvu2027/issue/VLV-108), [VLV-112](https://linear.app/vlvu2027/issue/VLV-112) |
+| `report_views`                          | [VLV-128](https://linear.app/vlvu2027/issue/VLV-128)                                                       |
 | `letters`                               | [VLV-121](https://linear.app/vlvu2027/issue/VLV-121)                                                       |
 | `missions`                              | [VLV-114](https://linear.app/vlvu2027/issue/VLV-114)                                                       |
 | `mission_confirmations`                 | [VLV-116](https://linear.app/vlvu2027/issue/VLV-116)                                                       |
@@ -163,6 +164,7 @@ erDiagram
 - Once someone has confirmed a mission, its kind and week are locked and it cannot be hidden. [VLV-116](https://linear.app/vlvu2027/issue/VLV-116) has to replace `private.mission_is_confirmed()`, which says no until then.
 - Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
 - A message is hidden when its report says so. The message itself does not change.
+- Admins reach reported messages only through `private.reports_for_me()`. The card that creates `letters` adds them to that function, and gives `message_reports.letter_id` its reference. The list, the count and the decisions then cover both.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.
 
 ### A Buddy and a Budder

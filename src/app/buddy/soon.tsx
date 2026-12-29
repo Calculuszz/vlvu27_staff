@@ -34,9 +34,19 @@ export async function SoonNotice({
  * Stands in for a page of the menu that nobody has built yet, so the menu never
  * leads to a missing page. The card that builds the page replaces it.
  */
-export function SoonPage({ page, name }: { page: string; name: string }) {
+export function SoonPage({
+  page,
+  name,
+  children,
+}: {
+  page: string;
+  name: string;
+  /** Something to show above the notice. */
+  children?: React.ReactNode;
+}) {
   return (
     <BuddyPage title={name} tabs={buddyTabs}>
+      {children}
       <Suspense fallback={<Loading />}>
         <SoonNotice page={page} name={name} />
       </Suspense>
