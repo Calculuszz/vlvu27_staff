@@ -25,13 +25,14 @@ export function FoodsForm({ saved }: { saved: string[] }) {
     setFoods({ list, text: "" });
     setDone(false);
     startSaving(async () => {
-      try {
-        const refused = await saveFoods(list);
+      const refused = await saveFoods(list).catch(
+        () => "เน็ตหลุดระหว่างบันทึก ที่ใส่ไว้ยังอยู่ครบ กดบันทึกอีกครั้งได้เลย",
+      );
+      // Together with the end of saving, when the buttons work again.
+      startSaving(() => {
         setProblem(refused);
         setDone(!refused);
-      } catch {
-        setProblem("เน็ตหลุดระหว่างบันทึก ที่ใส่ไว้ยังอยู่ครบ กดบันทึกอีกครั้งได้เลย");
-      }
+      });
     });
   }
 
