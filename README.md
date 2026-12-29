@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat and the missions work. Its home and letters are not built yet. The leaderboard waits for HR to say what the prize is.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles, the chat, the missions and the leaderboard work. Its home and letters are not built yet.
 
 ## Tech Stack
 
@@ -198,9 +198,32 @@ When the day, time or place of a published event changes, Staff see the old one 
 
 Staff write to their buddy and their budder at `/buddy/messages`. They see each other's alias and never a real name or a Staff ID. After a pair ends, both can still read the chat, but nobody can write in it.
 
-Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported once the page for that exists (VLV-128). The person who wrote a reported message is not told.
+Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported. The person who wrote a reported message is not told.
 
 A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
+
+### The Reveal
+
+At `/buddy/partner`, Staff see their partner's alias, hint and favorite foods. The names and the rest stay in the database until the reveal, and nothing is revealed before there is a date. Set it, or take it away again with `null`, in the SQL editor of the Supabase dashboard. It counts at once.
+
+```sql
+insert into private.project (reveal_at) values ('2099-12-31 18:00+07')
+on conflict (only_row) do update set reveal_at = excluded.reveal_at;
+```
+
+`private.partner_fields` says when a partner sees each of the other things: `always`, `after_reveal` or `never`. HR has not decided yet, so it shows the least, and what someone expects of the project and their birthday are on `never`. The names always wait for the reveal.
+
+```sql
+update private.partner_fields set shown = 'always' where field = 'faculty';
+```
+
+## Reported Messages
+
+Buddy–Budder admins decide about reported messages at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
+
+The list does not say who sent a message. An admin can ask for the alias, never the real name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
+
+Admins see a notice on the home page while something waits. Nothing is sent by email, and nothing is passed on to HR by the app.
 
 ## Who Answers Requests to HR
 

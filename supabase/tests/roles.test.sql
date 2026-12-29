@@ -44,7 +44,8 @@ create function pg_temp.pairing() returns text[] language sql as $$
   select array['change_pair', 'end_pair', 'import_pairs', 'list_pairs', 'pair_impact', 'set_pair'];
 $$;
 create function pg_temp.buddy() returns text[] language sql as $$
-  select array['cancel_announcement', 'delete_announcement', 'list_announcements_admin', 'save_announcement'];
+  select array['cancel_announcement', 'count_waiting_reports', 'delete_announcement', 'list_announcements_admin',
+    'list_reports', 'open_report_sender', 'review_report', 'save_announcement'];
 $$;
 create function pg_temp.missions() returns text[] language sql as $$
   select array['close_mission', 'list_missions_admin', 'preview_leaderboard', 'publish_leaderboard', 'save_mission'];
@@ -77,7 +78,7 @@ select is(
       and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties())
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
   'announcements ask_data_question cancel_support_request confirm_mission current_survey feedback_pass get_announcement leaderboard '
-  || 'list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_missions my_sent_thanks my_support_duty my_support_request '
+  || 'list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_missions my_partner_profiles my_sent_thanks my_support_duty my_support_request '
   || 'my_thanks next_mission published_changes report_message report_thanks request_support save_buddy_profile send_message send_thanks '
   || 'set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture '
   || 'unconfirm_mission',

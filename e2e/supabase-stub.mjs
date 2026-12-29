@@ -88,6 +88,50 @@ const ranking = [
   budder_alias,
   score,
 }));
+const partner = (more) => ({
+  pair_id: chat,
+  my_role: "buddy",
+  state: "ready",
+  alias: null,
+  hint: null,
+  favorite_foods: null,
+  photo: null,
+  department: null,
+  faculty: null,
+  year: null,
+  major: null,
+  nickname: null,
+  full_name: null,
+  expectation: null,
+  birthday: null,
+  locked: [],
+  reveal_at: null,
+  ...more,
+});
+const partners = {
+  paired: [
+    partner({
+      my_role: "budder",
+      alias: "A".repeat(20),
+      hint: "x".repeat(200),
+      favorite_foods: `Tea, ${"y".repeat(36)}`,
+      locked: ["department", "faculty", "full_name", "nickname", "year"],
+      reveal_at: "2027-02-14T10:00:00+00:00",
+    }),
+    partner({ state: "not_joined" }),
+  ],
+  left: [partner({ state: "left" })],
+};
+const report = (n, more) => ({
+  id: `20000000-0000-4000-8000-00000000000${n}`,
+  kind: "chat",
+  body: "Hello",
+  reason: "uncomfortable",
+  details: null,
+  reported_at: "2026-12-01T05:00:00+00:00",
+  status: "waiting",
+  ...more,
+});
 
 const answers = {
   leaderboard: () =>
@@ -121,7 +165,9 @@ const answers = {
     user === "guest"
       ? []
       : [{ ...person, roles: user === "admin" ? allRoles : [] }],
-  my_alias: (user) => (user === "paired" ? "Test alias" : null),
+  my_alias: (user) =>
+    ["paired", "left", "alone"].includes(user) ? "Test alias" : null,
+  my_partner_profiles: (user) => partners[user] ?? [],
   my_chats: () => [
     {
       id: chat,
@@ -142,6 +188,18 @@ const answers = {
     message(2, { body: `https://example.com/${"a".repeat(200)}` }),
     message(1, { is_mine: true }),
   ],
+  // One that is read, one long one with a story, and two that were decided.
+  list_reports: () => [
+    report(1, { reported_at: new Date().toISOString() }),
+    report(2, {
+      body: `https://example.com/${"a".repeat(200)}`,
+      reason: "other",
+      details: "What the one who reported it added",
+    }),
+    report(3, { kind: "letter", reason: "private", status: "hidden" }),
+    report(4, { reason: "other", status: "cleared" }),
+  ],
+  count_waiting_reports: () => 2,
   my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [
