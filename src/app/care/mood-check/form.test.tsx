@@ -69,29 +69,41 @@ afterEach(() => vi.useRealTimers());
 const wait = (seconds: number) =>
   act(() => vi.advanceTimersByTime(seconds * 1000));
 
-test("asks people to hurry for 4 seconds after 30, and still takes the answer", () => {
+test("gives 30 seconds for all questions, then a message that stays", () => {
   vi.useFakeTimers();
+  // jsdom cannot animate.
+  const animate = vi.fn();
+  Element.prototype.animate = animate;
   show();
   expect(screen.getByRole("timer")).toHaveTextContent("30 วินาที");
-  wait(29);
-  expect(screen.getByRole("timer")).toHaveTextContent("1 วินาที");
-  expect(screen.getByRole("status")).toBeEmptyDOMElement();
-  wait(1);
-  expect(screen.getByRole("status")).toHaveTextContent("เกิน 30 วินาทีแล้ว");
-  wait(3);
-  expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
-  wait(1);
-  expect(screen.getByRole("status")).toBeEmptyDOMElement();
-  wait(60);
-  expect(screen.getByRole("timer")).toHaveTextContent("0 วินาที");
-  expect(screen.getByText(/ข้อ 1 จาก 3/)).toBeInTheDocument();
-
-  // The next question starts again.
+  wait(20);
   choose("radio", "แบตหมด");
   press("ข้อต่อไป");
-  expect(screen.getByText(/ข้อ 2 จาก 3/)).toBeInTheDocument();
-  expect(screen.getByRole("timer")).toHaveTextContent("30 วินาที");
+  expect(screen.getByRole("timer")).toHaveTextContent("10 วินาที");
+  press("ข้อก่อนหน้า");
+  wait(9);
+  expect(screen.getByRole("timer")).toHaveTextContent("1 วินาที");
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+  // In the middle for 4 seconds, where it must not catch any taps.
+  wait(1);
+  const message = screen.getByRole("status");
+  expect(message).toHaveTextContent("เกิน 30 วินาทีแล้ว");
+  expect(message).toHaveClass("absolute", "pointer-events-none");
+  wait(3);
+  expect(message).toHaveClass("absolute");
+  wait(1);
+  expect(message).not.toHaveClass("absolute");
+  expect(animate).toHaveBeenCalledOnce();
+
+  press("ข้อต่อไป");
+  wait(60);
+  expect(screen.getByText(/ข้อ 2 จาก 3/)).toBeInTheDocument();
+  expect(screen.getByRole("timer")).toHaveTextContent("0 วินาที");
+  expect(message).toHaveTextContent("เกิน 30 วินาทีแล้ว");
+  choose("checkbox", "งาน");
+  press("ข้อต่อไป");
+  expect(screen.getByText(/ข้อ 3 จาก 3/)).toBeInTheDocument();
   expect(submitMoodCheck).not.toHaveBeenCalled();
 });
 
