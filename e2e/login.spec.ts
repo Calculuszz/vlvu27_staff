@@ -30,8 +30,11 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/admin/roles",
     "/buddy/setup",
     "/buddy/partner",
+    "/buddy/admin/announcements",
     "/buddy/admin/pairs",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
+    "/news",
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(
@@ -68,7 +71,9 @@ test("Staff without a role see no admin page", async ({ page, context }) => {
   await signIn(context, "staff");
   for (const path of [
     "/admin/roles",
+    "/buddy/admin/announcements",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
     "/care/admin/surveys",
   ]) {
     await page.goto(path);
@@ -99,6 +104,32 @@ test("admin pages have no accessibility violations and fit a phone", async ({
     const open = await new AxeBuilder({ page }).analyze();
     expect(open.violations, `${path} with a dialog`).toEqual([]);
     await page.keyboard.press("Escape");
+  }
+});
+
+test("the page for announcements has no accessibility violations and fits", async ({
+  page,
+  context,
+}) => {
+  await signIn(context, "admin");
+  await page.goto("/buddy/admin/announcements");
+  await page.getByRole("button", { name: "ลงประกาศ" }).click();
+  await expect(page.getByText("ยังลงประกาศไม่ได้")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await page.getByRole("button", { name: "ยกเลิกกิจกรรม" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const open = await new AxeBuilder({ page }).analyze();
+  expect(open.violations).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  for (const width of [360, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(extra, `at ${width}`).toBeLessThanOrEqual(0);
   }
 });
 

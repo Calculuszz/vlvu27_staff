@@ -78,7 +78,7 @@ export function Profile({
           size="partner"
           tone="blush"
           letter={initial(name)}
-          photo={partner.photo}
+          picture={partner.photo ?? undefined}
           caption={name}
           className="absolute! top-[18.3px] -left-1 -rotate-4 max-[360px]:-left-4"
         />

@@ -20,7 +20,7 @@ function MyPhoto({
     <Polaroid
       tone="sun"
       letter={initial(me.alias)}
-      photo={me.photo}
+      picture={me.photo ?? undefined}
       caption={me.alias}
       {...polaroid}
     />
