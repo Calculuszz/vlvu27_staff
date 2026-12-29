@@ -35,7 +35,7 @@ function Tabs({
       aria-label={label}
       className="sticky bottom-0 z-10 mt-auto bg-[url(/textures/sheet-top.png)] bg-size-[100%_40px] bg-no-repeat pb-[env(safe-area-inset-bottom)] before:absolute before:inset-x-0 before:top-9 before:bottom-0 before:-z-10 before:bg-[#fffdf8]"
     >
-      <ul className="mx-auto flex max-w-[480px] items-end px-1 pt-3 pb-1.5">
+      <ul className="mx-auto flex max-w-[480px] items-end px-1 pt-[22px] pb-1.5">
         {tabs.map((tab) => {
           const on = tab === current;
           const { src, width, height } = tab.picture;
@@ -52,7 +52,7 @@ function Tabs({
                     alt=""
                     width={width}
                     height={height}
-                    className={`h-auto drop-shadow-[0_2px_2px_#3a223047] ${on ? "w-12 max-w-none -translate-y-1 -rotate-5" : "w-10"}`}
+                    className={`h-auto drop-shadow-[0_2px_2px_#3a223047] ${on ? "w-12 max-w-none -translate-y-2 -rotate-5" : "w-10"}`}
                   />
                 </span>
                 <span
@@ -77,11 +77,7 @@ function CurrentTabs(props: { label: string; tabs: Tab[] }) {
   return <Tabs {...props} pathname={usePathname()} />;
 }
 
-/**
- * The menu at the bottom of Buddy–Budder. Pass it to `BuddyPage` as `tabs`. No
- * page uses it yet.
- * @public
- */
+/** The menu at the bottom of Buddy–Budder. Pass it to `BuddyPage` as `tabs`. */
 export function TabBar(props: { label: string; tabs: Tab[] }) {
   // The address is only known once a page with an ID is requested.
   return (

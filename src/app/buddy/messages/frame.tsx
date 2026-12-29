@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { Page } from "@/components/ui";
+import { buddyTabs } from "../tabs";
+
+const parts = [
+  { id: "chat", href: "/buddy/messages", label: "แชท" },
+  { id: "letters", href: "/buddy/messages/letters", label: "จดหมายลับ" },
+] as const;
+
+/**
+ * The bar, the two parts and the menu around the chat and the letters. The page
+ * is as high as the screen, and `children` scroll by themselves.
+ */
+export function MessagesFrame({
+  current,
+  title,
+  action,
+  children,
+}: {
+  current: (typeof parts)[number]["id"];
+  title: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <Page
+      fixed
+      title={title}
+      back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
+      action={action}
+      // A keyboard on the screen leaves no room for these (see use-screen.ts).
+      tabs={<div className="in-data-typing:hidden">{buddyTabs}</div>}
+    >
+      <nav
+        aria-label="ข้อความ"
+        className="flex shrink-0 gap-1 px-4 in-data-typing:hidden"
+      >
+        {parts.map(({ id, href, label }) => (
+          <Link
+            key={id}
+            href={href}
+            aria-current={id === current ? "page" : undefined}
+            className={`flex min-h-[54px] flex-1 items-center justify-center leading-6 ${
+              id === current
+                ? "font-bold surface-label-main"
+                : "font-semibold surface-label-plain filter-none!"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {children}
+    </Page>
+  );
+}

@@ -1,0 +1,228 @@
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import { listMessages } from "@/lib/messages/list";
+import { forgetOutboxes } from "@/lib/messages/outbox";
+import type { Chat as ChatInfo, Message } from "@/lib/messages/schema";
+import { reportMessage, sendMessage } from "./actions";
+import { Chat } from "./chat";
+import { closedChat } from "./texts";
+
+const refreshPage = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/buddy/messages",
+  useRouter: () => ({ refresh: refreshPage, push: vi.fn() }),
+}));
+vi.mock("./actions", () => ({ sendMessage: vi.fn(), reportMessage: vi.fn() }));
+vi.mock("@/lib/messages/list", () => ({ PAGE: 30, listMessages: vi.fn() }));
+let signal: () => void;
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    realtime: { setAuth: () => Promise.resolve() },
+    channel: () => ({
+      on: (_type: string, _filter: object, heard: () => void) => {
+        signal = heard;
+      },
+      subscribe: (tell: (status: string) => void) => tell("SUBSCRIBED"),
+    }),
+    removeChannel: vi.fn(),
+  }),
+}));
+
+const chat: ChatInfo = {
+  id: "00000000-0000-4000-8000-000000000001",
+  my_role: "buddy",
+  partner_alias: "Mango",
+  state: "open",
+};
+const message = (n: number, more: Partial<Message> = {}): Message => ({
+  id: `10000000-0000-4000-8000-00000000000${n}`,
+  body: `message ${n}`,
+  sent_at: `2026-12-29T04:4${n}:00+00:00`,
+  is_mine: false,
+  status: "shown",
+  ...more,
+});
+
+/** What the database has. */
+let stored: Message[];
+const box = () => screen.getByRole("textbox");
+const press = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+const open = (info = chat, initial = stored) =>
+  render(<Chat chat={info} chats={[info]} initial={initial} today="29 ธ.ค." />);
+
+function write(text: string) {
+  fireEvent.change(box(), { target: { value: text } });
+  press("ส่ง");
+}
+
+beforeEach(() => {
+  forgetOutboxes();
+  refreshPage.mockReset();
+  stored = [message(1)];
+  vi.mocked(reportMessage).mockReset();
+  vi.mocked(listMessages).mockReset();
+  vi.mocked(listMessages).mockImplementation(() => Promise.resolve(stored));
+  vi.mocked(sendMessage).mockReset();
+  vi.mocked(sendMessage).mockImplementation(({ id, body }) => {
+    if (!stored.some((item) => item.id === id))
+      stored = [...stored, message(9, { id, body, is_mine: true })];
+    return Promise.resolve(undefined);
+  });
+  // jsdom has none of these.
+  Element.prototype.scrollTo = vi.fn();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+});
+
+test("a message that failed is sent again with the same ID", async () => {
+  vi.mocked(sendMessage).mockRejectedValueOnce(new Error("offline"));
+  open();
+  write("hello");
+  expect(box()).toHaveValue("");
+  expect(await screen.findByText("ยังไม่ได้ส่ง")).toBeInTheDocument();
+
+  press("แตะเพื่อส่งอีกครั้ง");
+  await waitFor(() =>
+    expect(screen.queryByText("ยังไม่ได้ส่ง")).not.toBeInTheDocument(),
+  );
+  const ids = vi.mocked(sendMessage).mock.calls.map(([{ id }]) => id);
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+  await waitFor(() => expect(screen.getAllByText("hello")).toHaveLength(1));
+});
+
+test("a message whose answer was lost is not shown twice", async () => {
+  vi.mocked(sendMessage).mockRejectedValueOnce(new Error("offline"));
+  open();
+  write("hello");
+  await screen.findByText("ยังไม่ได้ส่ง");
+  const { id } = vi.mocked(sendMessage).mock.calls[0]![0];
+  stored = [...stored, message(9, { id, body: "hello", is_mine: true })];
+  act(() => signal());
+  await waitFor(() =>
+    expect(screen.queryByText("ยังไม่ได้ส่ง")).not.toBeInTheDocument(),
+  );
+  expect(screen.getAllByText("hello")).toHaveLength(1);
+  expect(sessionStorage).toHaveLength(0);
+});
+
+test("a message that came back before its answer was lost is not kept", async () => {
+  let lose = () => {};
+  vi.mocked(sendMessage).mockImplementationOnce(({ id, body }) => {
+    stored = [...stored, message(9, { id, body, is_mine: true })];
+    return new Promise((_, reject) => {
+      lose = () => reject(new Error("offline"));
+    });
+  });
+  open();
+  write("hello");
+  act(() => signal());
+  await screen.findByText("11.49 น.");
+  await act(async () => lose());
+  expect(screen.queryByText("ยังไม่ได้ส่ง")).not.toBeInTheDocument();
+  expect(sessionStorage).toHaveLength(0);
+});
+
+test("what was not sent and the draft survive a reload, not signing out", async () => {
+  vi.mocked(sendMessage).mockRejectedValue(new Error("offline"));
+  open();
+  write("hello");
+  await screen.findByText("ยังไม่ได้ส่ง");
+  fireEvent.change(box(), { target: { value: "half a thou" } });
+  const saved = Object.values(sessionStorage).join();
+  expect(saved).toContain("hello");
+  expect(saved).toContain("half a thou");
+  act(() => forgetOutboxes());
+  expect(sessionStorage).toHaveLength(0);
+  expect(box()).toHaveValue("");
+});
+
+test("Enter sends, but not while a word is being picked or on a phone", () => {
+  open();
+  fireEvent.change(box(), { target: { value: "hello" } });
+  const picking = createEvent.keyDown(box(), {
+    key: "Enter",
+    isComposing: true,
+  });
+  fireEvent(box(), picking);
+  fireEvent.keyDown(box(), { key: "Enter", shiftKey: true });
+  vi.mocked(window.matchMedia).mockReturnValue({
+    matches: false,
+  } as MediaQueryList);
+  fireEvent.keyDown(box(), { key: "Enter" });
+  expect(sendMessage).not.toHaveBeenCalled();
+  vi.mocked(window.matchMedia).mockReturnValue({
+    matches: true,
+  } as MediaQueryList);
+  fireEvent.keyDown(box(), { key: "Enter" });
+  expect(sendMessage).toHaveBeenCalledOnce();
+});
+
+test("a signal brings the new message, in the name of the alias", async () => {
+  open();
+  stored = [...stored, message(2)];
+  act(() => signal());
+  expect((await screen.findAllByText(/message 2/)).length).toBeGreaterThan(0);
+  expect(screen.getByText("Mango 11.42 น.")).toBeInTheDocument();
+});
+
+test("a question only fills the box", () => {
+  open();
+  press("ชอบกินอะไร");
+  expect(box()).toHaveValue("ชอบกินอะไร");
+  expect(sendMessage).not.toHaveBeenCalled();
+});
+
+test("only a received message can be reported, with a reason", async () => {
+  stored = [message(1), message(2, { is_mine: true })];
+  open();
+  press("รายงานข้อความ");
+  expect(
+    screen.getAllByRole("button", { name: /^รายงานข้อความ message/ }),
+  ).toHaveLength(1);
+  press("รายงานข้อความ message 1");
+  expect(screen.getByText(/คู่ของคุณจะไม่รู้ว่าคุณรายงาน/)).toBeInTheDocument();
+  press("ส่งรายงาน");
+  expect(screen.getByText("เลือกเหตุผลก่อนส่งรายงาน")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("radio", { name: "เรื่องอื่น" }));
+  fireEvent.change(screen.getByLabelText(/เล่าให้ฟังได้/), {
+    target: { value: "it hurt" },
+  });
+  stored = [message(1, { body: null, status: "reported" }), stored[1]!];
+  press("ส่งรายงาน");
+  expect(await screen.findByText(/คุณรายงานข้อความนี้แล้ว/)).toBeInTheDocument();
+  expect(reportMessage).toHaveBeenCalledWith({
+    id: message(1).id,
+    reason: "other",
+    details: "it hurt",
+  });
+  expect(screen.getByRole("link", { name: /ขอคุยกับ HR/ })).toHaveAttribute(
+    "href",
+    "/care/support",
+  );
+});
+
+test("an ended pair can be read but not written to", () => {
+  open({ ...chat, state: "ended" });
+  expect(screen.getByText("message 1")).toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.getByText(/คู่นี้จบแล้ว/)).toBeInTheDocument();
+});
+
+test("the page asks again when the pair ended in the meantime", async () => {
+  vi.mocked(sendMessage).mockResolvedValue(closedChat);
+  open();
+  write("hello");
+  await waitFor(() => expect(refreshPage).toHaveBeenCalled());
+});

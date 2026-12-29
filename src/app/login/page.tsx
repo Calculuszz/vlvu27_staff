@@ -10,6 +10,7 @@ import { Cassette } from "@/components/state-screen";
 import { externalLink, inAppBrowser } from "@/lib/staff/in-app";
 import { loginPage, nextPage } from "@/lib/staff/next-page";
 import { createClient } from "@/lib/supabase/server";
+import { ForgetMessages } from "./forget-messages";
 import { InAppGuide } from "./in-app-guide";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ | Vid Luv Vid U" };
@@ -161,7 +162,12 @@ async function Login({
   if (session) redirect(next);
 
   const problem = Object.entries(problems).find(([name]) => name === error);
-  return <Welcome next={next} problem={problem?.[1]} />;
+  return (
+    <>
+      <ForgetMessages />
+      <Welcome next={next} problem={problem?.[1]} />
+    </>
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

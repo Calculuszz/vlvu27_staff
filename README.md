@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. Buddy–Budder has not been built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles and the chat work. Its home, letters, missions and leaderboard are not built yet.
 
 ## Tech Stack
 
@@ -185,6 +185,14 @@ Everyone can be the buddy in one pair and the budder in another. The members of 
 Buddy–Budder admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event.
 
 When the day, time or place of a published event changes, Staff see the old one crossed out. A published event is cancelled, not deleted, so its link keeps working and says so.
+
+## Chat
+
+Staff write to their buddy and their budder at `/buddy/messages`. They see each other's alias and never a real name or a Staff ID. After a pair ends, both can still read the chat, but nobody can write in it.
+
+Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported once the page for that exists (VLV-128). The person who wrote a reported message is not told.
+
+A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
 
 ## Who Answers Requests to HR
 

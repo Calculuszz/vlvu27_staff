@@ -60,6 +60,16 @@ const announcements = [
   },
 ];
 
+const chat = "00000000-0000-4000-8000-000000000001";
+const message = (n, more) => ({
+  id: `10000000-0000-4000-8000-00000000000${n}`,
+  body: "Hello",
+  sent_at: `2026-12-01T05:0${n}:00+00:00`,
+  is_mine: false,
+  status: "shown",
+  ...more,
+});
+
 const answers = {
   announcements: () => announcements,
   get_announcement: (_user, { announcement_id }) =>
@@ -85,7 +95,27 @@ const answers = {
     user === "guest"
       ? []
       : [{ ...person, roles: user === "admin" ? allRoles : [] }],
-  my_alias: () => null,
+  my_alias: (user) => (user === "paired" ? "Test alias" : null),
+  my_chats: () => [
+    {
+      id: chat,
+      my_role: "buddy",
+      partner_alias: "A partner with quite a long alias",
+      state: "open",
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000002",
+      my_role: "budder",
+      partner_alias: null,
+      state: "ended",
+    },
+  ],
+  // Newest first, as the database gives them.
+  list_messages: () => [
+    message(3, { body: null, status: "hidden" }),
+    message(2, { body: `https://example.com/${"a".repeat(200)}` }),
+    message(1, { is_mine: true }),
+  ],
   my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [

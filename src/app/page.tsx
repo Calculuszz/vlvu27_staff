@@ -211,11 +211,12 @@ export default function Home() {
               วันนี้เข้าอะไรดี
             </h2>
             <div className="-mx-2 mt-[15.5px] flex flex-col gap-[10.5px]">
-              {/* Give it an href once /buddy exists. */}
+              {/* To the home of Buddy–Budder once that is built. */}
               <SystemCard
+                href="/buddy/messages"
                 name="Buddy–Budder"
                 about="คุยและทำภารกิจกับคู่"
-                tag={<Tag className="surface-slip-lilac">เปิดเร็ว ๆ นี้</Tag>}
+                tag={<Tag className="surface-slip-lilac">แชทกับคู่เปิดแล้ว</Tag>}
                 className="surface-paper-coral"
                 picture={
                   <>

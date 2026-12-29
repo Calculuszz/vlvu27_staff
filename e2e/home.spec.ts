@@ -119,3 +119,44 @@ test("API docs are not served in production", async ({ request }) => {
     expect((await request.get(path)).status()).toBe(404);
   }
 });
+
+test("the chat asks for an alias first", async ({ page }) => {
+  await page.goto("/buddy/messages");
+  await expect(page).toHaveURL(/\/buddy\/setup\?next=%2Fbuddy%2Fmessages$/);
+});
+
+test.describe("with a pair", () => {
+  test.beforeEach(({ context }) => signIn(context, "paired"));
+
+  for (const path of ["/buddy/messages", "/buddy/messages/letters", "/buddy"]) {
+    test(`${path} fits and has no accessibility violations`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expect(
+        page.getByRole("navigation", { name: "เมนู Buddy–Budder" }),
+      ).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        );
+        expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+      }
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations).toEqual([]);
+    });
+  }
+
+  test("the chat starts at the last message and leads to the other chat", async ({
+    page,
+  }) => {
+    await page.goto("/buddy/messages");
+    await expect(page.getByText(/ข้อความนี้ถูกซ่อน/)).toBeInViewport();
+    await page.getByRole("button", { name: /เลือกแชทอื่น/ }).click();
+    await page.getByRole("link", { name: /Buddy ของคุณ/ }).click();
+    await expect(page.getByText(/คู่นี้จบแล้ว/)).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+  });
+});

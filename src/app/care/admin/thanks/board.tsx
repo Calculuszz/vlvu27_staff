@@ -2,11 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { ErrorText, plainButton, quietButton, Tag } from "@/components/ui";
-import {
-  reasons,
-  type ReportedThanks,
-  type ThanksReview,
-} from "@/lib/thanks/schema";
+import { reasons } from "@/lib/reports";
+import type { ReportedThanks, ThanksReview } from "@/lib/thanks/schema";
 import { Attached } from "../../thanks/attached";
 import { reviewThanks } from "./actions";
 
