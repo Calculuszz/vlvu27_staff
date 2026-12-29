@@ -58,9 +58,9 @@ function Sent({ partner, name }: { partner: string; name: string }) {
           width={120}
           height={97}
           loading="eager"
-          className={`${sticker} absolute top-[50px] left-[calc(50%+53px)] rotate-8`}
+          className={`idle-fly ${sticker} absolute top-[50px] left-[calc(50%+53px)] rotate-8`}
         />
-        <ClosedEnvelope className="absolute top-[162px] left-[calc(50%-181px)] w-[362px] -rotate-5" />
+        <ClosedEnvelope className="absolute top-[162px] left-[calc(50%-181px)] w-[362px] idle-float -rotate-5" />
       </div>
       <h1
         ref={heading}

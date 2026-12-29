@@ -35,7 +35,7 @@ const collage = (
       width={226}
       height={160}
       loading="eager"
-      className={`${sceneObject} top-[84px] left-[176px] h-40 w-[226px] rotate-9`}
+      className={`idle-float ${sceneObject} top-[84px] left-[176px] h-40 w-[226px] rotate-9`}
     />
     <Cassette className="absolute! top-[262px] left-[128px] w-[228px] rotate-5" />
     <Image
@@ -44,7 +44,7 @@ const collage = (
       width={230}
       height={237}
       loading="eager"
-      className={`${sceneObject} top-[92px] left-3 h-[236.7px] w-[230px] -rotate-5`}
+      className={`idle-sway ${sceneObject} top-[92px] left-3 h-[236.7px] w-[230px] -rotate-5`}
     />
   </>
 );

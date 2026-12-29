@@ -70,7 +70,7 @@ function Sent({
           alt=""
           width={260}
           height={184}
-          className="h-auto rotate-3 drop-shadow-[0_5px_4px_#3a223059]"
+          className="h-auto idle-float rotate-3 drop-shadow-[0_5px_4px_#3a223059]"
         />
       </div>
       <div className="flex flex-col items-center gap-1">

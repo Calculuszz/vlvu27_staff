@@ -147,12 +147,15 @@ export function Bubbles({
   today,
   partner,
   chat,
+  openedWith,
   onPick,
 }: {
   messages: Message[];
   today: string;
   partner: string;
   chat: string;
+  /** When the last message was sent that was there at first. Later ones slide in. */
+  openedWith: string;
   onPick?: (message: Message) => void;
 }) {
   return messages.map((message, index) => {
@@ -167,7 +170,10 @@ export function Bubbles({
             {day === today ? "วันนี้" : day}
           </li>
         )}
-        <li className="flex flex-col">
+        <li
+          // The visitor's own message already did, as an UnsentBubble.
+          className={`flex flex-col ${!message.is_mine && message.sent_at > openedWith ? "origin-bottom-left motion-safe:animate-message-in" : ""}`}
+        >
           <Bubble
             message={message}
             partner={partner}
@@ -179,6 +185,8 @@ export function Bubbles({
     );
   });
 }
+
+const slideIn = "origin-bottom-right motion-safe:animate-message-in";
 
 /** What is on its way, faint, and what did not arrive. */
 export function UnsentBubble({
@@ -192,7 +200,7 @@ export function UnsentBubble({
   if (item.state !== "failed") {
     return (
       <li
-        className={`flex flex-col items-end ${item.state === "sending" ? "opacity-60" : ""}`}
+        className={`flex flex-col items-end ${slideIn} ${item.state === "sending" ? "opacity-60" : ""}`}
       >
         <p className={`${paper} surface-paper-blush`}>
           <span className="sr-only">คุณ: </span>
@@ -203,7 +211,7 @@ export function UnsentBubble({
     );
   }
   return (
-    <li className="flex flex-col items-end">
+    <li className={`flex flex-col items-end ${slideIn}`}>
       <p className={`${paper} surface-paper-cream`}>
         <span className="sr-only">คุณ: </span>
         {item.body}

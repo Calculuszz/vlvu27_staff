@@ -62,7 +62,7 @@ function Sent({ onAgain }: { onAgain: () => void }) {
           alt=""
           width={420}
           height={407}
-          className={`${mailbox} relative -right-9 mb-20 w-[330px] rotate-4`}
+          className={`idle-sway ${mailbox} relative -right-9 mb-20 w-[330px] rotate-4`}
         />
       </div>
     </div>

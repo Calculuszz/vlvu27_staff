@@ -14,7 +14,7 @@ const collage = (
       width={238}
       height={247}
       loading="eager"
-      className={`${sceneObject} top-10 left-7 h-[247.1px] w-[238px] -rotate-7`}
+      className={`idle-float ${sceneObject} top-10 left-7 h-[247.1px] w-[238px] -rotate-7`}
     />
     <Image
       src="/arrow.png"

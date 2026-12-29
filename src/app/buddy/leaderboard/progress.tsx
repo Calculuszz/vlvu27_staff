@@ -48,12 +48,18 @@ const Blank = () => (
   </li>
 );
 
-const Mark = ({ week }: { week: Week }) => (
+const Mark = ({ week, index }: { week: Week; index: number }) => (
   <li className="text-center text-sm leading-[22px]">
     <span className="sr-only">{said(week)}</span>
     <span aria-hidden className="flex flex-col items-center">
       {week.weekNo}
-      <span className={slot}>{marks[week.state]}</span>
+      <span
+        className={`${slot} motion-safe:animate-fill-in`}
+        // One after another, and never long to wait for.
+        style={{ animationDelay: `${0.4 + Math.min(index, 15) * 0.09}s` }}
+      >
+        {marks[week.state]}
+      </span>
       <b className="h-[22px]">{week.points > 0 && `+${week.points}`}</b>
     </span>
   </li>
@@ -106,8 +112,8 @@ export function Progress({
         สัปดาห์ที่
       </p>
       <ol className="grid grid-cols-8 gap-y-2">
-        {weeks.map((week) => (
-          <Mark key={week.weekNo} week={week} />
+        {weeks.map((week, index) => (
+          <Mark key={week.weekNo} week={week} index={index} />
         ))}
         {Array.from({ length: blanks }, (_, index) => (
           <Blank key={index} />

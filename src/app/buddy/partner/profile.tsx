@@ -87,7 +87,7 @@ export function Profile({
           alt=""
           width={62}
           height={61}
-          className={`${sticker} absolute top-[144px] left-[108px] rotate-10 max-[360px]:left-24`}
+          className={`idle-sway ${sticker} absolute top-[144px] left-[108px] rotate-10 max-[360px]:left-24`}
         />
         <div className="relative">
           <p>{several ? role : "คู่ของคุณ"}</p>

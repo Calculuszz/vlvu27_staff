@@ -74,7 +74,7 @@ function Done({
         width={220}
         height={218}
         loading="eager"
-        className={`${sticker} mx-[5px] -my-3 w-20 shrink-0 -rotate-10 ${isNew ? "motion-safe:animate-land" : ""}`}
+        className={`${sticker} mx-[5px] -my-3 w-20 shrink-0 -rotate-10 ${isNew ? "motion-safe:animate-land" : "idle-twinkle"}`}
       />
       <p className="mt-1 min-w-0 self-start text-[15px] leading-[23px]">
         <b className="block text-[21px] leading-7">

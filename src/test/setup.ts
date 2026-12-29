@@ -3,6 +3,10 @@ import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./server";
 
+// jsdom has no animations.
+if (typeof Element !== "undefined")
+  Element.prototype.animate = () => ({}) as Animation;
+
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();

@@ -93,7 +93,7 @@ function Failed({
           height={186}
           // Keeps the address that was fetched ahead.
           unoptimized
-          className="relative h-auto rotate-24 drop-shadow-[0_2px_2px_#3a223047]"
+          className="relative h-auto idle-fly rotate-24 drop-shadow-[0_2px_2px_#3a223047]"
         />
       </div>
       <h1

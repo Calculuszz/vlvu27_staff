@@ -86,7 +86,7 @@ export default function CareHome() {
         ไม่จำเป็นต้องเป็นเรื่องงาน เรื่องเล็กแค่ไหนก็เล่าได้ เลือกแบบที่คุณสบายใจ
       </p>
 
-      <ul className="-mx-2.5 mt-3 flex flex-col">
+      <ul className="-mx-2.5 mt-3 flex one-by-one flex-col">
         <li>
           <Suspense fallback={<MoodCheckCard />}>
             <CurrentMoodCheck />
@@ -106,7 +106,7 @@ export default function CareHome() {
               alt=""
               width={78}
               height={77}
-              className={`${sticker} -rotate-6`}
+              className={`idle-sway ${sticker} -rotate-6`}
             />
           }
         >
@@ -122,7 +122,7 @@ export default function CareHome() {
               alt=""
               width={86}
               height={83}
-              className={`${object} -rotate-3`}
+              className={`idle-sway ${object} -rotate-3`}
             />
           }
         >
@@ -138,7 +138,7 @@ export default function CareHome() {
               alt=""
               width={86}
               height={61}
-              className={`${object} -rotate-6`}
+              className={`idle-float ${object} -rotate-6`}
             />
           }
         >
@@ -156,7 +156,7 @@ export default function CareHome() {
               alt=""
               width={66}
               height={66}
-              className={`${sticker} -rotate-6`}
+              className={`idle-twinkle ${sticker} -rotate-6`}
             />
           }
         >

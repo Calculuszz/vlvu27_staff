@@ -31,7 +31,7 @@ async function Email() {
 const photo = (
   <>
     <div className="absolute top-[-58.9px] left-[143px] h-[267.8px] w-[314px] rotate-8 surface-paper-lilac" />
-    <div className="absolute top-[34px] left-[150px] h-[260.7px] w-[188px] rotate-6">
+    <div className="absolute top-[34px] left-[150px] h-[260.7px] w-[188px] idle-sway rotate-6">
       <Image
         src="/photo-clip.png"
         alt=""

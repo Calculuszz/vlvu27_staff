@@ -40,7 +40,7 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
             key={index}
             className={`relative -mx-[16.6px] w-[calc(32.6%+33.2px)] max-w-[190px] px-6 pb-[22px] text-center text-[15px] leading-[26.3px] font-semibold ${places[index]}`}
           >
-            <div className="absolute -top-[27px] left-1/2 ml-0.5 w-[82px] -translate-x-1/2">
+            <div className="absolute -top-[27px] left-1/2 ml-0.5 w-[82px] -translate-x-1/2 idle-twinkle">
               <Image
                 src="/star.png"
                 alt=""

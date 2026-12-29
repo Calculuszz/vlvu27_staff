@@ -157,6 +157,33 @@
     }
   }
 
+  /* Cards of a page that come up one after another. */
+  --animate-card-in: card-in 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  @keyframes card-in {
+    from {
+      transform: translateY(48px);
+      opacity: 0;
+    }
+  }
+
+  /* A message that just came. */
+  --animate-message-in: message-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+  @keyframes message-in {
+    from {
+      transform: translateY(32px) scale(0.8);
+      opacity: 0;
+    }
+  }
+
+  /* Marks that fill a card one after another. Never larger than their place. */
+  --animate-fill-in: fill-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  @keyframes fill-in {
+    from {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+  }
+
   --radius-paper: 4px;
   --radius-control: 12px;
   --radius-card: 18px;
@@ -292,6 +319,108 @@
     @variant sm {
       animation: var(--animate-dialog-in);
     }
+  }
+}
+
+/* For a list that is all there at once: its cards come up one after another. */
+@utility one-by-one {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: var(--animate-card-in);
+    }
+    & > :nth-child(2) {
+      animation-delay: 0.25s;
+    }
+    & > :nth-child(3) {
+      animation-delay: 0.35s;
+    }
+    & > :nth-child(4) {
+      animation-delay: 0.45s;
+    }
+    & > :nth-child(n + 5) {
+      animation-delay: 0.55s;
+    }
+  }
+}
+
+/*
+ * Objects that move a little by themselves: idle-float, idle-sway and so on. They
+ * use transform, because their place and angle are in translate and rotate. In a
+ * link or button they also grow while it is pointed at or pressed.
+ */
+@utility idle-* {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: --value(--idle- *);
+    transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+
+    :is(a, button):active & {
+      scale: 1.14;
+    }
+    @media (hover: hover) {
+      :is(a, button):hover & {
+        scale: 1.14;
+      }
+    }
+  }
+}
+@theme static {
+  --idle-float: idle-float 3.2s ease-in-out infinite alternate;
+  --idle-sway: idle-sway 2.6s ease-in-out infinite alternate;
+  --idle-beat: idle-beat 1.8s ease-in-out infinite;
+  --idle-twinkle: idle-twinkle 2.2s ease-in-out infinite alternate;
+  --idle-fly: idle-fly 4s ease-in-out infinite;
+  --idle-turn: idle-turn 5s linear infinite;
+}
+@keyframes idle-float {
+  from {
+    transform: translateY(3px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+@keyframes idle-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes idle-beat {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  15%,
+  35% {
+    transform: scale(1.18);
+  }
+  25% {
+    transform: scale(1.04);
+  }
+}
+@keyframes idle-twinkle {
+  from {
+    transform: rotate(-7deg) scale(0.96);
+  }
+  to {
+    transform: rotate(7deg) scale(1.07);
+  }
+}
+@keyframes idle-fly {
+  0%,
+  100% {
+    transform: translate(-5px, 4px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(8px, -9px) rotate(4deg);
+  }
+}
+@keyframes idle-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 

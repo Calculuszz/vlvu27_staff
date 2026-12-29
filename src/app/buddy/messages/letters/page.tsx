@@ -31,7 +31,7 @@ function Waiting({
       <div aria-hidden className="relative h-[360px]">
         <OpenEnvelope className="absolute top-[56px] left-[calc(50%-241px)] w-[190px] -rotate-16" />
         <OpenEnvelope className="absolute top-[36px] left-[calc(50%+31px)] w-[190px] rotate-14" />
-        <ClosedEnvelope className="absolute top-[98px] left-[calc(50%-173px)] w-[346px] -rotate-4" />
+        <ClosedEnvelope className="absolute top-[98px] left-[calc(50%-173px)] w-[346px] idle-float -rotate-4" />
       </div>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
