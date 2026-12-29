@@ -15,15 +15,24 @@ import { DeletionReminder } from "./admin/deletion/reminder";
 import { ReportReminder } from "./buddy/admin/reports/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
+import { LatestAnnouncement, NextEvent } from "./news/latest";
+import { LatestCard } from "./news/latest-card";
+import { Pager } from "./news/parts";
 
 /** The way into both systems must stay when one of the other parts fails. */
-async function Part({ load }: { load: () => Promise<React.ReactNode> }) {
+async function Part({
+  load,
+  failed = null,
+}: {
+  load: () => Promise<React.ReactNode>;
+  failed?: React.ReactNode;
+}) {
   try {
     return await load();
   } catch (error) {
     unstable_rethrow(error);
     logger.error("a part of the overview could not load");
-    return null;
+    return failed;
   }
 }
 
@@ -50,6 +59,15 @@ async function Photo() {
   }
   return <Polaroid size="small" letter={initial(name)} className="rotate-4" />;
 }
+
+/** Must not say that there is no event when that is not known. */
+const noPager = (
+  <Pager size="overview" label="กิจกรรม onsite" title="ตอนนี้โหลดไม่ได้">
+    ลองเปิดหน้านี้ใหม่อีกครั้ง
+  </Pager>
+);
+
+const Latest = () => LatestAnnouncement({ pager: true });
 
 async function MoodCheckTag() {
   const survey = await getCurrentSurvey();
@@ -169,25 +187,18 @@ export default function Home() {
               </Suspense>
             </h1>
 
-            <section
-              aria-label="กิจกรรม onsite"
-              className="relative -mx-2 mt-[12.6px] aspect-[358/256]"
-            >
-              <Image
-                src="/pager.png"
-                alt=""
-                fill
-                sizes="(min-width: 480px) 448px, 92vw"
-                priority
-                className="drop-shadow-[0_5px_4px_#3a223059]"
-              />
-              <div className="absolute top-[16%] right-[13%] bottom-[28%] left-[15.8%] flex flex-col justify-center">
-                <p className="text-[15px] leading-[22px]">กิจกรรม onsite</p>
-                <p className="mt-px text-[25px] leading-9 font-bold">
-                  ยังไม่มีนัดใหม่
-                </p>
-                <p className="mt-px leading-6">มีเมื่อไรจะขึ้นตรงนี้</p>
-              </div>
+            <section aria-label="กิจกรรม onsite" className="-mx-2 mt-[12.6px]">
+              <Suspense
+                fallback={
+                  <Pager
+                    size="overview"
+                    label={<Bar className="h-4 w-[110px]" />}
+                    title={<Bar className="my-2 h-6 w-[160px]" />}
+                  />
+                }
+              >
+                <Part load={NextEvent} failed={noPager} />
+              </Suspense>
             </section>
 
             <Suspense fallback={<SlowNotice />}>
@@ -253,17 +264,11 @@ export default function Home() {
 
             <section
               aria-label="ประกาศล่าสุด"
-              className="relative mt-[-2px] -mr-[4.8px] -ml-[4.8px] flex min-h-[119px] flex-col justify-center px-[27px] surface-paper"
+              className="mt-[-2px] -mr-[4.8px] -ml-[4.8px]"
             >
-              <Image
-                src="/textures/washi.png"
-                alt=""
-                width={92}
-                height={28}
-                className="absolute top-0 right-[-10px] h-7 w-[92px] rotate-20 opacity-94"
-              />
-              <p className="text-[15px] leading-[23px]">ประกาศล่าสุด</p>
-              <p className="text-xl leading-[30px] font-bold">ยังไม่มีประกาศ</p>
+              <Suspense fallback={<LatestCard title="" when="" />}>
+                <Part load={Latest} />
+              </Suspense>
             </section>
           </main>
 

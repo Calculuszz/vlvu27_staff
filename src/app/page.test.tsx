@@ -7,6 +7,9 @@ vi.mock("@/lib/staff/me", () => ({ getMe: () => new Promise(() => {}) }));
 vi.mock("@/lib/surveys/mood-check", () => ({
   getCurrentSurvey: () => new Promise(() => {}),
 }));
+vi.mock("@/lib/announcements/data", () => ({
+  getAnnouncements: () => new Promise(() => {}),
+}));
 vi.mock("./care/mood-check/prompt", () => ({ MoodCheckPrompt: () => null }));
 
 test("the logo, the profile and both systems are there while loading", () => {
@@ -25,7 +28,8 @@ test("the logo, the profile and both systems are there while loading", () => {
     "href",
     "/care",
   );
-  expect(screen.getByText("ยังไม่มีนัดใหม่")).toBeInTheDocument();
+  // Not known yet, so it must not say that nothing is planned.
+  expect(screen.queryByText("ยังไม่มีนัดใหม่")).toBeNull();
 });
 
 test("Buddy–Budder leads to the chat", () => {
