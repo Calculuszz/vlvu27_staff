@@ -66,6 +66,24 @@ export function useMessages(
     }
   }, []);
 
+  /**
+   * Hides a message like the database does once it was reported. It can be older
+   * than what `refresh` asks for.
+   */
+  const hideReported = useCallback(
+    (item: Message) =>
+      add([
+        {
+          ...item,
+          status: "reported",
+          body: null,
+          clip_id: null,
+          clip_caption: null,
+        },
+      ]),
+    [add],
+  );
+
   /** Gets what is new, however much was missed. */
   const refresh = useCallback(async () => {
     if (refreshing.current) {
@@ -199,6 +217,7 @@ export function useMessages(
     older,
     loadOlder,
     refresh,
+    hideReported,
     send,
     expired,
     closeExpired: () => setExpired(false),
