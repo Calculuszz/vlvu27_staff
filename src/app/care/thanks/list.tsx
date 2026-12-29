@@ -91,7 +91,7 @@ export function ThanksList({ messages }: { messages: ReceivedThanks[] }) {
             reporting.message ||
             (reporting.has_picture ? "(รูปไม่มีข้อความ)" : "(เพลงไม่มีข้อความ)")
           }
-          note="Admin Mental Health จะเห็นข้อความ รูปหรือเพลงที่แนบมา กับเหตุผล แต่ไม่เห็นว่าใครรายงาน"
+          note="ผู้ดูแลจะเห็นข้อความ รูปหรือเพลงที่แนบมา กับเหตุผล แต่ไม่เห็นว่าใครรายงาน"
           onReport={(reason) => reportThanks({ id: reporting.id, reason })}
           onClose={() => {
             setReporting(undefined);

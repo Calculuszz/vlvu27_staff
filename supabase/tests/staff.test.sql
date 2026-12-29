@@ -32,11 +32,8 @@ select throws_ok($$ insert into private.staff (student_id, department) values ('
 select throws_ok($$ insert into private.staff (student_id, user_id) values ('6500000004', pg_temp.id(1)) $$, '23505', null, 'an account belongs to one person');
 
 -- Roles
-select lives_ok(
-  $$ insert into private.staff_roles select pg_temp.id(4), unnest(array['buddy_admin', 'care_admin', 'system_admin']) $$,
-  'someone can have several roles'
-);
-select throws_ok($$ insert into private.staff_roles values (pg_temp.id(4), 'care_admin') $$, '23505', null, 'but each only once');
+select lives_ok($$ insert into private.staff_roles values (pg_temp.id(4), 'admin') $$, 'someone can be an admin');
+select throws_ok($$ insert into private.staff_roles values (pg_temp.id(4), 'admin') $$, '23505', null, 'but only once');
 select throws_ok($$ insert into private.staff_roles values (pg_temp.id(4), 'staff') $$, '23514', null, 'an unknown role is refused');
 
 -- Who is signed in
@@ -49,13 +46,13 @@ select is(private.my_staff_id(), null, 'neither is someone who is not on the lis
 select set_config('request.jwt.claims', '', true);
 select is(private.my_staff_id(), null, 'nor a signed-out visitor');
 
--- Nobody reads the tables, not even someone with every role
+-- Nobody reads the tables, not even an admin
 select pg_temp.sign_in(1);
 set local role authenticated;
 select throws_ok('select * from private.staff', '42501', null, 'the list cannot be read');
 select throws_ok('select * from private.staff_roles', '42501', null, 'the roles cannot be read');
 select throws_ok(
-  $$ insert into private.staff_roles values ('00000000-0000-0000-0000-000000000005', 'system_admin') $$,
+  $$ insert into private.staff_roles values ('00000000-0000-0000-0000-000000000005', 'admin') $$,
   '42501', null, 'nobody can give out roles'
 );
 reset role;

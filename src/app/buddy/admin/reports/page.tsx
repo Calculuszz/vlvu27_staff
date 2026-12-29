@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listReports } from "@/lib/message-reports/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 import { ReportBoard } from "./board";
 
@@ -21,8 +21,7 @@ function Header() {
 }
 
 async function Reports() {
-  if (!(await hasRole("buddy_admin", "/buddy/admin/reports")))
-    return <NoAccess />;
+  if (!(await isAdmin("/buddy/admin/reports"))) return <NoAccess />;
   const items = await listReports();
   return (
     <>

@@ -32,7 +32,7 @@ insert into private.staff (student_id, department, user_id) values
   ('6500000001', 'Event', '00000000-0000-0000-0000-00000000000a'),
   ('6500000002', 'Workshop', '00000000-0000-0000-0000-00000000000b'),
   ('6500000003', null, '00000000-0000-0000-0000-00000000000c');
-insert into private.staff_roles select id, 'care_admin' from private.staff where student_id = '6500000003';
+insert into private.staff_roles select id, 'admin' from private.staff where student_id = '6500000003';
 
 -- Rounds 1 and 6 are open, the others are closed.
 insert into public.surveys (id, round, opens_on, closes_on, closes_at, questions)

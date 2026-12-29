@@ -20,11 +20,11 @@ create function pg_temp.video(n integer) returns text language sql as $$
   select (7000000000000000000 + n)::text;
 $$;
 
--- 1 is the buddy of 2. 3 is the Buddy–Budder admin and 4 is not on the list.
+-- 1 is the buddy of 2. 3 is an admin and 4 is not on the list.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 4) n;
 insert into private.staff (id, student_id, nickname, department, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n) from generate_series(1, 3) n;
-insert into private.staff_roles values (pg_temp.id(3), 'buddy_admin');
+insert into private.staff_roles values (pg_temp.id(3), 'admin');
 create temp table pair as select private.add_pair(pg_temp.id(1), pg_temp.id(2)) as a;
 grant select on pair to authenticated;
 

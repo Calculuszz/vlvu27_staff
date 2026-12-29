@@ -2,7 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { logger } from "@/lib/logger";
 import { participationCsv } from "@/lib/participation/csv";
 import { exportParticipation } from "@/lib/participation/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { today } from "@/lib/support/days";
 
 const headers = {
@@ -20,8 +20,8 @@ export async function GET() {
   try {
     // Seeing the page does not mean that someone may take the file, so this
     // checks again, and export_participation() once more.
-    if (!(await hasRole("buddy_admin", "/buddy/admin/participation"))) {
-      return refuse(403, "ไฟล์นี้สำหรับผู้ดูแล Buddy–Budder");
+    if (!(await isAdmin("/buddy/admin/participation"))) {
+      return refuse(403, "ไฟล์นี้สำหรับผู้ดูแล");
     }
     return new Response(participationCsv(await exportParticipation()), {
       headers: {

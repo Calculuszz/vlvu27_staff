@@ -143,13 +143,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, who takes part, announcements, the clips and the Staff list |
-| Mental Health Admin | `/care/admin`                                                                                                             |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                                            |
+There is one role. An admin opens every admin page from `/admin`: the pairs, the missions and the ranking, who takes part, announcements, the clips, the Staff list, Mental Health, and who else is an admin. Everyone else on the list is ordinary Staff. Admins are Staff too.
 
-The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
+Requests to HR and deleting Mental Health data are not part of the role. They belong to the people named for them, as described below.
+
+The first admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
 ```sql
 with person as (
@@ -157,7 +155,7 @@ with person as (
   on conflict (student_id) do update set active = true
   returning id
 )
-insert into private.staff_roles select id, 'system_admin' from person
+insert into private.staff_roles select id, 'admin' from person
 on conflict do nothing;
 ```
 
@@ -179,7 +177,7 @@ Nothing is saved before the admin has seen what will change. A blank cell keeps 
 
 ## Buddy–Budder Pairs
 
-Buddy–Budder admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
+Admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
 
 Everyone can be the buddy in one pair and the budder in another. The members of a pair never change: a change ends the pair and starts a new, empty one.
 
@@ -187,13 +185,13 @@ Everyone can be the buddy in one pair and the budder in another. The members of 
 
 A mission that both of a pair have confirmed gives 10 points, and 5 more when they also did the week before. A special mission gives 20. Staff see the first ten pairs at `/buddy/leaderboard`, by alias, and always where their own pairs are. Below it is a star for each week that the pair has done, with the points and the streak of this moment.
 
-The ranking does not move by itself. After each regular meeting, a Buddy–Budder admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
+The ranking does not move by itself. After each regular meeting, an admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
 
 Write what the first place wins in `src/lib/leaderboard/prize.ts` once HR has decided.
 
 ## Vid Love Tok
 
-Buddy–Budder admins choose TikTok clips for Staff at `/buddy/admin/clips`. They paste the full link of a clip, see it play and give it a name. A short link such as `vt.tiktok.com` does not hold the number of the clip: open it in a browser first and copy the link from there. Only that number is stored, so the link does not say who shared it.
+Admins choose TikTok clips for Staff at `/buddy/admin/clips`. They paste the full link of a clip, see it play and give it a name. A short link such as `vt.tiktok.com` does not hold the number of the clip: open it in a browser first and copy the link from there. Only that number is stored, so the link does not say who shared it.
 
 Staff watch the clips one at a time at `/buddy/tok`, in TikTok's own player, and can send one into the chat with their partner. TikTok sees that someone watches, and the page says so. While there is no clip to show, the menu leaves the page out.
 
@@ -201,7 +199,7 @@ When TikTok says that a clip is gone, Staff can go on to the next one, and the c
 
 ## Announcements
 
-Buddy–Budder admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event.
+Admins write news and onsite events at `/buddy/admin/announcements`. An event needs a name, a day, a time and a place before Staff can see it; until then it is a draft. Staff read them at `/news`, and the pager on the Overview shows the next event.
 
 When the day, time or place of a published event changes, Staff see the old one crossed out. A published event is cancelled, not deleted, so its link keeps working and says so.
 
@@ -209,7 +207,7 @@ When the day, time or place of a published event changes, Staff see the old one 
 
 Staff write to their buddy and their budder at `/buddy/messages`. They see each other's alias and never a real name or a Staff ID. After a pair ends, both can still read the chat, but nobody can write in it.
 
-Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported. The person who wrote a reported message is not told.
+Only the two of them can read a chat. Admins see how many messages a pair has, and the messages that were reported. The person who wrote a reported message is not told.
 
 A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
 
@@ -238,21 +236,21 @@ update private.partner_fields set shown = 'always' where field = 'faculty';
 
 ## Reported Messages
 
-Buddy–Budder admins decide about reported messages and letters at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
+Admins decide about reported messages and letters at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
 
-The list does not say who sent a message. An admin can ask for the alias, never the real name, also when a letter was signed with another name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
+The list does not say who sent a message. An admin can ask for the alias, never the real name, also when a letter was signed with another name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two admins.
 
 Admins see a notice on the home page while something waits. Nothing is sent by email, and nothing is passed on to HR by the app.
 
 ## Participation and Export
 
-Buddy–Budder admins see how each pair takes part at `/buddy/admin/participation`: the missions it has done, its points and when one of the two last used the app. Of the chat they only see whether there is one. The list can show only the pairs that have done nothing, that are not both on the web yet, or where nobody confirmed or wrote anything for two weeks.
+Admins see how each pair takes part at `/buddy/admin/participation`: the missions it has done, its points and when one of the two last used the app. Of the chat they only see whether there is one. The list can show only the pairs that have done nothing, that are not both on the web yet, or where nobody confirmed or wrote anything for two weeks.
 
 **Export** makes a `.csv` file of every pair, for Excel. The database records who took it and when, in `private.exports`. The file leaves out the last visit, because next to the day an anonymous message came in it could tell who wrote it. Never add anything from Mental Health to this page or the file.
 
 ## Who Answers Requests to HR
 
-Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Mental Health admins cannot. Each time one of them opens a contact, the database records it.
+Staff can only send a request to HR once two people are set up to answer it: one main person and one backup. Only these two can open `/care/admin/support`. Other admins cannot. Each time one of them opens a contact, the database records it.
 
 Both people need to be on the Staff list and to have signed in once. Someone who is turned off there can no longer answer. Then run this in the SQL editor of the Supabase dashboard, with their real details. Never commit those.
 
@@ -272,7 +270,7 @@ The backup sees a notice on the home page when a request has waited more than tw
 
 Staff can only thank people who are on the Staff list with a nickname, are not turned off, and have signed in once. The nickname is also what a signed message shows.
 
-A message without a name does not store who sent it, so nobody can look that up later. Mental Health admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
+A message without a name does not store who sent it, so nobody can look that up later. Admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
 
 Senders can take a message back at `/care/thanks/sent`. For a message without a name, the only key is in the browser that sent it, so it cannot be taken back from anywhere else. Taking a message back deletes it with its picture, unless it was reported and an admin has not cleared it. Admins then still see it, and the receiver does not.
 
@@ -280,7 +278,7 @@ Pictures are drawn again in the browser before sending, which removes the place,
 
 ## Who Deletes Mental Health Data
 
-Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the main system admin deletes it there. Only these two see a link to it in the Mental Health Admin menu. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
+Nothing is deleted by itself. The head of HR approves each set of data at `/admin/deletion` once it is due, then the system admin named below deletes it there. Only these two see a link to it in the Mental Health menu. Both see a notice on the home page when something waits for them, and the database records every deletion. Deleted data cannot be brought back from the app.
 
 | Data                                      | Due                                                                    |
 | ----------------------------------------- | ---------------------------------------------------------------------- |

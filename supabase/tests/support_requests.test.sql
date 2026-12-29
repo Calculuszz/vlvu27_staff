@@ -49,7 +49,7 @@ select is_empty('select * from public.support_requests', 'the table itself canno
 
 -- Someone else, even an admin
 reset role;
-select pg_temp.sign_in(2, '{care_admin}');
+select pg_temp.sign_in(2, '{admin}');
 set local role authenticated;
 select is_empty('select * from public.my_support_request()', 'nobody sees the request of another person');
 select is_empty('select * from public.support_requests', 'admins cannot read the table either');

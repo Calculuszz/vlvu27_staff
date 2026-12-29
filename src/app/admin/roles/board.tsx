@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { Dialog } from "@/components/dialog";
 import {
-  Chip,
   ErrorText,
   Field,
   mainButton,
@@ -13,24 +12,8 @@ import {
   quietButton,
 } from "@/components/ui";
 import type { RoleHolder } from "@/lib/staff/admin";
-import { type Role, roles } from "@/lib/staff/schema";
 import { findPeople } from "@/lib/thanks/match";
-import { saveRoles } from "./actions";
-
-const about: Record<Role, { name: string; sees: string }> = {
-  buddy_admin: {
-    name: "Buddy–Budder Admin",
-    sees: "รายชื่อ Staff คู่ ภารกิจ ประกาศ และข้อความที่ถูกรายงาน",
-  },
-  care_admin: {
-    name: "Mental Health Admin",
-    sees: "แบบสอบถาม ผลสรุป และความเห็นนิรนาม",
-  },
-  system_admin: {
-    name: "ผู้ดูแลระบบหลัก",
-    sees: "สิทธิ์ผู้ใช้ และการลบข้อมูล",
-  },
-};
+import { setAdmin } from "./actions";
 
 const MAX_SHOWN = 6;
 
@@ -58,7 +41,7 @@ function ChoosePerson({
       <p role="status" className="mt-2 text-sm leading-[22px]">
         {query.trim() &&
           (found.length === 0
-            ? "ไม่มีชื่อนี้ในรายชื่อที่เข้าเว็บได้"
+            ? "ไม่มีชื่อนี้ในรายชื่อที่เข้าเว็บได้ หรือเป็นผู้ดูแลอยู่แล้ว"
             : found.length > MAX_SHOWN
               ? `เจอ ${found.length} คน พิมพ์เพิ่มเพื่อให้เหลือน้อยลง`
               : `เจอ ${found.length} คน`)}
@@ -85,36 +68,26 @@ function ChoosePerson({
   );
 }
 
-/** Finds someone first when nobody was chosen from the table. */
-function EditRoles({
-  person: chosen,
+/** Finds someone to make an admin, or takes the role from the given admin. */
+function EditAdmin({
+  admin,
   people,
   onClose,
 }: {
-  person?: RoleHolder;
+  admin?: RoleHolder;
   people: RoleHolder[];
   onClose: () => void;
 }) {
-  const [person, setPerson] = useState(chosen);
-  const [wanted, setWanted] = useState<Role[]>(chosen?.roles ?? []);
-  const [sure, setSure] = useState(false);
+  const [person, setPerson] = useState(admin);
   const [problem, setProblem] = useState<string>();
   const [busy, startSaving] = useTransition();
 
-  const changes = roles
-    .filter((role) => wanted.includes(role) !== person?.roles.includes(role))
-    .map((role) => ({ role, granted: wanted.includes(role) }));
-  const giving = changes.some(
-    ({ role, granted }) => role === "system_admin" && granted,
-  );
-
   function save() {
-    if (!person || changes.length === 0) return;
-    if (giving && !sure) return setSure(true);
+    if (!person) return;
     startSaving(async () => {
       let refused: string | undefined;
       try {
-        refused = await saveRoles(person.id, changes);
+        refused = await setAdmin(person.id, !admin);
       } catch {
         refused = "เชื่อมต่อไม่ได้ ลองอีกครั้ง";
       }
@@ -127,7 +100,7 @@ function EditRoles({
 
   return (
     <Dialog
-      title={chosen ? "แก้สิทธิ์" : "เพิ่มผู้ดูแล"}
+      title={admin ? "ถอนสิทธิ์ผู้ดูแล" : "เพิ่มผู้ดูแล"}
       busy={busy}
       onClose={onClose}
       onSubmit={save}
@@ -138,60 +111,22 @@ function EditRoles({
             <b>{person.name}</b>{" "}
             {person.department && `ฝ่าย ${person.department}`} ({person.login})
           </p>
-          <fieldset disabled={busy} className="mt-3">
-            <legend className="sr-only">บทบาท</legend>
-            <ul className="flex flex-col gap-2">
-              {roles.map((role) => (
-                <li key={role} className="flex flex-col items-start">
-                  <Chip
-                    type="checkbox"
-                    checked={wanted.includes(role)}
-                    aria-describedby={`sees-${role}`}
-                    onChange={() => {
-                      setSure(false);
-                      setProblem(undefined);
-                      setWanted((now) =>
-                        now.includes(role)
-                          ? now.filter((other) => other !== role)
-                          : [...now, role],
-                      );
-                    }}
-                  >
-                    {about[role].name}
-                  </Chip>
-                  <p
-                    id={`sees-${role}`}
-                    className="pl-2 text-sm leading-[22px]"
-                  >
-                    เห็น{about[role].sees}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          {!person.signed_in && (
+          <p className="mt-3 surface-outline bg-danger-soft px-3 py-2">
+            {admin
+              ? "คนนี้จะเปิดหน้าผู้ดูแลไม่ได้อีก แต่ยังใช้เว็บแบบ Staff ได้เหมือนเดิม"
+              : "ผู้ดูแลเห็นข้อมูลของทั้ง Buddy–Budder และ Mental Health และให้หรือถอนสิทธิ์ใครก็ได้ รวมถึงของคุณ"}
+          </p>
+          {!admin && !person.signed_in && (
             <p className="mt-3 text-sm leading-[22px]">
               คนนี้ยังไม่เคยเข้าเว็บ สิทธิ์จะเริ่มใช้ได้เมื่อเข้าสู่ระบบครั้งแรก
             </p>
           )}
-          <div role="alert" className="mt-3 flex flex-col gap-2 empty:hidden">
-            {sure && (
-              <p className="surface-outline bg-danger-soft px-3 py-2">
-                <b>ผู้ดูแลระบบหลักให้และถอนสิทธิ์ใครก็ได้ รวมถึงของคุณ</b> กดยืนยันถ้าแน่ใจว่าเป็น{" "}
-                {person.name} ({person.login})
-              </p>
-            )}
+          <div role="alert" className="mt-3 empty:hidden">
             {problem && <ErrorText>{problem}</ErrorText>}
           </div>
         </>
       ) : (
-        <ChoosePerson
-          people={people}
-          onChoose={(found) => {
-            setPerson(found);
-            setWanted(found.roles);
-          }}
-        />
+        <ChoosePerson people={people} onChoose={setPerson} />
       )}
       <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
         <button
@@ -203,12 +138,8 @@ function EditRoles({
           ยกเลิก
         </button>
         {person && (
-          <button
-            type="submit"
-            disabled={busy || changes.length === 0}
-            className={mainButton}
-          >
-            {busy ? "กำลังบันทึก…" : sure ? "ยืนยันให้สิทธิ์" : "บันทึก"}
+          <button type="submit" disabled={busy} className={mainButton}>
+            {busy ? "กำลังบันทึก…" : admin ? "ถอนสิทธิ์" : "ให้สิทธิ์"}
           </button>
         )}
       </div>
@@ -225,13 +156,11 @@ export function RolesBoard({
   header: React.ReactNode;
   people: RoleHolder[];
 }) {
-  /** "new" looks for someone who has no role yet. */
+  /** "new" looks for someone who is not an admin yet. */
   const [editing, setEditing] = useState<RoleHolder | "new">();
   const table = useRef<HTMLTableElement>(null);
-  const rows = people.flatMap((person) =>
-    person.roles.map((role) => ({ person, role })),
-  );
-  rows.sort((a, b) => roles.indexOf(a.role) - roles.indexOf(b.role));
+  const admins = people.filter(({ roles }) => roles.includes("admin"));
+  const others = people.filter((person) => !admins.includes(person));
 
   return (
     <>
@@ -250,7 +179,7 @@ export function RolesBoard({
         <table
           ref={table}
           tabIndex={-1}
-          aria-label="คนที่มีสิทธิ์ผู้ดูแล"
+          aria-label="ผู้ดูแล"
           className="w-full outline-none max-sm:block sm:table-fixed"
         >
           <thead className="text-left max-sm:sr-only">
@@ -259,16 +188,16 @@ export function RolesBoard({
                 ชื่อ
               </th>
               <th scope="col" className="sm:w-[267px]">
-                บทบาท
+                ฝ่าย
               </th>
-              <th scope="col">เห็นอะไร</th>
+              <th scope="col">รหัสหรืออีเมล</th>
               <td className="sm:w-[129px]" />
             </tr>
           </thead>
           <tbody className="max-sm:block">
-            {rows.map(({ person, role }) => (
+            {admins.map((person) => (
               <tr
-                key={person.id + role}
+                key={person.id}
                 className="max-sm:flex max-sm:flex-col max-sm:items-start max-sm:border-b max-sm:border-line max-sm:py-3 max-sm:last:border-0 sm:last:*:border-0"
               >
                 <th scope="row" className={`${cell} text-left font-bold`}>
@@ -279,16 +208,16 @@ export function RolesBoard({
                     </span>
                   )}
                 </th>
-                <td className={cell}>{about[role].name}</td>
-                <td className={cell}>{about[role].sees}</td>
+                <td className={cell}>{person.department}</td>
+                <td className={`${cell} wrap-anywhere`}>{person.login}</td>
                 <td className="sm:border-b sm:border-line">
                   <button
                     type="button"
                     className={`${quietButton} max-sm:-ml-3`}
-                    aria-label={`แก้สิทธิ์ ${person.name}`}
+                    aria-label={`ถอนสิทธิ์ ${person.name}`}
                     onClick={() => setEditing(person)}
                   >
-                    แก้สิทธิ์
+                    ถอนสิทธิ์
                   </button>
                 </td>
               </tr>
@@ -307,9 +236,9 @@ export function RolesBoard({
         </Link>
       </section>
       {editing && (
-        <EditRoles
-          person={editing === "new" ? undefined : editing}
-          people={people}
+        <EditAdmin
+          admin={editing === "new" ? undefined : editing}
+          people={others}
           onClose={() => {
             setEditing(undefined);
             // The row that opened this may be gone by now.

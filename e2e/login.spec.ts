@@ -72,6 +72,7 @@ test("someone who is not on the Staff list gets no further", async ({
 test("Staff without a role see no admin page", async ({ page, context }) => {
   await signIn(context, "staff");
   for (const path of [
+    "/admin",
     "/admin/roles",
     "/buddy/admin/announcements",
     "/buddy/admin/clips",
@@ -103,7 +104,10 @@ test("admin pages have no accessibility violations and fit a phone", async ({
     await expect(page.getByRole("table")).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations, path).toEqual([]);
-    await page.getByRole("button", { name: /^แก้/ }).first().click();
+    await page
+      .getByRole("button", { name: /^(แก้|ถอนสิทธิ์)/ })
+      .first()
+      .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     const open = await new AxeBuilder({ page }).analyze();
     expect(open.violations, `${path} with a dialog`).toEqual([]);

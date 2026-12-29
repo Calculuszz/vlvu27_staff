@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(20);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;
@@ -10,15 +10,14 @@ create function pg_temp.sign_in(n integer) returns text language sql as $$
 $$;
 
 -- Pair 1 is Staff 1 and 2, pair 2 is 3 and 4, and so on up to pair 5. 4 has
--- never signed in. 21 is the Buddy–Budder admin, 22 the Mental Health admin and
--- 23 the main system admin.
-insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 23) n;
+-- never signed in. 21 is an admin.
+insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 21) n;
 insert into private.staff (id, student_id, nickname, department, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'P' || n, case when n = 1 then 'Merch' else 'Workshop' end,
   case when n <> 4 then pg_temp.id(n) end
-from generate_series(1, 23) n;
+from generate_series(1, 21) n;
 insert into private.staff_roles values
-  (pg_temp.id(21), 'buddy_admin'), (pg_temp.id(22), 'care_admin'), (pg_temp.id(23), 'system_admin');
+  (pg_temp.id(21), 'admin');
 create temp table pair as
   select n, private.add_pair(pg_temp.id(2 * n - 1), pg_temp.id(2 * n)) as id from generate_series(1, 5) n;
 -- Pairs 1 to 3 began a month ago, 4 today, and 5 is over.
@@ -60,12 +59,6 @@ select pg_temp.sign_in(1);
 select throws_ok('select * from public.pair_participation()', '42501', null, 'Staff cannot see the pairs');
 select throws_ok('select * from public.week_participation()', '42501', null, 'or the weeks');
 select throws_ok('select * from public.export_participation()', '42501', null, 'or take the file');
-select pg_temp.sign_in(22);
-select throws_ok('select * from public.pair_participation()', '42501', null, 'a Mental Health admin cannot see the pairs');
-select throws_ok('select * from public.week_participation()', '42501', null, 'or the weeks');
-select throws_ok('select * from public.export_participation()', '42501', null, 'or take the file');
-select pg_temp.sign_in(23);
-select throws_ok('select * from public.export_participation()', '42501', null, 'the main system admin cannot take it either');
 select throws_ok('select * from private.exports', '42501', null, 'nobody reads the record through the API');
 reset role;
 select is_empty('select * from private.exports', 'who was refused is not in the record');

@@ -37,6 +37,7 @@ async function open(page: Page, path: string) {
 }
 
 const adminPages = [
+  "/admin",
   "/admin/roles",
   "/admin/deletion",
   "/buddy/admin/announcements",

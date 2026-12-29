@@ -28,7 +28,7 @@ async function Deletion() {
   if (!person) {
     return (
       <NoAccess title="หน้านี้สำหรับคนที่ดูแลการลบ">
-        มีแค่หัวหน้า HR กับผู้ดูแลระบบหลักที่เปิดได้
+        มีแค่หัวหน้า HR กับผู้ดูแลระบบที่เปิดได้
       </NoAccess>
     );
   }

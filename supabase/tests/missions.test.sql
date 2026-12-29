@@ -26,11 +26,11 @@ create function pg_temp.status(wanted text) returns text language sql as $$
   select status from public.list_missions_admin() where title = wanted;
 $$;
 
--- 1 is Staff, 2 is a Buddy–Budder admin.
+-- 1 is Staff, 2 is an admin.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 2) n;
 insert into private.staff (id, student_id, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, pg_temp.id(n) from generate_series(1, 2) n;
-insert into private.staff_roles values (pg_temp.id(2), 'buddy_admin');
+insert into private.staff_roles values (pg_temp.id(2), 'admin');
 
 select pg_temp.sign_in(2);
 set local role authenticated;

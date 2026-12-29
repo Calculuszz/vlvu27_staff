@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listAnnouncements } from "@/lib/announcements/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 import { AnnouncementsBoard } from "./board";
 
@@ -19,8 +19,7 @@ const header = (
 );
 
 async function Announcements() {
-  if (!(await hasRole("buddy_admin", "/buddy/admin/announcements")))
-    return <NoAccess />;
+  if (!(await isAdmin("/buddy/admin/announcements"))) return <NoAccess />;
   return (
     <AnnouncementsBoard header={header} items={await listAnnouncements()} />
   );

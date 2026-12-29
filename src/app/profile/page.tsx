@@ -16,13 +16,6 @@ import { SignedOut } from "./signed-out";
 
 export const metadata: Metadata = { title: "โปรไฟล์ของฉัน | Vid Luv Vid U" };
 
-/** The pages that someone with this role may open. */
-const adminPages = {
-  care_admin: { href: "/care/admin/surveys", title: "หน้าผู้ดูแล Mental Health" },
-  buddy_admin: { href: "/buddy/admin/pairs", title: "หน้าผู้ดูแล Buddy–Budder" },
-  system_admin: { href: "/admin/roles", title: "สิทธิ์ผู้ใช้" },
-};
-
 function Row({
   href,
   icon,
@@ -80,7 +73,9 @@ async function Profile() {
   const department = me.info?.department;
   const [user, host] = me.email?.split("@") ?? [];
 
-  const admin = (me.info?.roles ?? []).flatMap((role) => adminPages[role]);
+  const admin = [];
+  if (me.info?.roles.includes("admin"))
+    admin.push({ href: "/admin", title: "หน้าผู้ดูแล" });
   if (support)
     admin.push({ href: "/care/admin/support", title: "คำขอคุยกับ HR" });
   if (deletion)

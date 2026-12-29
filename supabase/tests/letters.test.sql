@@ -16,12 +16,12 @@ create function pg_temp.letter(n integer) returns uuid language sql as $$
 $$;
 
 -- 1 is the buddy of 2, and 2 is the buddy of 3. 4 has no pair. 5 is the
--- Buddy–Budder admin.
+-- an admin.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 5) n;
 insert into private.staff (id, student_id, nickname, full_name, department, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'Nick' || n, 'Person' || n || ' Family' || n, 'Workshop', pg_temp.id(n)
 from generate_series(1, 5) n;
-insert into private.staff_roles values (pg_temp.id(5), 'buddy_admin');
+insert into private.staff_roles values (pg_temp.id(5), 'admin');
 insert into private.buddy_profiles (staff_id, alias) values (pg_temp.id(1), 'Mango'), (pg_temp.id(3), 'Papaya');
 create temp table pair as
   select private.add_pair(pg_temp.id(1), pg_temp.id(2)) as a, private.add_pair(pg_temp.id(2), pg_temp.id(3)) as b;

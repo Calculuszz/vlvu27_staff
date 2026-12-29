@@ -89,6 +89,7 @@ test("no page scrolls sideways", async ({ page }) => {
       news(3),
       "/buddy/setup",
       "/care",
+      "/admin",
       "/admin/deletion",
       "/admin/roles",
       "/buddy/admin/staff",

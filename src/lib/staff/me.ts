@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { roles } from "./schema";
 
 const info = z.object({
   student_id: z.string().nullable(),
@@ -14,7 +15,7 @@ const info = z.object({
   major: z.string().nullable(),
   year: z.number().nullable(),
   favorite_foods: z.string().nullable(),
-  roles: z.array(z.enum(["buddy_admin", "care_admin", "system_admin"])),
+  roles: z.array(z.enum(roles)),
 });
 
 /**

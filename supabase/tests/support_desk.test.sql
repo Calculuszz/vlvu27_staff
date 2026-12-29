@@ -42,7 +42,7 @@ select throws_ok('select * from public.list_support_requests()', '42501', null, 
 reset role;
 select set_config('test.mind', (select id::text from public.support_requests where topic = 'mind'), true);
 select set_config('test.study', (select id::text from public.support_requests where topic = 'study'), true);
-select pg_temp.sign_in(5, '{care_admin}');
+select pg_temp.sign_in(5, '{admin}');
 set local role authenticated;
 select is_empty('select * from public.my_support_duty()', 'an admin has no duty');
 select throws_ok('select * from public.list_support_requests()', '42501', null, 'an admin cannot list requests');

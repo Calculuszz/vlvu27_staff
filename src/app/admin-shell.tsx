@@ -1,42 +1,53 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { OfflineStrip } from "@/components/offline-strip";
 import { Scene, sceneObject, scenePaper } from "@/components/scene";
 import { OtherAccountButton } from "@/components/sign-in";
-import { mainButton } from "@/components/ui";
+import { mainButton, Paper } from "@/components/ui";
 import { getMe } from "@/lib/staff/me";
+import { getWaiting } from "@/lib/staff/waiting";
+import { AdminMenu, AdminTabs } from "./admin-nav";
 
-/** Every admin page: the logo, the name of the system and its menu on the left. */
-export function AdminShell({
-  title,
-  nav,
-  children,
-}: {
-  title: React.ReactNode;
-  nav: React.ReactNode;
-  children: React.ReactNode;
-}) {
+async function navProps() {
+  const { reports, questions, feedback, requests, support, deletion } =
+    await getWaiting();
+  return {
+    counts: {
+      "/buddy/admin/reports": reports,
+      "/care/admin/data-questions": questions,
+      "/care/admin/feedback": feedback,
+      "/care/admin/support": requests,
+      "/admin/deletion": deletion?.todo ?? 0,
+    },
+    duties: [
+      ...(support ? (["support"] as const) : []),
+      ...(deletion ? (["deletion"] as const) : []),
+    ],
+  };
+}
+
+const Tabs = async () => <AdminTabs {...await navProps()} />;
+
+/** Every admin page: the menu on the left, and the tabs of its section on top. */
+export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="group mx-auto max-w-[1280px] lg:flex">
-      <aside className="px-5 pt-4 group-has-data-no-access:hidden lg:w-[268px] lg:shrink-0 lg:pt-[22px]">
-        <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-[11px]">
-          <Image
-            src="/logo.png"
-            alt="Vid Luv Vid U"
-            width={113}
-            height={116}
-            priority
-            className="h-auto w-16 lg:w-[107px]"
-          />
-          <p className="text-[21px] leading-8 lg:px-2">{title}</p>
-        </div>
-        {nav}
-      </aside>
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-16 lg:pt-7 lg:pr-9 lg:pl-2">
-        <OfflineStrip />
-        {children}
-      </main>
-    </div>
+    <Paper system="main">
+      <div className="group min-h-dvh lg:flex">
+        <aside className="border-line bg-[#fffdf8] px-4 py-2.5 group-has-data-no-access:hidden max-lg:border-b-2 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r-2 lg:py-5">
+          <AdminMenu counts={navProps().then(({ counts }) => counts)} />
+        </aside>
+        <main className="min-w-0 flex-1 px-4 pt-4 pb-16 lg:px-10 lg:pt-6">
+          <div className="max-w-[1080px]">
+            <OfflineStrip />
+            <Suspense fallback={<AdminTabs />}>
+              <Tabs />
+            </Suspense>
+            {children}
+          </div>
+        </main>
+      </div>
+    </Paper>
   );
 }
 
@@ -65,7 +76,7 @@ const lockedPhoto = (
 /** Fills the screen in place of an admin page, for someone without the role. */
 export async function NoAccess({
   title = "หน้านี้สำหรับผู้ดูแล",
-  children = "ถ้าควรเข้าได้ ให้ผู้ดูแลระบบเพิ่มสิทธิ์ให้",
+  children = "ถ้าควรเข้าได้ ให้ผู้ดูแลเพิ่มสิทธิ์ให้",
 }: {
   title?: string;
   children?: React.ReactNode;

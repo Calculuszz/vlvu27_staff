@@ -16,7 +16,7 @@ create function pg_temp.sign_in(n integer, roles text[] default '{}') returns te
   select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 
--- 1 and 2 are Staff, 3 is a Mental Health admin, 5 approves, 6 deletes.
+-- 1 and 2 are Staff, 3 is an admin, 5 approves, 6 deletes.
 insert into auth.users (id) select pg_temp.id(n) from unnest(array[1, 2, 3, 5, 6]) n;
 insert into private.data_keepers values ('approver', pg_temp.id(5), 'Head'), ('admin', pg_temp.id(6), 'Admin');
 delete from public.surveys;
@@ -61,7 +61,7 @@ delete from public.data_questions where question = 'More';
 select pg_temp.sign_in(2);
 set local role authenticated;
 select public.ask_data_question(pg_temp.id(2), 'Who reads this?');
-select pg_temp.sign_in(3, '{care_admin}');
+select pg_temp.sign_in(3, '{admin}');
 select throws_ok($$ select public.answer_data_question(pg_temp.id(1), ' ') $$, '22023', null, 'an answer needs words');
 select throws_ok($$ select public.answer_data_question(pg_temp.id(9), 'Hi') $$, 'P0002', null, 'only questions that exist are answered');
 select public.answer_data_question(pg_temp.id(1), 'First');

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const roles = ["buddy_admin", "care_admin", "system_admin"] as const;
-export type Role = (typeof roles)[number];
+/** Someone without a role is ordinary Staff. */
+export const roles = ["admin"] as const;
 
 /** Student emails are <student ID>@student.chula.ac.th, as in private.student_id_of. */
 const studentEmail = /^([^@]+)@student\.chula\.ac\.th$/;

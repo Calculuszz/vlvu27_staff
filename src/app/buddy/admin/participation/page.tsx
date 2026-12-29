@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { mainButton } from "@/components/ui";
 import { listParticipation, listWeeks } from "@/lib/participation/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { today } from "@/lib/support/days";
 import { NoAccess } from "../../../admin-shell";
 import { ParticipationBoard } from "./board";
@@ -32,7 +32,7 @@ function Header({
 }
 
 async function Participation() {
-  const mayOpen = await hasRole("buddy_admin", "/buddy/admin/participation");
+  const mayOpen = await isAdmin("/buddy/admin/participation");
   if (!mayOpen) return <NoAccess />;
   const [pairs, weeks] = await Promise.all([listParticipation(), listWeeks()]);
   return (

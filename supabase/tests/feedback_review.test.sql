@@ -33,8 +33,8 @@ select pg_temp.sign_in('{}');
 select throws_ok('select * from public.list_feedback()', '42501', null, 'Staff cannot list messages');
 select throws_ok(pg_temp.review(1, 'work', 'done'), '42501', null, 'Staff cannot review');
 
--- Mental Health admins
-select pg_temp.sign_in('{care_admin}');
+-- Admins
+select pg_temp.sign_in('{admin}');
 select results_eq(
   'select id, message, category, status from public.list_feedback()',
   $$ values
@@ -97,7 +97,7 @@ select throws_ok(
 );
 reset role;
 set local role authenticated;
-select pg_temp.sign_in('{care_admin}');
+select pg_temp.sign_in('{admin}');
 select throws_ok(
   format('select public.review_feedback(%L, %L, %L, %L)', pg_temp.id(5), 'work', 'new', 'Parking'),
   '22023', null, 'admins too can name a topic only for the other category'

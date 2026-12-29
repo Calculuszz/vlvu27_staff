@@ -57,8 +57,8 @@ select throws_ok(pg_temp.save(1, 'a', 'b', true, true), '42501', null, 'Staff ca
 select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), '42501', null, 'Staff cannot delete');
 select throws_ok('select * from public.changes', '42501', null, 'Staff cannot read the table itself');
 
--- Mental Health admins
-select pg_temp.sign_in('{care_admin}');
+-- Admins
+select pg_temp.sign_in('{admin}');
 select lives_ok(pg_temp.save(1, '  Rooms are noisy ', '', false, false), 'a draft can be half written');
 select throws_ok(pg_temp.save(2, ' ', '', false, false), '22023', null, 'an empty draft is refused');
 select throws_ok(pg_temp.save(2, repeat('a', 501), 'b', false, false), '22023', null, 'a text that is too long is refused');
@@ -93,7 +93,7 @@ select results_eq(
   'Staff read what is published, newest first, and a correction keeps its place'
 );
 
-select pg_temp.sign_in('{care_admin}');
+select pg_temp.sign_in('{admin}');
 select throws_ok(format('select public.delete_change(%L)', pg_temp.id(1)), 'P0002', null, 'a published summary cannot be deleted');
 select lives_ok(pg_temp.save(1, 'Rooms are noisy', 'New doors', false, false), 'a published summary can be taken down');
 select results_eq(

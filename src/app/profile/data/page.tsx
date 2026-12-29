@@ -20,7 +20,7 @@ const kinds = [
         <span className={latin}>Mood Check</span> และความเห็นนิรนาม
       </>
     ),
-    seen: "ทีม HR เห็นคำตอบ แต่ไม่เห็นว่าใครตอบ",
+    seen: "ทีม HR และผู้ดูแลเว็บเห็นคำตอบ แต่ไม่เห็นว่าใครตอบ",
     kept: "ภายใน 30 วันหลังจบโครงการ",
     paper: "surface-paper-mist",
   },

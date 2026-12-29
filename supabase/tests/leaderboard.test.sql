@@ -10,12 +10,12 @@ create function pg_temp.sign_in(n integer) returns text language sql as $$
 $$;
 
 -- Pair n is Staff n, the buddy "a<n>", and Staff n + 20, the budder "b<n>".
--- 41 is the Buddy–Budder admin, 42 has no pair and 43 is not on the Staff list.
+-- 41 is an admin, 42 has no pair and 43 is not on the Staff list.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 43) n;
 insert into private.staff (id, student_id, nickname, department, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n)
 from generate_series(1, 42) n;
-insert into private.staff_roles values (pg_temp.id(41), 'buddy_admin');
+insert into private.staff_roles values (pg_temp.id(41), 'admin');
 insert into private.buddy_profiles (staff_id, alias)
 select pg_temp.id(n), case when n <= 20 then 'a' || lpad(n::text, 2, '0') else 'b' || lpad((n - 20)::text, 2, '0') end
 from generate_series(1, 40) n;

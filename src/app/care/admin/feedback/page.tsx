@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listFeedback } from "@/lib/feedback/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 
 import { FeedbackBoard } from "./board";
@@ -23,8 +23,7 @@ function Header({ children }: { children?: React.ReactNode }) {
 }
 
 async function Feedback() {
-  if (!(await hasRole("care_admin", "/care/admin/feedback")))
-    return <NoAccess />;
+  if (!(await isAdmin("/care/admin/feedback"))) return <NoAccess />;
   const items = await listFeedback();
   const unread = items.filter((item) => item.status === "new").length;
 

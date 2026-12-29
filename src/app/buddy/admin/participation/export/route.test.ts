@@ -1,21 +1,21 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { exportParticipation } from "@/lib/participation/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { GET } from "./route";
 
 vi.mock("@/lib/participation/data", () => ({ exportParticipation: vi.fn() }));
-vi.mock("@/lib/staff/roles", () => ({ hasRole: vi.fn() }));
+vi.mock("@/lib/staff/roles", () => ({ isAdmin: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 
 beforeEach(() => {
   vi.mocked(exportParticipation).mockReset().mockResolvedValue([]);
-  vi.mocked(hasRole).mockReset().mockResolvedValue(true);
+  vi.mocked(isAdmin).mockReset().mockResolvedValue(true);
 });
 
 test("someone without the role gets nothing, and nothing is recorded", async () => {
-  vi.mocked(hasRole).mockResolvedValue(false);
+  vi.mocked(isAdmin).mockResolvedValue(false);
   const response = await GET();
-  expect(hasRole).toHaveBeenCalledWith("buddy_admin", expect.any(String));
+  expect(isAdmin).toHaveBeenCalledWith("/buddy/admin/participation");
   expect(response.status).toBe(403);
   expect(response.headers.has("Content-Disposition")).toBe(false);
   expect(exportParticipation).not.toHaveBeenCalled();

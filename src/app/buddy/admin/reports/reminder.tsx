@@ -3,11 +3,11 @@ import { countWaitingReports } from "@/lib/message-reports/data";
 import { getMe } from "@/lib/staff/me";
 
 /**
- * Tells Buddy–Budder admins that reported messages wait for them. Nothing is sent
+ * Tells admins that reported messages wait for them. Nothing is sent
  * by email, so put this on the pages people land on, inside Suspense.
  */
 export async function ReportReminder() {
-  if (!(await getMe())?.info?.roles.includes("buddy_admin")) return null;
+  if (!(await getMe())?.info?.roles.includes("admin")) return null;
   const waiting = await countWaitingReports();
   if (waiting === 0) return null;
 

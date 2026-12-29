@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listAllClips } from "@/lib/clips/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 import { ClipsBoard } from "./board";
 
@@ -10,8 +10,7 @@ export const metadata: Metadata = {
 };
 
 async function AllClips() {
-  if (!(await hasRole("buddy_admin", "/buddy/admin/clips")))
-    return <NoAccess />;
+  if (!(await isAdmin("/buddy/admin/clips"))) return <NoAccess />;
   return <ClipsBoard items={await listAllClips()} />;
 }
 

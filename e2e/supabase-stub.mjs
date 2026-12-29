@@ -13,7 +13,6 @@ const person = {
   year: 2,
   favorite_foods: null,
 };
-const allRoles = ["buddy_admin", "care_admin", "system_admin"];
 
 const day = 24 * 60 * 60 * 1000;
 const at = (days) => new Date(Date.now() + days * day);
@@ -200,7 +199,7 @@ const answers = {
   my_staff_info: (user) =>
     user === "guest"
       ? []
-      : [{ ...person, roles: user === "admin" ? allRoles : [] }],
+      : [{ ...person, roles: user === "admin" ? ["admin"] : [] }],
   my_alias: (user) =>
     ["paired", "left", "alone"].includes(user) ? "Test alias" : null,
   my_partner_profiles: (user) => partners[user] ?? [],
@@ -253,6 +252,24 @@ const answers = {
     report(4, { reason: "other", status: "cleared" }),
   ],
   count_waiting_reports: () => 2,
+  list_data_questions: () => [
+    {
+      id: "1",
+      question: "Who reads this?",
+      asked_on: "2027-01-05",
+      answer: null,
+      answered_on: null,
+    },
+  ],
+  list_feedback: () => [
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      message: "More water, please",
+      category: "place",
+      topic: null,
+      status: "new",
+    },
+  ],
   my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [
@@ -383,7 +400,7 @@ const answers = {
       login: "6800000001",
       department: "Workshop",
       signed_in: true,
-      roles: allRoles,
+      roles: ["admin"],
     },
   ],
 };

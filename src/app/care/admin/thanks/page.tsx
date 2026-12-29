@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { sticker } from "@/components/ui";
 import { countThanks, listReportedThanks } from "@/lib/thanks/data";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 
 import { ThanksBoard } from "./board";
@@ -22,7 +22,7 @@ function Header() {
 }
 
 async function Thanks() {
-  if (!(await hasRole("care_admin", "/care/admin/thanks"))) return <NoAccess />;
+  if (!(await isAdmin("/care/admin/thanks"))) return <NoAccess />;
   const [total, items] = await Promise.all([
     countThanks(),
     listReportedThanks(),

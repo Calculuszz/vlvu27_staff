@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(40);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -16,16 +16,16 @@ create function pg_temp.pair_of(n integer) returns uuid language sql security de
   select pair_id from private.pair_members where staff_id = pg_temp.id(n) and role = 'buddy' and active;
 $$;
 
--- 1 to 4 are Staff, 5 was turned off, 6 is the Buddy–Budder admin, 7 is another
--- admin. The accounts have the same numbers.
+-- 1 to 4 are Staff, 5 was turned off, 6 is an admin, 7 is Staff too.
+-- The accounts have the same numbers.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 7) n;
 insert into private.staff (id, student_id, nickname, department, user_id, active)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n), n <> 5
 from generate_series(1, 7) n;
 insert into private.staff_roles values
-  (pg_temp.id(6), 'buddy_admin'), (pg_temp.id(7), 'care_admin'), (pg_temp.id(7), 'system_admin');
+  (pg_temp.id(6), 'admin');
 
--- Only for Buddy–Budder admins
+-- Only for admins
 set local role authenticated;
 select pg_temp.sign_in(1);
 select throws_ok('select * from private.pairs', '42501', null, 'Staff cannot read the pairs');
@@ -36,8 +36,6 @@ select throws_ok('select public.end_pair(pg_temp.id(1))', '42501', null, 'nor en
 select throws_ok('select public.change_pair(pg_temp.id(1), pg_temp.id(1), pg_temp.id(2))', '42501', null, 'nor change one');
 select throws_ok($$ select public.import_pairs('[]') $$, '42501', null, 'nor import them');
 select throws_ok('select * from public.pair_impact(pg_temp.id(1))', '42501', null, 'nor see what a change does');
-select pg_temp.sign_in(7);
-select throws_ok('select * from public.list_pairs()', '42501', null, 'other admins cannot either');
 
 -- Making pairs: 1 is the buddy of 2
 select pg_temp.sign_in(6);

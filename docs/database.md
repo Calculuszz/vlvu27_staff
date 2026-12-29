@@ -16,7 +16,7 @@ How the tables of both systems fit together. The Staff list, the pairs, the miss
 | Table                 | Holds                                                                         |
 | --------------------- | ----------------------------------------------------------------------------- |
 | `private.staff`       | One row per person on HR's list. `user_id` is filled in at the first sign-in  |
-| `private.staff_roles` | `buddy_admin`, `care_admin` or `system_admin`. Ordinary Staff have no row     |
+| `private.staff_roles` | `admin`. Ordinary Staff have no row                                           |
 | `private.departments` | The departments in the organisation chart, shared with the Mood Check results |
 
 Someone who leaves is turned off with `active`, not deleted, because pairs and scores refer to the row.
@@ -256,7 +256,7 @@ Who may do what comes from the Staff list. Nothing reads `app_metadata`.
 | Function                   | Reads                 |
 | -------------------------- | --------------------- |
 | `private.has_role(wanted)` | `private.staff_roles` |
-| `private.is_care_admin()`  | `private.staff_roles` |
+| `private.is_admin()`       | `private.staff_roles` |
 | `private.my_department()`  | `private.staff`       |
 | `private.staff_people()`   | `private.staff`       |
 

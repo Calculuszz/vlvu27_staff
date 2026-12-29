@@ -7,7 +7,7 @@ const pairRows = z.array(
 );
 export type PairRow = z.infer<typeof pairRows>[number];
 
-/** The pairs that have not ended, oldest first. Only for Buddy–Budder admins. */
+/** The pairs that have not ended, oldest first. Only for admins. */
 export async function listPairs() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_pairs");

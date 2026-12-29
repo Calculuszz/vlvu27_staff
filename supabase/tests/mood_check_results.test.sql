@@ -35,17 +35,16 @@ select '00000000-0000-0000-0000-000000000002', 'text', body from unnest(array['b
 insert into public.survey_responses (survey_id, answers)
 select '00000000-0000-0000-0000-000000000003', '{"mood":"low"}' from generate_series(1, 6);
 
--- Another admin
+-- Staff without the role
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000ad');
 insert into private.staff (student_id, user_id) values ('6500000099', '00000000-0000-0000-0000-0000000000ad');
-insert into private.staff_roles select id, 'buddy_admin' from private.staff where user_id = '00000000-0000-0000-0000-0000000000ad';
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad"}', true);
 set local role authenticated;
-select throws_ok('select * from public.survey_results()', '42501', null, 'other roles cannot see results');
+select throws_ok('select * from public.survey_results()', '42501', null, 'Staff cannot see results');
 
--- Mental Health admin
+-- Admin
 reset role;
-insert into private.staff_roles select id, 'care_admin' from private.staff;
+insert into private.staff_roles select id, 'admin' from private.staff;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad"}', true);
 set local role authenticated;
 select results_eq(
