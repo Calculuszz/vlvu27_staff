@@ -117,6 +117,9 @@ async function Profile() {
         <Row icon="pencil" title="ชื่อในวงการและคำใบ้">
           เปิดพร้อม Buddy–Budder เร็ว ๆ นี้
         </Row>
+        <Row icon="note-pencil" title="ของที่ชอบกิน" href="/profile/foods">
+          ใส่ได้ 5 อย่าง คู่ของคุณจะเห็น
+        </Row>
         <Row icon="shield-check" title="ข้อมูลของฉัน" href="/profile/data">
           ใครเห็นอะไร และเก็บไว้นานเท่าไร
         </Row>

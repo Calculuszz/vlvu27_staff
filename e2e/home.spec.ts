@@ -7,6 +7,7 @@ test.beforeEach(({ context }) => signIn(context, "staff"));
 const pages = [
   { path: "/", heading: "สวัสดี" },
   { path: "/profile", heading: "Test" },
+  { path: "/profile/foods", heading: "ของที่ชอบกิน" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
   { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
 ];
@@ -40,6 +41,7 @@ test("no page scrolls sideways", async ({ page }) => {
       "/",
       "/profile",
       "/profile/data",
+      "/profile/foods",
       "/care",
       "/admin/deletion",
       "/admin/roles",
