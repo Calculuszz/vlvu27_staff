@@ -79,6 +79,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Linux may give the port of the database to an outgoing connection, and then
+      # it cannot start.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm exec supabase db start
       - run: pnpm test:db
 
