@@ -4,6 +4,7 @@ import { AdminShell } from "../../admin-shell";
 
 const pages = [
   { segment: "pairs", name: "คู่" },
+  { segment: "announcements", name: "ประกาศ" },
   { segment: "staff", name: "รายชื่อ Staff" },
 ];
 

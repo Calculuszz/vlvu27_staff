@@ -4,10 +4,17 @@ import { signIn } from "./session";
 
 test.beforeEach(({ context }) => signIn(context, "staff"));
 
+/** The stub has an event at a new time, news and a cancelled event. */
+const news = (n: number) => `/news/00000000-0000-4000-8000-00000000000${n}`;
+
 const pages = [
   { path: "/", heading: "สวัสดี" },
   { path: "/profile", heading: "Test" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
+  { path: "/news", heading: "ประกาศ" },
+  { path: news(1), heading: "ประชุมสามัญ" },
+  { path: news(2), heading: "Mood Check รอบใหม่เปิดแล้ว" },
+  { path: news(3), heading: "นัดนี้ไม่มีแล้ว" },
   { path: "/no-such-page", heading: "ปั่นมาผิดทาง" },
 ];
 
@@ -33,6 +40,20 @@ test("both systems are in sight without scrolling on a phone", async ({
   }
 });
 
+test("a link to an announcement that is not there says so", async ({
+  page,
+}) => {
+  await page.goto(news(9));
+  await expect(page.getByRole("heading", { name: "ปั่นมาผิดทาง" })).toBeVisible();
+});
+
+test("the list can show only the events", async ({ page }) => {
+  await page.goto("/news");
+  await page.getByRole("button", { name: "กิจกรรม onsite" }).click();
+  await expect(page.getByRole("link", { name: /ซ้อมใหญ่/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Mood Check/ })).toBeHidden();
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -40,6 +61,10 @@ test("no page scrolls sideways", async ({ page }) => {
       "/",
       "/profile",
       "/profile/data",
+      "/news",
+      news(1),
+      news(2),
+      news(3),
       "/care",
       "/admin/deletion",
       "/admin/roles",

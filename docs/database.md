@@ -127,12 +127,17 @@ erDiagram
     text kind "news or event"
     text title
     text body
-    timestamptz starts_at
-    timestamptz previous_starts_at
-    timestamptz ends_at
+    date day "events only, Thai time"
+    time clock "events only, Thai time"
+    timestamptz starts_at "from day and clock"
     text place
-    timestamptz published_at
+    text picture "file in announcement-images"
+    timestamptz published_at "empty for a draft"
+    timestamptz previous_starts_at
+    text previous_place
+    timestamptz changed_at
     timestamptz cancelled_at
+    text cancel_reason
     timestamptz updated_at
   }
 ```
