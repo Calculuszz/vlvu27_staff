@@ -30,7 +30,7 @@ async function review(
   const reviewed: Reviewed["rows"] = [];
   const seen = new Set<string>();
   rows.forEach((row, index) => {
-    const { staff_id, status } = preview[index]!;
+    const { staff_id, status, student_id, email } = preview[index]!;
     if (staff_id) seen.add(staff_id);
     if (status === "invalid" || status === "clash") {
       wrong.push({
@@ -49,7 +49,7 @@ async function review(
       return;
     }
     const before = people.find(({ id }) => id === staff_id);
-    reviewed.push({ ...row, status, before });
+    reviewed.push({ ...row, status, before, after: { student_id, email } });
   });
   wrong.sort((a, b) => a.number - b.number);
   // Someone in a row that has to be fixed is not missing from the file.

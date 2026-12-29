@@ -93,6 +93,7 @@ export function Chat({
     older,
     loadOlder,
     refresh,
+    hideReported,
     send,
     expired,
     closeExpired,
@@ -302,7 +303,10 @@ export function Chat({
               reason,
               details,
             });
-            if (!problem) await refresh();
+            if (!problem) {
+              hideReported(reporting);
+              await refresh();
+            }
             return problem;
           }}
           onClose={() => {

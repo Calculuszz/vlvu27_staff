@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { AdminClip } from "@/lib/clips/schema";
-import { moveClip, saveClip, setClipHidden } from "./actions";
+import { keepClip, moveClip, saveClip, setClipHidden } from "./actions";
 import { ClipsBoard } from "./board";
 
 vi.mock("./actions", () => ({
+  keepClip: vi.fn(),
   saveClip: vi.fn(),
   setClipHidden: vi.fn(),
   moveClip: vi.fn(),
@@ -31,6 +32,7 @@ const press = (name: string) =>
 const player = () => document.querySelector("iframe");
 
 beforeEach(() => {
+  vi.mocked(keepClip).mockReset();
   vi.mocked(saveClip).mockReset();
   vi.mocked(setClipHidden).mockReset();
   vi.mocked(moveClip).mockReset();
@@ -106,5 +108,7 @@ test("a clip that Staff could not open can be checked and kept", async () => {
     caption: "New name",
   });
   await press("ยังเปิดได้ Clip 3");
-  expect(setClipHidden).toHaveBeenCalledWith(clip(3).id, false);
+  expect(keepClip).toHaveBeenCalledWith(clip(3).id);
+  // Another admin may have hidden it in the meantime.
+  expect(setClipHidden).not.toHaveBeenCalled();
 });

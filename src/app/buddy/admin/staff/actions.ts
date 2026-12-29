@@ -48,6 +48,9 @@ const preview = z.array(
   z.object({
     staff_id: z.string().nullable(),
     status: z.enum(["new", "changed", "same", "invalid", "clash"]),
+    /** What they are afterwards, which is not always what the file says. */
+    student_id: z.string().nullable(),
+    email: z.string().nullable(),
   }),
 );
 

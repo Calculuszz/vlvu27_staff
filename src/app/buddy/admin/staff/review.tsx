@@ -16,6 +16,8 @@ export type Reviewed = {
     status: "new" | "changed" | "same";
     /** Who the row is about, when they are on the list. */
     before?: StaffPerson;
+    /** Their login after the import. The file cannot change it for everyone. */
+    after: { student_id: string | null; email: string | null };
   })[];
   wrong: RowProblem[];
   /** People who can come in but are not in the file. */
@@ -26,14 +28,11 @@ const nameOf = (person: StaffRow["person"]) =>
   person.nickname || person.full_name || person.student_id || person.email;
 
 /** What the import changes. A blank cell changes nothing. */
-function differences({ person, before }: Reviewed["rows"][number]) {
+function differences({ person, before, after }: Reviewed["rows"][number]) {
+  const next = { ...person, ...after };
   return staffFields.flatMap((field) => {
-    const kept =
-      before?.signed_in && (field === "student_id" || field === "email");
-    if (!before || kept || !person[field] || person[field] === before[field]) {
-      return [];
-    }
-    return `${fieldNames[field]} ${before[field] || "ว่าง"} เป็น ${person[field]}`;
+    if (!before || !next[field] || next[field] === before[field]) return [];
+    return `${fieldNames[field]} ${before[field] || "ว่าง"} เป็น ${next[field]}`;
   });
 }
 

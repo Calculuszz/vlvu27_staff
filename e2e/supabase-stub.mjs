@@ -204,20 +204,23 @@ const answers = {
   my_alias: (user) =>
     ["paired", "left", "alone"].includes(user) ? "Test alias" : null,
   my_partner_profiles: (user) => partners[user] ?? [],
-  my_chats: () => [
-    {
-      id: chat,
-      my_role: "buddy",
-      partner_alias: "A partner with quite a long alias",
-      state: "open",
-    },
-    {
-      id: "00000000-0000-4000-8000-000000000002",
-      my_role: "budder",
-      partner_alias: null,
-      state: "ended",
-    },
-  ],
+  my_chats: (user) =>
+    [
+      {
+        id: chat,
+        my_role: "buddy",
+        partner_alias: "A partner with quite a long alias",
+        state: "open",
+      },
+      {
+        id: "00000000-0000-4000-8000-000000000002",
+        my_role: "budder",
+        partner_alias: null,
+        state: "ended",
+      },
+    ].filter(
+      ({ state }) => user !== "alone" && !(user === "left" && state === "open"),
+    ),
   clips: () => clips.filter(({ hidden }) => !hidden),
   list_clips_admin: () => clips,
   clip_failed: () => null,

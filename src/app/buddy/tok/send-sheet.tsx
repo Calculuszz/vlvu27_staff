@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
 import { Sheet } from "@/components/sheet";
@@ -33,20 +33,22 @@ export function SendSheet({
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<string>();
   const [sending, startSending] = useTransition();
-  // One for each chat and kept between tries, so nothing arrives twice.
-  const [ids] = useState(
-    () => new Map(chats.map(({ id }) => [id, crypto.randomUUID()])),
-  );
+  // Kept between tries, so nothing arrives twice. Another chat or note is another
+  // message: with the old ID, one that did arrive would be taken for this one.
+  const ids = useRef(new Map<string, string>());
 
   function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setProblem(undefined);
+    const message = `${chat} ${note.trim()}`;
+    const id = ids.current.get(message) ?? crypto.randomUUID();
+    ids.current.set(message, id);
     startSending(async () => {
       let refused: string | undefined;
       try {
         refused = await sendMessage({
           chat,
-          id: ids.get(chat)!,
+          id,
           body: note,
           clip: clip.id,
         });

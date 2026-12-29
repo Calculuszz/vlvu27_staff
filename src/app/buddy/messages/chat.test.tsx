@@ -215,6 +215,32 @@ test("only a received message can be reported, with a reason", async () => {
   );
 });
 
+test("an old message is hidden as soon as it was reported", async () => {
+  // More came after it than the page asks for again.
+  open(chat, [message(1), message(2)]);
+  stored = [message(2)];
+  press("รายงานข้อความ");
+  press("รายงานข้อความ message 1");
+  fireEvent.click(screen.getByRole("radio", { name: "เรื่องอื่น" }));
+  press("ส่งรายงาน");
+  expect(await screen.findByText(/คุณรายงานข้อความนี้แล้ว/)).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByText("message 1")).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText("message 2")).toBeInTheDocument();
+});
+
+test("a message stays when the report was refused", async () => {
+  vi.mocked(reportMessage).mockResolvedValue("ส่งไม่สำเร็จ");
+  open();
+  press("รายงานข้อความ");
+  press("รายงานข้อความ message 1");
+  fireEvent.click(screen.getByRole("radio", { name: "เรื่องอื่น" }));
+  press("ส่งรายงาน");
+  expect(await screen.findByText("ส่งไม่สำเร็จ")).toBeInTheDocument();
+  expect(screen.queryByText(/คุณรายงานข้อความนี้แล้ว/)).not.toBeInTheDocument();
+});
+
 test("a clip is a card that leads to it, without a player", () => {
   const clip_id = "20000000-0000-4000-8000-000000000001";
   open(chat, [

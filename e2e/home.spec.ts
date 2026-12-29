@@ -42,6 +42,25 @@ test("both systems are in sight without scrolling on a phone", async ({
   }
 });
 
+for (const { user, open } of [
+  { user: "paired", open: true },
+  { user: "left", open: false },
+  { user: "alone", open: false },
+] as const) {
+  test(`the home page says whether ${user} has a chat`, async ({
+    page,
+    context,
+  }) => {
+    await signIn(context, user);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByRole("link", { name: /Buddy–Budder/ }),
+    ).toBeVisible();
+    await expect(page.getByText("แชทกับคู่เปิดแล้ว")).toHaveCount(open ? 1 : 0);
+  });
+}
+
 test("a link to an announcement that is not there says so", async ({
   page,
 }) => {

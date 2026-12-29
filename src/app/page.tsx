@@ -7,6 +7,7 @@ import { Part } from "@/components/part";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { arrow, Paper } from "@/components/ui";
+import { listChats } from "@/lib/messages/data";
 import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
@@ -51,6 +52,12 @@ const noPager = (
 );
 
 const Latest = () => LatestAnnouncement({ pager: true });
+
+async function ChatTag() {
+  const chats = await listChats();
+  if (!chats.some(({ state }) => state === "open")) return null;
+  return <Tag className="surface-slip-lilac">แชทกับคู่เปิดแล้ว</Tag>;
+}
 
 async function MoodCheckTag() {
   const survey = await getCurrentSurvey();
@@ -202,7 +209,11 @@ export default function Home() {
                 href="/buddy"
                 name="Buddy–Budder"
                 about="คุยและทำภารกิจกับคู่"
-                tag={<Tag className="surface-slip-lilac">แชทกับคู่เปิดแล้ว</Tag>}
+                tag={
+                  <Suspense fallback={<Bar className="mt-2 h-5 w-[134px]" />}>
+                    <Part load={ChatTag} />
+                  </Suspense>
+                }
                 className="surface-paper-coral"
                 picture={
                   <>

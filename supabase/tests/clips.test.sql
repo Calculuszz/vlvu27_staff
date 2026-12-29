@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(46);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -109,6 +109,19 @@ select results_eq(
 select public.set_clip_hidden(pg_temp.clip(2), true);
 select public.set_clip_hidden(pg_temp.clip(3), false);
 select is_empty('select from public.list_clips_admin() where failed_at is not null', 'until they have looked at it');
+
+-- A clip that works after all
+select pg_temp.sign_in(1);
+select public.clip_failed(pg_temp.clip(3));
+select throws_ok($$ select public.clip_works(pg_temp.clip(3)) $$, '42501', null, 'Staff cannot say that a clip works');
+select pg_temp.sign_in(3);
+select lives_ok($$ select public.clip_works(pg_temp.clip(n)) from generate_series(2, 3) n $$, 'an admin can');
+select is_empty('select from public.list_clips_admin() where failed_at is not null', 'which takes the mark away');
+select results_eq(
+  'select id from public.list_clips_admin() where hidden order by id',
+  'values (pg_temp.clip(2)), (pg_temp.clip(4))', 'and hidden clips stay hidden'
+);
+select throws_ok($$ select public.clip_works(pg_temp.clip(9)) $$, 'P0002', null, 'an unknown clip does not work');
 
 -- In the chat
 select pg_temp.sign_in(1);

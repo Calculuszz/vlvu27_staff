@@ -11,7 +11,7 @@ import {
 import { readClipLink } from "@/lib/clips/link";
 import { type AdminClip, MAX_CAPTION } from "@/lib/clips/schema";
 import { Player } from "../../tok/player";
-import { moveClip, saveClip, setClipHidden } from "./actions";
+import { keepClip, moveClip, saveClip, setClipHidden } from "./actions";
 
 type Draft = {
   link: string;
@@ -55,6 +55,7 @@ function Item({
   last,
   busy,
   onEdit,
+  onKeep,
   onHide,
   onMove,
 }: {
@@ -63,6 +64,7 @@ function Item({
   last: boolean;
   busy: boolean;
   onEdit: () => void;
+  onKeep: () => void;
   onHide: (hidden: boolean) => void;
   onMove: (up: boolean) => void;
 }) {
@@ -95,7 +97,7 @@ function Item({
       )}
       <div className="mt-1 -ml-3 flex flex-wrap">
         {button("ดูตัวอย่างและแก้", onEdit)}
-        {item.failed && button("ยังเปิดได้", () => onHide(false))}
+        {item.failed && button("ยังเปิดได้", onKeep)}
         {item.hidden
           ? button("เลิกซ่อน", () => onHide(false))
           : button("ซ่อน", () => onHide(true))}
@@ -275,6 +277,9 @@ export function ClipsBoard({ items }: { items: AdminClip[] }) {
                   setNotice(undefined);
                   form.current?.scrollIntoView({ block: "center" });
                 }}
+                onKeep={() =>
+                  work(() => keepClip(one.id), "เอาป้าย Staff เปิดไม่ได้ออกแล้ว")
+                }
                 onHide={(hidden) =>
                   work(
                     () => setClipHidden(one.id, hidden),
