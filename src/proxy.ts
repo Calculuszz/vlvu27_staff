@@ -11,6 +11,16 @@ import { cookieOptions } from "@/lib/supabase/config";
 const staffPages = /^\/($|(admin|buddy|news|profile|care\/.+)(\/|$))/;
 
 /**
+ * Where Staff send something without their name, or take it back. The Server
+ * Functions of these pages that need the session check it themselves.
+ */
+const anonymousForms = [
+  "/care/feedback",
+  "/care/thanks/new",
+  "/care/thanks/sent",
+];
+
+/**
  * Keeps the Supabase session fresh, and sends people who are not signed in to
  * the login page. That is only a shortcut and does not protect any page: each of
  * them has to call requireStaff() where the data is read.
@@ -22,7 +32,7 @@ export async function proxy(request: NextRequest) {
   // would log it next to the anonymous message they are sending.
   if (
     request.method === "POST" &&
-    request.nextUrl.pathname === "/care/feedback"
+    anonymousForms.includes(request.nextUrl.pathname)
   ) {
     return response;
   }

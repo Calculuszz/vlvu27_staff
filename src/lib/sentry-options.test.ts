@@ -7,6 +7,7 @@ test("drops everything about the person before sending an error", () => {
     type: undefined,
     message: "boom",
     user: { id: "1", email: "staff@example.com", ip_address: "10.0.0.1" },
+    extra: { arguments: ["secret"] },
     request: {
       method: "POST",
       url: "https://example.com/feedback?draft=secret",
