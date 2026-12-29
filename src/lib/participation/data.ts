@@ -13,7 +13,7 @@ async function rows<T>(name: string, row: z.ZodType<T>) {
   return parsed.data;
 }
 
-/** All of these are only for Buddy–Budder admins. */
+/** All of these are only for admins. */
 export const listParticipation = () =>
   rows("pair_participation", participation);
 export const listWeeks = () => rows("week_participation", weekParticipation);

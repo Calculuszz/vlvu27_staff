@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(39);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -61,14 +61,13 @@ create function pg_temp.duties() returns text[] language sql as $$
     'list_support_requests', 'list_support_views', 'open_support_request', 'update_support_request'];
 $$;
 
--- 1 is Staff, 2 to 4 have one role each, 5 was turned off with every role and
--- duty, 6 is not on the list.
+-- 1 and 3 are Staff, 2 and 4 are admins, 5 is an admin with every duty who was
+-- turned off, 6 is not on the list.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 6) n;
 insert into private.staff (id, student_id, nickname, department, user_id, active)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n), n <> 5 from generate_series(1, 5) n;
 insert into private.staff_roles values
-  (pg_temp.id(2), 'buddy_admin'), (pg_temp.id(3), 'care_admin'), (pg_temp.id(4), 'system_admin'),
-  (pg_temp.id(5), 'buddy_admin'), (pg_temp.id(5), 'care_admin'), (pg_temp.id(5), 'system_admin');
+  (pg_temp.id(2), 'admin'), (pg_temp.id(4), 'admin'), (pg_temp.id(5), 'admin');
 insert into private.support_handlers values ('main', pg_temp.id(5), 'Main');
 insert into private.data_keepers values ('admin', pg_temp.id(5), 'Admin');
 
@@ -96,8 +95,8 @@ select is(
 set local role authenticated;
 select pg_temp.sign_in(1);
 select is((select roles from public.my_staff_info()), '{}', 'ordinary Staff have no roles');
-select is(pg_temp.open_to_me(pg_temp.care()), '', 'Staff cannot use what is for Mental Health admins');
-select is(pg_temp.open_to_me(pg_temp.buddy()), '', 'or for Buddy–Budder admins');
+select is(pg_temp.open_to_me(pg_temp.care()), '', 'Staff cannot use what admins do for Mental Health');
+select is(pg_temp.open_to_me(pg_temp.buddy()), '', 'or for Buddy–Budder');
 select is(pg_temp.open_to_me(pg_temp.keepers()), '', 'or the Staff list');
 select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or the pairs');
 select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or what admins do with missions');
@@ -105,36 +104,21 @@ select is(pg_temp.open_to_me(pg_temp.system()), '', 'or roles');
 select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR and deletions');
 
 select pg_temp.sign_in(2);
-select is((select roles from public.my_staff_info()), '{buddy_admin}', 'a Buddy–Budder admin has that role');
-select is(pg_temp.open_to_me(pg_temp.care()), '', 'and reads nothing about Mental Health');
-select is(pg_temp.open_to_me(pg_temp.buddy()), array_to_string(pg_temp.buddy(), ' '), 'can use all of theirs');
-select is(pg_temp.open_to_me(pg_temp.keepers()), array_to_string(pg_temp.keepers(), ' '), 'but keeps the Staff list');
+select is((select roles from public.my_staff_info()), '{admin}', 'an admin has the role');
+select is(pg_temp.open_to_me(pg_temp.care()), array_to_string(pg_temp.care(), ' '), 'and can use all of Mental Health');
+select is(pg_temp.open_to_me(pg_temp.buddy()), array_to_string(pg_temp.buddy(), ' '), 'and of Buddy–Budder');
+select is(pg_temp.open_to_me(pg_temp.keepers()), array_to_string(pg_temp.keepers(), ' '), 'and the Staff list');
 select is(pg_temp.open_to_me(pg_temp.pairing()), array_to_string(pg_temp.pairing(), ' '), 'and the pairs');
 select is(pg_temp.open_to_me(pg_temp.missions()), array_to_string(pg_temp.missions(), ' '), 'and the missions');
-select is(pg_temp.open_to_me(pg_temp.system()), '', 'without giving out roles');
-select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or seeing requests to HR and deletions');
-
-select pg_temp.sign_in(3);
-select is(pg_temp.open_to_me(pg_temp.care()), array_to_string(pg_temp.care(), ' '), 'a Mental Health admin can use all of theirs');
-select is(pg_temp.open_to_me(pg_temp.buddy()), '', 'but nothing for Buddy–Budder admins');
-select is(pg_temp.open_to_me(pg_temp.keepers()), '', 'but not the Staff list');
-select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or the pairs');
-select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or the missions');
-select is(pg_temp.open_to_me(pg_temp.system()), '', 'or roles');
-select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR and deletions');
-
-select pg_temp.sign_in(4);
-select is(pg_temp.open_to_me(pg_temp.care()), '', 'the main system admin reads nothing about Mental Health');
-select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or who is paired with whom');
-select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or the missions');
-select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR');
+select is(pg_temp.open_to_me(pg_temp.system()), array_to_string(pg_temp.system(), ' '), 'and roles');
+select is(pg_temp.open_to_me(pg_temp.duties()), '', 'but not requests to HR and deletions');
 select is(
   (select string_agg(name || ' ' || array_to_string(roles, ','), '; ') from public.list_staff_roles()),
-  'Person 1 ; Person 2 buddy_admin; Person 3 care_admin; Person 4 system_admin',
-  'they see who has which role'
+  'Person 1 ; Person 2 admin; Person 3 ; Person 4 admin',
+  'they see who is an admin'
 );
 
--- Turned off, with every role and duty. And not on the list at all.
+-- Turned off, with the role and every duty. And not on the list at all.
 create temporary view for_all_staff as
 select array['announcements', 'ask_data_question', 'cancel_support_request', 'clip_failed', 'clips', 'confirm_mission', 'current_survey', 'feedback_pass', 'get_announcement',
   'list_messages', 'my_missions', 'my_sent_thanks', 'my_support_request', 'my_thanks', 'next_mission', 'open_letter', 'report_letter', 'report_message', 'report_thanks',
@@ -156,41 +140,43 @@ select is(pg_temp.open_to_me((select names from for_all_staff)), '', 'neither ca
 
 -- Changing roles
 select pg_temp.sign_in(4);
-select lives_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(1), 'care_admin'), 'a role can be given');
-select public.set_staff_role(pg_temp.id(1), 'care_admin', true);
+select lives_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(1), 'admin'), 'the role can be given');
+select public.set_staff_role(pg_temp.id(1), 'admin', true);
 select pg_temp.sign_in(1);
 select lives_ok('select * from public.list_feedback()', 'and works at once');
 select pg_temp.sign_in(4);
-select public.set_staff_role(pg_temp.id(1), 'care_admin', false);
+select public.set_staff_role(pg_temp.id(1), 'admin', false);
 select pg_temp.sign_in(1);
 select throws_ok('select * from public.list_feedback()', '42501', null, 'as does taking it away');
 select pg_temp.sign_in(4);
-select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(1), 'staff'), '22023', null, 'an unknown role is refused');
-select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(5), 'care_admin'), 'P0002', null, 'so is someone turned off');
+select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(1), 'care_admin'), '22023', null, 'an unknown role is refused');
+select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(5), 'admin'), 'P0002', null, 'so is someone turned off');
+select lives_ok(format('select public.set_staff_role(%L, %L, false)', pg_temp.id(2), 'admin'), 'one of two admins can go');
 select throws_ok(
-  format('select public.set_staff_role(%L, %L, false)', pg_temp.id(4), 'system_admin'), '55000', null,
-  'the last main system admin cannot be removed'
+  format('select public.set_staff_role(%L, %L, false)', pg_temp.id(4), 'admin'), '55000', null,
+  'the last one cannot'
 );
-select throws_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(4)), '55000', null, 'or turned off');
-select public.set_staff_role(pg_temp.id(1), 'system_admin', true);
-select lives_ok(format('select public.set_staff_role(%L, %L, false)', pg_temp.id(4), 'system_admin'), 'with a second one, the first can go');
-select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(4), 'system_admin'), '42501', null, 'and then has no say');
+select throws_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(4)), '55000', null, 'or be turned off');
+select public.set_staff_role(pg_temp.id(1), 'admin', true);
+select lives_ok(format('select public.set_staff_role(%L, %L, false)', pg_temp.id(4), 'admin'), 'an admin can give up their own role');
+select throws_ok(format('select public.set_staff_role(%L, %L, true)', pg_temp.id(4), 'admin'), '42501', null, 'and then has no say');
 select throws_ok('select * from private.role_changes', '42501', null, 'nobody reads the record of changes');
 reset role;
 select results_eq(
   'select staff_id, role, granted, changed_by from private.role_changes order by id',
-  $$ values (pg_temp.id(1), 'care_admin', true, pg_temp.id(4)), (pg_temp.id(1), 'care_admin', false, pg_temp.id(4)),
-    (pg_temp.id(1), 'system_admin', true, pg_temp.id(4)), (pg_temp.id(4), 'system_admin', false, pg_temp.id(4)) $$,
+  $$ values (pg_temp.id(1), 'admin', true, pg_temp.id(4)), (pg_temp.id(1), 'admin', false, pg_temp.id(4)),
+    (pg_temp.id(2), 'admin', false, pg_temp.id(4)),
+    (pg_temp.id(1), 'admin', true, pg_temp.id(4)), (pg_temp.id(4), 'admin', false, pg_temp.id(4)) $$,
   'which holds each change once'
 );
 
 -- An admin who has not signed in yet cannot take over.
 update private.staff set user_id = null where id = pg_temp.id(4);
-insert into private.staff_roles values (pg_temp.id(4), 'system_admin');
+insert into private.staff_roles values (pg_temp.id(4), 'admin');
 select pg_temp.sign_in(1);
 set local role authenticated;
 select throws_ok(
-  format('select public.set_staff_role(%L, %L, false)', pg_temp.id(1), 'system_admin'), '55000', null,
+  format('select public.set_staff_role(%L, %L, false)', pg_temp.id(1), 'admin'), '55000', null,
   'the one who is left must have signed in'
 );
 
@@ -198,10 +184,10 @@ select throws_ok(
 select pg_temp.sign_in(2);
 select throws_ok(
   $$ insert into storage.objects (bucket_id, name) values ('survey-images', 'x.png') $$, '42501', null,
-  'another admin cannot upload survey images'
+  'Staff cannot upload survey images'
 );
-select pg_temp.sign_in(3);
-select lives_ok($$ insert into storage.objects (bucket_id, name) values ('survey-images', 'x.png') $$, 'a Mental Health admin can');
+select pg_temp.sign_in(1);
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('survey-images', 'x.png') $$, 'an admin can');
 
 select * from finish();
 rollback;

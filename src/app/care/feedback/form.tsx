@@ -237,7 +237,7 @@ export function FeedbackForm({ pass }: { pass: string }) {
         </div>
         {!problem && (
           <p className="leading-[25px]">
-            <b>HR เห็นข้อความ</b>
+            <b>HR และผู้ดูแลเว็บเห็นข้อความ</b>
             <br />
             แต่ไม่เห็นชื่อ อีเมล หรือเวลาที่ส่ง
           </p>

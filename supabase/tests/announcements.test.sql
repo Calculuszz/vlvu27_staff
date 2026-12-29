@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(30);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -24,11 +24,11 @@ create function pg_temp.seen() returns text language sql as $$
     previous_place, picture, changed_at, cancelled, cancel_reason, upcoming, news_at, place_in_list);
 $$;
 
--- 1 is Staff, 2 a Buddy–Budder admin, 3 a Mental Health admin, 4 is not on the list.
+-- 1 and 3 are Staff, 2 is an admin, 4 is not on the list.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 4) n;
 insert into private.staff (id, student_id, nickname, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, pg_temp.id(n) from generate_series(1, 3) n;
-insert into private.staff_roles values (pg_temp.id(2), 'buddy_admin'), (pg_temp.id(3), 'care_admin');
+insert into private.staff_roles values (pg_temp.id(2), 'admin');
 
 set local role authenticated;
 
@@ -43,8 +43,6 @@ select throws_ok(
   $$ insert into storage.objects (bucket_id, name) values ('announcement-images', 'a.jpg') $$,
   '42501', null, 'or upload a picture'
 );
-select pg_temp.sign_in(3);
-select throws_ok('select pg_temp.save_news(1, true)', '42501', null, 'neither can a Mental Health admin');
 select pg_temp.sign_in(4);
 select throws_ok('select * from public.announcements()', '42501', null, 'someone not on the list reads nothing');
 
@@ -52,7 +50,7 @@ select throws_ok('select * from public.announcements()', '42501', null, 'someone
 select pg_temp.sign_in(2);
 select lives_ok(
   $$ insert into storage.objects (bucket_id, name) values ('announcement-images', 'a.jpg') $$,
-  'a Buddy–Budder admin can upload a picture'
+  'an admin can upload a picture'
 );
 select lives_ok('select pg_temp.save_event(1, pg_temp.today() + 7, null, false, null)', 'a draft can miss the time');
 select is(

@@ -12,7 +12,7 @@ import {
   trendOf,
 } from "@/lib/surveys/results";
 import type { Question } from "@/lib/surveys/schema";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { NoAccess } from "../../../admin-shell";
 
 import { Columns, Rows, Trend } from "./charts";
@@ -251,8 +251,7 @@ function departmentNote(round: RoundResults, department: string) {
 async function Results({
   searchParams,
 }: Pick<PageProps<"/care/admin/results">, "searchParams">) {
-  if (!(await hasRole("care_admin", "/care/admin/results")))
-    return <NoAccess />;
+  if (!(await isAdmin("/care/admin/results"))) return <NoAccess />;
   const rounds = await listResults();
   const query = await searchParams;
   const everyone =

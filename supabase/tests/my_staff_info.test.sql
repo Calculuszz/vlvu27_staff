@@ -17,14 +17,14 @@ insert into private.staff (id, student_id, full_name, nickname, department, facu
   (pg_temp.id(5), '6500000001', 'First Person', 'One', 'Workshop', 'Engineering', 'Civil', 2, 'Tea, Rice', true, pg_temp.id(1)),
   (pg_temp.id(6), '6500000002', 'Second Person', 'Two', 'Merch', null, null, null, null, true, pg_temp.id(2)),
   (pg_temp.id(7), '6500000003', 'Third Person', 'Three', 'Merch', null, null, null, null, false, pg_temp.id(3));
-insert into private.staff_roles values (pg_temp.id(5), 'system_admin'), (pg_temp.id(5), 'care_admin');
+insert into private.staff_roles values (pg_temp.id(5), 'admin');
 
 set local role authenticated;
 select pg_temp.sign_in(1);
 select results_eq(
   'select student_id, full_name, nickname, department, faculty, major, year::int, favorite_foods, roles from public.my_staff_info()',
-  $$ values ('6500000001', 'First Person', 'One', 'Workshop', 'Engineering', 'Civil', 2, 'Tea, Rice', array['care_admin', 'system_admin']) $$,
-  'someone sees their own row, with their roles'
+  $$ values ('6500000001', 'First Person', 'One', 'Workshop', 'Engineering', 'Civil', 2, 'Tea, Rice', array['admin']) $$,
+  'someone sees their own row, with their role'
 );
 select is((select count(*)::int from public.my_staff_info()), 1, 'and nobody else''s');
 

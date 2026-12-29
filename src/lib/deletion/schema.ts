@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** What the main system admin types before anything is deleted. */
+/** What the system admin types before anything is deleted. */
 export const confirmWord = "ลบข้อมูล";
 
 export const itemKind = z.enum([

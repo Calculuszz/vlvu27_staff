@@ -42,7 +42,10 @@ function Links({
         </Link>
       ))}
       {children}
-      <Link href="/" className={`${linkClass} hover:underline lg:mt-5`}>
+      <Link href="/admin" className={`${linkClass} hover:underline lg:mt-5`}>
+        เมนูผู้ดูแลทั้งหมด
+      </Link>
+      <Link href="/" className={`${linkClass} hover:underline`}>
         กลับไปหน้า Staff
       </Link>
     </nav>

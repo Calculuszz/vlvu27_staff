@@ -4,7 +4,7 @@ import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listMissions } from "@/lib/missions/data";
 import { nextMission } from "@/lib/missions/next";
 import type { Mission } from "@/lib/missions/schema";
-import { hasRole } from "@/lib/staff/roles";
+import { isAdmin } from "@/lib/staff/roles";
 import { bangkokDay, shortDay, today } from "@/lib/support/days";
 import { NoAccess } from "../../../admin-shell";
 import { MissionBoard } from "./board";
@@ -19,7 +19,7 @@ export async function Missions({
   choose: (missions: Mission[]) => Mission | "new" | undefined;
   added?: boolean;
 }) {
-  if (!(await hasRole("buddy_admin", "/buddy/admin/missions"))) {
+  if (!(await isAdmin("/buddy/admin/missions"))) {
     return <NoAccess />;
   }
   const [missions, ranking] = await Promise.all([

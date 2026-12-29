@@ -13,7 +13,7 @@ async function call<T>(name: string, shape: z.ZodType<T>) {
   return parsed.data;
 }
 
-/** What waits first, the oldest on top. Only for Buddy–Budder admins. */
+/** What waits first, the oldest on top. Only for admins. */
 export const listReports = () => call("list_reports", z.array(messageReport));
 
 export const countWaitingReports = () =>

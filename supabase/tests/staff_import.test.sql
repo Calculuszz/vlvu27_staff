@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(53);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -31,11 +31,11 @@ create function pg_temp.id_of(login text) returns uuid language sql security def
   select id from private.staff where login in (student_id, email);
 $$;
 
--- 1 is a Buddy–Budder admin, 2 the main system admin, 3 Staff.
+-- 1 and 2 are admins, 3 is Staff.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 3) n;
 insert into private.staff (id, student_id, nickname, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, pg_temp.id(n) from generate_series(1, 3) n;
-insert into private.staff_roles values (pg_temp.id(1), 'buddy_admin'), (pg_temp.id(2), 'system_admin');
+insert into private.staff_roles values (pg_temp.id(1), 'admin'), (pg_temp.id(2), 'admin');
 
 create temporary table files (name text, rows jsonb);
 grant select on files to authenticated;
@@ -82,7 +82,7 @@ select is(pg_temp.people(), 6, 'nobody is there twice');
 reset role;
 insert into auth.users (id) values (pg_temp.id(4));
 update private.staff set user_id = pg_temp.id(4), active = false where student_id = '6500000011';
-insert into private.staff_roles select id, 'care_admin' from private.staff where student_id = '6500000011';
+insert into private.staff_roles select id, 'admin' from private.staff where student_id = '6500000011';
 set local role authenticated;
 select is(pg_temp.statuses(pg_temp.file('moved')), 'changed same same', 'one person moved, and blank cells are not a change');
 select is(pg_temp.import(pg_temp.file('moved')), '0 added, 1 changed', 'only that person changes');
@@ -125,7 +125,7 @@ select is(
   'same same', 'but not of someone who has'
 );
 reset role;
-insert into private.staff_roles values (pg_temp.id_of('6500000012'), 'care_admin');
+insert into private.staff_roles values (pg_temp.id_of('6500000012'), 'admin');
 set local role authenticated;
 select results_eq(
   $$ select student_id, email from public.preview_staff_import('[{"student_id":"6500000012","email":"ben@example.test"},
@@ -163,12 +163,7 @@ select throws_ok(pg_temp.save(null, '6500000012', null), '23505', null, 'or with
 select lives_ok(pg_temp.save(pg_temp.id_of('new@example.test'), null, 'new@example.test', 'Newer'), 'they can be changed');
 select is(pg_temp.person('new@example.test'), '- | new@example.test | Newer | - | - | t | f', 'and here a blank does erase');
 select throws_ok(pg_temp.save(gen_random_uuid(), '6500000020', null), 'P0002', null, 'someone who does not exist cannot');
-select throws_ok(
-  pg_temp.save(pg_temp.id(2), '6500000002', 'mine@example.test'), '42501', null,
-  'a Buddy–Budder admin cannot change how an admin signs in'
-);
-select lives_ok(pg_temp.save(pg_temp.id(2), '6500000002', null, 'Renamed'), 'only their other details');
-select throws_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(2)), '42501', null, 'or turn them off');
+select lives_ok(pg_temp.save(pg_temp.id(2), '6500000002', 'two@example.test', 'Renamed'), 'an admin can change how another admin signs in');
 
 -- Turning off and on again
 select lives_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(3)), 'someone can be turned off');
@@ -185,8 +180,8 @@ select is((select roles from public.my_staff_info()), '{}', 'turned on again, th
 select pg_temp.sign_in(1);
 select throws_ok(format('select public.set_staff_active(%L, false)', gen_random_uuid()), 'P0002', null, 'nobody else is turned off');
 select pg_temp.sign_in(2);
-select lives_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(1)), 'the main system admin can turn off an admin');
-select lives_ok(pg_temp.save(pg_temp.id(1), '6500000001', 'one@example.test'), 'and change how they sign in');
+select lives_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(1)), 'an admin can turn off another');
+select throws_ok(format('select public.set_staff_active(%L, false)', pg_temp.id(2)), '55000', null, 'but not the last one');
 select is(
   (select array_agg(d) from (select d from public.staff_departments() d limit 2) first), array['ทีมบริหาร', 'ประธานโครงการ'],
   'departments come in the order of the chart'

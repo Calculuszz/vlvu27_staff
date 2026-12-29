@@ -3,22 +3,16 @@
   { "login": "staff2", "name": "Staff สอง", "department": "Production" },
   { "login": "staff3", "name": "Staff สาม", "department": "Merch" },
   {
-    "login": "care",
-    "name": "ผู้ดูแล Mental Health",
-    "department": "HR",
-    "role": "care_admin"
-  },
-  {
     "login": "buddy",
-    "name": "ผู้ดูแล Buddy–Budder",
+    "name": "ผู้ดูแล จาก HR",
     "department": "HR",
-    "role": "buddy_admin"
+    "role": "admin"
   },
   {
     "login": "sysadmin",
-    "name": "ผู้ดูแลระบบหลัก",
+    "name": "ผู้ดูแลเว็บ",
     "department": "Web Development",
-    "role": "system_admin",
+    "role": "admin",
     "deletes": "admin"
   },
   {

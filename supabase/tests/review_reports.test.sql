@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(34);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -23,14 +23,13 @@ create function pg_temp.signals() returns integer language sql security definer 
   select count(*)::integer from realtime.messages where topic like 'pair:%';
 $$;
 
--- 1 is the buddy of 2. 3 is a Buddy–Budder admin and the buddy of 4. 5 is a
--- second Buddy–Budder admin, 6 a Mental Health admin and 7 the main system admin.
-insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 7) n;
+-- 1 is the buddy of 2. 3 is an admin and the buddy of 4. 5 is a
+-- second admin.
+insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 5) n;
 insert into private.staff (id, student_id, nickname, department, user_id)
-select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n) from generate_series(1, 7) n;
+select pg_temp.id(n), (6500000000 + n)::text, 'Person ' || n, 'Workshop', pg_temp.id(n) from generate_series(1, 5) n;
 insert into private.staff_roles values
-  (pg_temp.id(3), 'buddy_admin'), (pg_temp.id(5), 'buddy_admin'),
-  (pg_temp.id(6), 'care_admin'), (pg_temp.id(7), 'system_admin');
+  (pg_temp.id(3), 'admin'), (pg_temp.id(5), 'admin');
 insert into private.buddy_profiles (staff_id, alias) values (pg_temp.id(1), 'Mango');
 create temp table pair as
   select private.add_pair(pg_temp.id(1), pg_temp.id(2)) as a, private.add_pair(pg_temp.id(3), pg_temp.id(4)) as b;
@@ -53,13 +52,6 @@ select throws_ok(
   $$ select public.review_report(pg_temp.report(1), 'cleared') $$, '42501', null, 'not even who reported can decide'
 );
 select throws_ok('select public.open_report_sender(pg_temp.report(1))', '42501', null, 'or ask who sent it');
-select pg_temp.sign_in(6);
-select throws_ok('select * from public.list_reports()', '42501', null, 'a Mental Health admin cannot list them');
-select throws_ok(
-  $$ select public.review_report(pg_temp.report(1), 'hidden') $$, '42501', null, 'or decide'
-);
-select pg_temp.sign_in(7);
-select throws_ok('select * from public.list_reports()', '42501', null, 'nor can the main system admin');
 set local role anon;
 select throws_ok('select * from public.list_reports()', '42501', null, 'nor someone signed out');
 set local role authenticated;

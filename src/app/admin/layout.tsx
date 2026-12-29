@@ -1,19 +1,15 @@
 import { Paper } from "@/components/ui";
 import { AdminNav } from "../admin-nav";
+import { systemAdmin } from "../admin-pages";
 import { AdminShell } from "../admin-shell";
 
-const pages = [
-  { segment: "roles", name: "สิทธิ์ผู้ใช้" },
-  { segment: "deletion", name: "ลบข้อมูล" },
-];
-
-/** What only the main system admin and the head of HR use. */
+/** The menu of all admin pages, and what belongs to neither system. */
 export default function SystemAdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Paper system="main">
       <AdminShell
-        title={<span className="font-bold">ผู้ดูแลระบบหลัก</span>}
-        nav={<AdminNav label="ผู้ดูแลระบบหลัก" base="/admin" pages={pages} />}
+        title={<span className="font-bold">ผู้ดูแล</span>}
+        nav={<AdminNav {...systemAdmin} />}
       >
         {children}
       </AdminShell>

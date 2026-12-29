@@ -7,10 +7,10 @@ import {
 } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { RoleHolder } from "@/lib/staff/admin";
-import { saveRoles } from "./actions";
+import { setAdmin } from "./actions";
 import { RolesBoard } from "./board";
 
-vi.mock("./actions", () => ({ saveRoles: vi.fn() }));
+vi.mock("./actions", () => ({ setAdmin: vi.fn() }));
 
 const person = (id: string, more: Partial<RoleHolder> = {}): RoleHolder => ({
   id,
@@ -22,7 +22,7 @@ const person = (id: string, more: Partial<RoleHolder> = {}): RoleHolder => ({
   ...more,
 });
 const people = [
-  person("Ann", { roles: ["buddy_admin", "care_admin"] }),
+  person("Ann", { roles: ["admin"] }),
   person("Ben", { signed_in: false }),
 ];
 
@@ -31,51 +31,46 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
-  vi.mocked(saveRoles).mockReset();
-  render(<RolesBoard header={<h1>สิทธิ์ผู้ใช้</h1>} people={people} />);
+  vi.mocked(setAdmin).mockReset();
+  render(<RolesBoard header={<h1>สิทธิ์ผู้ดูแล</h1>} people={people} />);
 });
 
-test("shows a row for each role", () => {
+test("lists only the admins", () => {
   const rows = screen.getAllByRole("row").slice(1);
-  expect(rows).toHaveLength(2);
-  expect(rows[0]).toHaveTextContent("AnnBuddy–Budder Admin");
-  expect(rows[1]).toHaveTextContent("AnnMental Health Admin");
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toHaveTextContent("AnnHRAnn@example.test");
 });
 
-test("saves only what changed", async () => {
-  fireEvent.click(screen.getAllByRole("button", { name: "แก้สิทธิ์ Ann" })[0]!);
-  const save = screen.getByRole("button", { name: "บันทึก" });
-  expect(save).toBeDisabled();
-  fireEvent.click(
-    screen.getByRole("checkbox", { name: "Mental Health Admin" }),
-  );
-  fireEvent.click(save);
-  expect(saveRoles).toHaveBeenCalledExactlyOnceWith("Ann", [
-    { role: "care_admin", granted: false },
-  ]);
+test("takes the role away after asking", async () => {
+  fireEvent.click(screen.getByRole("button", { name: "ถอนสิทธิ์ Ann" }));
+  expect(setAdmin).not.toHaveBeenCalled();
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "ถอนสิทธิ์" }));
+  expect(setAdmin).toHaveBeenCalledExactlyOnceWith("Ann", false);
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
-test("asks again before someone can give out roles", async () => {
+test("says what an admin can see before making someone one", async () => {
   fireEvent.click(screen.getByRole("button", { name: "เพิ่มผู้ดูแล" }));
-  fireEvent.change(screen.getByLabelText("ใคร"), { target: { value: "ben" } });
-  fireEvent.click(screen.getByRole("button", { name: /^Ben/ }));
   const dialog = within(screen.getByRole("dialog"));
+  const search = dialog.getByLabelText("ใคร");
+  fireEvent.change(search, { target: { value: "ann" } });
+  expect(dialog.getByRole("status")).toHaveTextContent("เป็นผู้ดูแลอยู่แล้ว");
+  fireEvent.change(search, { target: { value: "ben" } });
+  fireEvent.click(dialog.getByRole("button", { name: /^Ben/ }));
   expect(dialog.getByText(/ยังไม่เคยเข้าเว็บ/)).toBeVisible();
-  fireEvent.click(dialog.getByRole("checkbox", { name: "ผู้ดูแลระบบหลัก" }));
-  fireEvent.click(dialog.getByRole("button", { name: "บันทึก" }));
-  expect(saveRoles).not.toHaveBeenCalled();
-  expect(dialog.getByRole("alert")).toHaveTextContent("Ben@example.test");
-  fireEvent.click(dialog.getByRole("button", { name: "ยืนยันให้สิทธิ์" }));
-  expect(saveRoles).toHaveBeenCalledExactlyOnceWith("Ben", [
-    { role: "system_admin", granted: true },
-  ]);
+  expect(dialog.getByText(/Mental Health/)).toBeVisible();
+  expect(dialog.getByText(/Ben@example.test/)).toBeVisible();
+  expect(setAdmin).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole("button", { name: "ให้สิทธิ์" }));
+  expect(setAdmin).toHaveBeenCalledExactlyOnceWith("Ben", true);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 test("stays open when saving is refused", async () => {
-  vi.mocked(saveRoles).mockResolvedValue("ต้องเหลืออย่างน้อย 1 คน");
-  fireEvent.click(screen.getAllByRole("button", { name: "แก้สิทธิ์ Ann" })[0]!);
-  fireEvent.click(screen.getByRole("checkbox", { name: "Buddy–Budder Admin" }));
-  fireEvent.click(screen.getByRole("button", { name: "บันทึก" }));
+  vi.mocked(setAdmin).mockResolvedValue("ต้องเหลืออย่างน้อย 1 คน");
+  fireEvent.click(screen.getByRole("button", { name: "ถอนสิทธิ์ Ann" }));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "ถอนสิทธิ์" }));
   expect(await screen.findByText("ต้องเหลืออย่างน้อย 1 คน")).toBeVisible();
 });

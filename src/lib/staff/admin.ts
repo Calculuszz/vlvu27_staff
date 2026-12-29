@@ -48,9 +48,9 @@ async function rows<T>(name: string, row: z.ZodType<T>) {
   return parsed.data;
 }
 
-/** Everyone who can get a role. Only for the main system admin. */
+/** Everyone who can become an admin. Only for admins. */
 export const listRoleHolders = () => rows("list_staff_roles", roleHolder);
 
-/** These two are for Buddy–Budder admins and the main system admin. */
+/** These two are only for admins too. */
 export const listStaff = () => rows("list_staff", staffPerson);
 export const listDepartments = () => rows("staff_departments", z.string());

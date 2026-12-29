@@ -25,7 +25,7 @@ const row = z
     endsOn: ends_on,
   }));
 
-/** Every mission, the open ones first. Only for Buddy–Budder admins. */
+/** Every mission, the open ones first. Only for admins. */
 export async function listMissions() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_missions_admin");

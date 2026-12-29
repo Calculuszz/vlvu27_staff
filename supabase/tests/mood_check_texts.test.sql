@@ -49,7 +49,7 @@ select is_empty(
 );
 
 update public.surveys set closes_on = current_date - 1;
-insert into private.staff_roles select id, 'care_admin' from private.staff where user_id = pg_temp.id(3);
+insert into private.staff_roles select id, 'admin' from private.staff where user_id = pg_temp.id(3);
 select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(3))::text, true);
 set local role authenticated;
 select is(

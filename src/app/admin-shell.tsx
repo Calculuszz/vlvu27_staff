@@ -65,7 +65,7 @@ const lockedPhoto = (
 /** Fills the screen in place of an admin page, for someone without the role. */
 export async function NoAccess({
   title = "หน้านี้สำหรับผู้ดูแล",
-  children = "ถ้าควรเข้าได้ ให้ผู้ดูแลระบบเพิ่มสิทธิ์ให้",
+  children = "ถ้าควรเข้าได้ ให้ผู้ดูแลเพิ่มสิทธิ์ให้",
 }: {
   title?: string;
   children?: React.ReactNode;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDeletionDuty } from "@/lib/deletion/data";
 
 /**
- * Tells the head of HR and the main system admin what waits for them, because
+ * Tells the head of HR and the system admin what waits for them, because
  * nothing is deleted by itself. Goes on the page people land on, inside Suspense.
  */
 export async function DeletionReminder() {

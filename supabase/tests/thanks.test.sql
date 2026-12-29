@@ -114,9 +114,9 @@ select results_eq(
   'a reported message is out of sight until it is reviewed'
 );
 
--- Mental Health admins
+-- Admins
 reset role;
-select pg_temp.sign_in(4, '{care_admin}');
+select pg_temp.sign_in(4, '{admin}');
 set local role authenticated;
 select is(public.count_thanks(), 2, 'admins see how many were sent');
 select results_eq(
@@ -139,7 +139,7 @@ select pg_temp.sign_in(2);
 set local role authenticated;
 select results_eq('select id from public.my_thanks()', $$ values (pg_temp.id(2)) $$, 'the receiver no longer sees it');
 reset role;
-select pg_temp.sign_in(4, '{care_admin}');
+select pg_temp.sign_in(4, '{admin}');
 set local role authenticated;
 select public.review_thanks(pg_temp.id(1), 'cleared');
 reset role;
@@ -199,7 +199,7 @@ set local role authenticated;
 select is(public.thanks_picture(pg_temp.id(7)), null, 'someone else does not');
 select lives_ok(format('select public.take_back_thanks(%L)', pg_temp.id(7)), 'or takes the message back');
 reset role;
-select pg_temp.sign_in(4, '{care_admin}');
+select pg_temp.sign_in(4, '{admin}');
 set local role authenticated;
 select is(public.thanks_picture(pg_temp.id(7)), null, 'nor does an admin before a report');
 reset role;
@@ -253,7 +253,7 @@ select results_eq(
   'the receiver does not see it either way'
 );
 reset role;
-select pg_temp.sign_in(4, '{care_admin}');
+select pg_temp.sign_in(4, '{admin}');
 set local role authenticated;
 select results_eq(
   'select id, has_picture, status, withdrawn from public.list_reported_thanks()',

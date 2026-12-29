@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDeletionDuty } from "@/lib/deletion/data";
 
 /**
- * Takes the head of HR and the main system admin from the Mental Health menu to
+ * Takes the head of HR and the system admin from the Mental Health menu to
  * the deletion page. Shows nothing to anyone else. Goes inside Suspense.
  */
 export async function DeletionLink() {

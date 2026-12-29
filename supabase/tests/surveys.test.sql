@@ -18,31 +18,30 @@ values (
   pg_temp.questions('How are you?')
 );
 
--- Another admin
+-- Staff without the role
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000ad');
 insert into private.staff (student_id, user_id) values ('6500000099', '00000000-0000-0000-0000-0000000000ad');
-insert into private.staff_roles select id, 'buddy_admin' from private.staff where user_id = '00000000-0000-0000-0000-0000000000ad';
 -- Nobody can give themselves a role: neither kind of metadata counts.
-select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad","app_metadata":{"roles":["care_admin"]},"user_metadata":{"roles":["care_admin"]}}', true);
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad","app_metadata":{"roles":["admin"]},"user_metadata":{"roles":["admin"]}}', true);
 set local role authenticated;
 
-select throws_ok('select * from public.list_surveys()', '42501', null, 'other roles cannot list surveys');
+select throws_ok('select * from public.list_surveys()', '42501', null, 'Staff cannot list surveys');
 select throws_ok(
   $$ select * from public.get_survey('00000000-0000-0000-0000-000000000001') $$,
-  '42501', null, 'other roles cannot read a survey'
+  '42501', null, 'Staff cannot read a survey'
 );
 select throws_ok(
   $$ select public.save_survey(null, '2027-01-01', '2027-01-02', '18:00', pg_temp.questions('X')) $$,
-  '42501', null, 'other roles cannot create a survey'
+  '42501', null, 'Staff cannot create a survey'
 );
 select throws_ok(
   $$ insert into storage.objects (bucket_id, name) values ('survey-images', 'x.png') $$,
-  '42501', null, 'other roles cannot upload survey images'
+  '42501', null, 'Staff cannot upload survey images'
 );
 
--- Mental Health admin
+-- Admin
 reset role;
-insert into private.staff_roles select id, 'care_admin' from private.staff;
+insert into private.staff_roles select id, 'admin' from private.staff;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-0000000000ad"}', true);
 set local role authenticated;
 

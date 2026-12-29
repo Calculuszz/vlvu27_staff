@@ -9,11 +9,11 @@ create function pg_temp.sign_in(n integer) returns text language sql as $$
   select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 
--- Pair n is Staff n and n + 10. 20 has no pair and 21 is the Buddy–Budder admin.
+-- Pair n is Staff n and n + 10. 20 has no pair and 21 is an admin.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 21) n;
 insert into private.staff (id, student_id, nickname, user_id)
 select pg_temp.id(n), (6500000000 + n)::text, 'P' || n, pg_temp.id(n) from generate_series(1, 21) n;
-insert into private.staff_roles values (pg_temp.id(21), 'buddy_admin');
+insert into private.staff_roles values (pg_temp.id(21), 'admin');
 create temp table pair as
   select n, private.add_pair(pg_temp.id(n), pg_temp.id(n + 10)) as id from generate_series(1, 6) n;
 -- All began two months ago, except pair 5, which began today.

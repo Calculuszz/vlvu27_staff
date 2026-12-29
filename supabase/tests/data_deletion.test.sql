@@ -16,7 +16,7 @@ create function pg_temp.sign_in(n integer, roles text[] default '{}') returns te
   select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', pg_temp.id(n))::text, true);
 $$;
 
--- 1 to 4 are Staff, 5 approves, 6 deletes, 7 is a Mental Health admin.
+-- 1 to 4 are Staff, 5 approves, 6 deletes, 7 is an admin.
 insert into auth.users (id) select pg_temp.id(n) from generate_series(1, 7) n;
 insert into private.data_keepers values ('approver', pg_temp.id(5), 'Head'), ('admin', pg_temp.id(6), 'Admin');
 select throws_ok($$ update private.data_keepers set user_id = pg_temp.id(5) where duty = 'admin' $$, '23505', null, 'nobody approves their own deletion');
@@ -49,7 +49,7 @@ select id, 'HR', 'line' from public.support_requests where contact = 'one';
 select set_config('test.due', pg_temp.today()::text, true);
 
 -- Who may do what
-select pg_temp.sign_in(7, '{care_admin}');
+select pg_temp.sign_in(7, '{admin}');
 set local role authenticated;
 select is_empty('select * from public.my_deletion_duty()', 'other admins have no duty');
 select throws_ok('select * from public.list_deletion_items()', '42501', null, 'they see no list');
@@ -141,7 +141,7 @@ select results_eq('select contact from public.support_requests', $$ values ('thr
 select is_empty($$ select * from private.survey_summaries k where k::text like '%Typed%' $$, 'the summary holds nothing that people typed');
 
 -- The summary
-select pg_temp.sign_in(7, '{care_admin}');
+select pg_temp.sign_in(7, '{admin}');
 set local role authenticated;
 select results_eq(
   'select round, response_count, results from public.survey_results()',
