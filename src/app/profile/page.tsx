@@ -148,7 +148,11 @@ export default function ProfilePage() {
         fallback={
           <>
             <div className="flex gap-7">
-              <Polaroid size="large" letter="" className="-rotate-5" />
+              <Polaroid
+                size="large"
+                letter=""
+                className="-rotate-5 animate-appear-late"
+              />
               <div className="flex-1 pt-14">
                 <Bar className="h-8 w-28" />
                 <Bar className="mt-4 h-5 w-32" />

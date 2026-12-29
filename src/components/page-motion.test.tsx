@@ -18,6 +18,12 @@ test.each([
   expect(directionOf(link(to), from)).toBe(direction);
 });
 
+test("the back button goes back, wherever it leads", () => {
+  const back = link("/profile");
+  back.dataset.back = "";
+  expect(directionOf(back, "/buddy/setup")).toBe("back");
+});
+
 test("the pages of a menu are next to each other", () => {
   expect(directionOf(link("/buddy", true), "/buddy/missions")).toBe("beside");
 });

@@ -64,6 +64,7 @@ export function Page({
             <Link
               href={back.href}
               aria-label={back.label}
+              data-back
               onClick={back.onClick}
               className="grid size-11 place-items-center rounded-control"
             >

@@ -19,7 +19,7 @@ vi.mock("next/navigation", async (original) => ({
 }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 vi.mock("@/lib/buddy-profile/data", () => ({
-  requireAlias: async () => "นักซิ่งสะพานลอย",
+  getMyAlias: async () => "นักซิ่งสะพานลอย",
   getMyBuddyProfile: async () => null,
 }));
 vi.mock("@/lib/partner/data", () => ({ listPartners: vi.fn() }));
@@ -170,7 +170,10 @@ test("without a partner it says what HR does and what to do meanwhile", async ()
   vi.mocked(listPartners).mockResolvedValue([]);
   await open();
   expect(screen.getByRole("heading")).toHaveTextContent("ยังไม่มีคู่ของคุณ");
-  expect(link(/เขียนสมุดเฟรนด์ชิพ/)).toHaveAttribute("href", "/buddy/setup");
+  expect(link(/เขียนสมุดเฟรนด์ชิพ/)).toHaveAttribute(
+    "href",
+    "/buddy/setup?next=%2Fbuddy%2Fpartner",
+  );
   // An admin may have no partner either.
   expect(screen.getByText("reminder")).toBeVisible();
 });

@@ -10,6 +10,7 @@ export function directionOf(link: HTMLAnchorElement, from: string) {
   // Pages to work in, and pages next to each other, do not move sideways.
   if (link.closest("nav[aria-label]") || (isAdmin(from) && isAdmin(to)))
     return "beside";
+  if ("back" in link.dataset) return "back";
   return to === "/" || from.startsWith(`${to}/`) ? "back" : "forward";
 }
 

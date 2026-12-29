@@ -150,6 +150,16 @@ test("the chat asks for an alias first", async ({ page }) => {
   await expect(page).toHaveURL(/\/buddy\/setup\?next=%2Fbuddy%2Fmessages$/);
 });
 
+test("choosing an alias leads back to the overview, not into a circle", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Buddy–Budder/ }).click();
+  await expect(page).toHaveURL(/\/buddy\/setup\?next=%2Fbuddy$/);
+  await page.getByRole("link", { name: "กลับไปหน้า Overview" }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test.describe("with a pair", () => {
   test.beforeEach(({ context }) => signIn(context, "paired"));
 
