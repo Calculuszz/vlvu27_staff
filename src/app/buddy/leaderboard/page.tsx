@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Part } from "@/components/part";
 import { Loading } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { getLeaderboard, getNextMeeting } from "@/lib/leaderboard/data";
 import { listChats } from "@/lib/messages/data";
+import { getMyProgress } from "@/lib/missions/data";
 import { PairSwitch } from "../pair-switch";
 import { buddyTabs } from "../tabs";
 import { NoRanking } from "./none";
+import { Progress } from "./progress";
 import { Ranking } from "./ranking";
 
 export const metadata: Metadata = { title: "อันดับ | Vid Luv Vid U" };
@@ -29,17 +32,11 @@ async function Leaderboard({
 }: Pick<PageProps<"/buddy/leaderboard">, "searchParams">) {
   const { chat: wanted } = await searchParams;
   await requireAlias("/buddy/leaderboard");
-  const rows = await getLeaderboard();
-  if (rows.length === 0) {
-    return (
-      <Around>
-        <NoRanking meeting={await getNextMeeting()} />
-      </Around>
-    );
-  }
+  const [rows, all] = await Promise.all([getLeaderboard(), listChats()]);
   // Everyone is in two pairs, and each has its own rank.
-  const chats = (await listChats()).filter(({ state }) => state !== "ended");
+  const chats = all.filter(({ state }) => state !== "ended");
   const chat = chats.find(({ id }) => id === wanted) ?? chats[0];
+  const ranked = rows.length > 0;
   return (
     <Around
       action={
@@ -54,7 +51,25 @@ async function Leaderboard({
         )
       }
     >
-      <Ranking rows={rows} myRole={chat?.my_role} />
+      {ranked ? (
+        <Ranking rows={rows} myRole={chat?.my_role} />
+      ) : (
+        <NoRanking meeting={await getNextMeeting()} />
+      )}
+      {/* At the end, so that nothing moves when it appears. */}
+      {chat && (
+        <Suspense key={chat.id}>
+          <Part
+            load={async () => (
+              <Progress
+                rows={await getMyProgress(chat.id)}
+                chat={chat.id}
+                ranked={ranked}
+              />
+            )}
+          />
+        </Suspense>
+      )}
     </Around>
   );
 }

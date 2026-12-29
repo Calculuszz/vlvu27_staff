@@ -79,7 +79,7 @@ select is(
       and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties())
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
   'announcements ask_data_question cancel_support_request confirm_mission current_survey feedback_pass get_announcement leaderboard '
-  || 'list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_letters my_missions my_partner_profiles my_sent_thanks my_support_duty my_support_request '
+  || 'list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_letters my_missions my_partner_profiles my_progress my_sent_thanks my_support_duty my_support_request '
   || 'my_thanks next_mission open_letter published_changes read_letter report_letter report_message report_thanks request_support reveal_date save_buddy_profile send_letter send_message send_thanks '
   || 'set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture '
   || 'unconfirm_mission',

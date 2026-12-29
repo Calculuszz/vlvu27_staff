@@ -21,6 +21,11 @@ test("the ranking has no accessibility violations and fits every screen", async 
   await signIn(context, "paired");
   await page.goto("/buddy/leaderboard");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("4");
+  // What is streamed in is hidden for a moment.
+  await expect(
+    page.getByRole("heading", { name: "ความคืบหน้าของคู่คุณ" }),
+  ).toBeVisible();
+  await expect(page.getByText("สัปดาห์ที่ 10 กำลังเปิดอยู่")).toBeAttached();
   await check(page);
   // An alias of 20 characters without a space stays inside its paper.
   await page.setViewportSize({ width: 360, height: 800 });

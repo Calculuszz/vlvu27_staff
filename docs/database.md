@@ -216,6 +216,10 @@ Before a change, admins see what `pair_impact()` counts. It counts the messages,
 
 `leaderboard()` never returns a pair ID, a Staff ID or a department. `my_role` marks the visitor's own pairs. Both aliases of a pair are in one row, so everyone can see which aliases belong together.
 
+### Progress
+
+`my_progress(pair_id)` lists what a pair got for each mission that has begun, with a running total. It takes the points from `private.pair_missions()` too, so its last total is always `private.pair_score()`. That can be more than the published ranking says, because it does not wait for the meeting.
+
 ### Participation
 
 `pair_participation()` and `week_participation()` count what is already there, so nothing new is stored about a pair. The missions of a pair are those that `my_missions()` shows it. The last visit comes from `auth.users` and `auth.sessions`, and is only a day, for the pair and not for one of the two.
