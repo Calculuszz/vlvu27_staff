@@ -125,7 +125,7 @@ test("without a partner there is something to do while waiting", () => {
 });
 
 test("a partner who has not come yet can get a letter", () => {
-  render(<NotJoined me={me} />);
+  render(<NotJoined me={me} chat={secret.pair_id} />);
   expect(screen.getByRole("link", { name: /เขียนจดหมายทิ้งไว้/ })).toBeVisible();
 });
 
