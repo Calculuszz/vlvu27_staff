@@ -11,7 +11,7 @@ import { buddyTabs } from "../tabs";
 import { MissionCard } from "./card";
 import { Mission } from "./mission";
 import { NoMission } from "./none";
-import { PairSwitch } from "./pair-switch";
+import { PairSwitch } from "../pair-switch";
 import { PastMissions } from "./past";
 
 export const metadata: Metadata = { title: "ภารกิจ | Vid Luv Vid U" };
@@ -51,7 +51,15 @@ async function Missions({
   return (
     <Around
       action={
-        chat && chats.length > 1 && <PairSwitch chat={chat} chats={chats} />
+        chat &&
+        chats.length > 1 && (
+          <PairSwitch
+            chat={chat}
+            chats={chats}
+            title="ดูภารกิจกับใคร"
+            page="/buddy/missions"
+          />
+        )
       }
     >
       {main && state ? (

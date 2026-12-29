@@ -7,13 +7,7 @@ import { buddyTabs } from "./tabs";
 
 const toChat = { href: "/buddy/messages", label: "ไปที่แชทกับคู่" };
 
-export async function SoonNotice({
-  page,
-  name,
-}: {
-  page: string;
-  name: string;
-}) {
+async function SoonNotice({ page, name }: { page: string; name: string }) {
   await requireAlias(page);
   return (
     <Notice

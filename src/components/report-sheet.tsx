@@ -7,6 +7,7 @@ import { Choice, ErrorText, mainButton, quietButton } from "./ui";
 
 /** Asks why, over the messages. Closing it any way reports nothing. */
 export function ReportSheet({
+  title = "รายงานข้อความนี้",
   text,
   note,
   maxDetails,
@@ -15,6 +16,7 @@ export function ReportSheet({
   onReport,
   onClose,
 }: {
+  title?: string;
   /** The message, or what to say when it has no words. */
   text: string;
   /** Who will see the report. */
@@ -56,7 +58,7 @@ export function ReportSheet({
   }
 
   return (
-    <Sheet title="รายงานข้อความนี้" locked={sending} onClose={onClose}>
+    <Sheet title={title} locked={sending} onClose={onClose}>
       <form noValidate onSubmit={submit}>
         <div className={`mt-2 w-fit max-w-full surface-paper ${textClassName}`}>
           <p className="line-clamp-3 wrap-anywhere">{text}</p>

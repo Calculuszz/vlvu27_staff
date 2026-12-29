@@ -19,7 +19,8 @@ const link =
 /** Postgres counts a character outside the basic plane, such as an emoji, once. */
 const length = (value: string) => [...value].length;
 
-const alias = z
+/** Mirrors private.checked_name, which also knows the rude words. */
+export const alias = z
   .string()
   .transform((value) => value.normalize("NFC").replace(/\s+/g, " ").trim())
   .superRefine((value, { addIssue }) => {

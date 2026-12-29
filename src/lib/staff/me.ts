@@ -35,6 +35,7 @@ export const getMe = cache(async () => {
   // Not the parsing error, which would repeat what the row says.
   if (!parsed.success) throw new Error("my_staff_info returned unknown data");
   return {
+    account: session.claims.sub,
     email: session.claims.email ?? null,
     info: parsed.data[0] ?? null,
   };

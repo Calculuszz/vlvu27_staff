@@ -1,12 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReportSheet } from "@/components/report-sheet";
 import { SessionExpired } from "@/components/session-expired";
-import { arrow, quietButton, sticker } from "@/components/ui";
+import { quietButton, sticker } from "@/components/ui";
 import { outboxOf, setDraft, useOutbox } from "@/lib/messages/outbox";
 import {
   type Chat as ChatInfo,
@@ -19,6 +18,7 @@ import { reportMessage } from "./actions";
 import { Bubbles, UnsentBubble } from "./bubbles";
 import { Composer } from "./composer";
 import { MessagesFrame } from "./frame";
+import { hrCard } from "./hr-card";
 import { useMessages } from "./use-messages";
 import { useScreen } from "./use-screen";
 
@@ -50,19 +50,6 @@ const closed = {
   ended: "คู่นี้จบแล้ว อ่านแชทเก่าได้ แต่ส่งเพิ่มไม่ได้",
   left: "คู่ของคุณออกจากโครงการแล้ว อ่านแชทเก่าได้ แต่ส่งเพิ่มไม่ได้",
 };
-
-const hrCard = (
-  <Link
-    href="/care/support"
-    className="-mx-1 flex min-h-[105px] items-center gap-3 px-6 py-5 surface-paper-mist"
-  >
-    <span className="flex-1 leading-[25px]">
-      <b className="block">ไม่สบายใจกับเรื่องนี้ไหม</b>
-      ขอคุยกับ HR ได้เสมอ
-    </span>
-    {arrow}
-  </Link>
-);
 
 const nothingYet = (
   <div className="flex flex-col items-center pb-[27px] text-center">
