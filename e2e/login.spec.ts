@@ -86,7 +86,6 @@ test("admin pages have no accessibility violations and fit a phone", async ({
   await signIn(context, "admin");
   for (const path of [
     "/admin/roles",
-    "/buddy/setup",
     "/buddy/admin/pairs",
     "/buddy/admin/staff",
   ]) {

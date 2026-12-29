@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAX_PICTURE_BYTES } from "@/lib/thanks/schema";
 
-export const MAX_ALIAS = 20;
+const MAX_ALIAS = 20;
 export const MAX_HINT = 200;
 export const MAX_EXPECTATION = 300;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
