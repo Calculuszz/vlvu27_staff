@@ -18,7 +18,7 @@ export function NoRanking({ meeting }: { meeting?: string }) {
         <div className="absolute -inset-x-[53px] top-[104px] h-[181px] -rotate-3 surface-paper-sun" />
         <div className="absolute left-1/2 h-full w-[390px] -translate-x-1/2">
           {stars.map((place) => (
-            <div key={place} className={`absolute ${place}`}>
+            <div key={place} className={`absolute idle-twinkle ${place}`}>
               <Image
                 src="/star.png"
                 alt=""

@@ -60,7 +60,7 @@ const nothingYet = (
       width={150}
       height={121}
       loading="eager"
-      className={`${sticker} w-[150px] -rotate-8`}
+      className={`idle-fly ${sticker} w-[150px] -rotate-8`}
     />
     <h2 className="mt-2 text-[25px] leading-[38px] font-bold">ทักคนแรกเลยไหม</h2>
     <p className="mt-1">
@@ -104,6 +104,7 @@ export function Chat({
   const [reporting, setReporting] = useState<Message>();
   /** The last message that was on the screen, once someone scrolls up. */
   const [seenUntil, setSeenUntil] = useState<string>();
+  const [openedWith] = useState(() => initial.at(-1)?.sent_at ?? "");
   const list = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLButtonElement>(null);
   useScreen();
@@ -223,6 +224,7 @@ export function Chat({
                 today={today}
                 partner={name}
                 chat={chat.id}
+                openedWith={openedWith}
                 onPick={choosing ? setReporting : undefined}
               />
               {unsent.map((item) => (

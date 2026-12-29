@@ -51,7 +51,7 @@ function Sent({ onShow }: { onShow: () => void }) {
           width={206}
           height={204}
           loading="eager"
-          className={`${sticker} -rotate-8`}
+          className={`idle-sway ${sticker} -rotate-8`}
         />
       </div>
       <div className="mt-8">
@@ -208,7 +208,7 @@ function Status({
           width={140}
           height={139}
           loading="eager"
-          className={`${sticker} -mr-2 w-[140px] min-w-0 shrink`}
+          className={`idle-sway ${sticker} -mr-2 w-[140px] min-w-0 shrink`}
         />
       </div>
       <Progress request={request} />

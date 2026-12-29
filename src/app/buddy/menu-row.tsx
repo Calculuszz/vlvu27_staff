@@ -3,10 +3,10 @@ import Link from "next/link";
 import { arrow, sticker } from "@/components/ui";
 
 const pictures = {
-  envelope: { src: "/envelope.png", width: 78, height: 55 },
-  plane: { src: "/paper-plane.png", width: 78, height: 63 },
-  star: { src: "/star.png", width: 67, height: 66 },
-  strip: { src: "/photo-strip.png", width: 23, height: 66 },
+  envelope: { src: "/envelope.png", width: 78, height: 55, idle: "idle-float" },
+  plane: { src: "/paper-plane.png", width: 78, height: 63, idle: "idle-fly" },
+  star: { src: "/star.png", width: 67, height: 66, idle: "idle-twinkle" },
+  strip: { src: "/photo-strip.png", width: 23, height: 66, idle: "idle-sway" },
 };
 
 /** A strip of paper that leads to another page of Buddy–Budder. */
@@ -21,6 +21,7 @@ export function MenuRow({
   title: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { idle, ...image } = pictures[picture];
   return (
     <Link
       href={href}
@@ -28,9 +29,9 @@ export function MenuRow({
     >
       <span className="grid h-[72px] w-[78px] shrink-0 place-items-center">
         <Image
-          {...pictures[picture]}
+          {...image}
           alt=""
-          className={`-rotate-6 ${picture === "envelope" ? "h-auto" : sticker}`}
+          className={`${idle} -rotate-6 ${picture === "envelope" ? "h-auto" : sticker}`}
         />
       </span>
       <span className="min-w-0 flex-1">

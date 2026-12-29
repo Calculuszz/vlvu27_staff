@@ -46,7 +46,7 @@ export function Cassette({
               width={80}
               height={80}
               loading="eager"
-              className={`absolute top-[37.3%] h-auto w-[11.54%] ${reels[who].place} ${playing ? "motion-safe:animate-reel" : ""}`}
+              className={`absolute top-[37.3%] h-auto w-[11.54%] ${reels[who].place} ${playing ? "motion-safe:animate-reel" : me && partner ? "idle-turn" : ""}`}
             />
           ),
       )}

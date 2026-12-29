@@ -30,7 +30,7 @@ export function Cassette({
         alt=""
         width={34}
         height={34}
-        className={`${reel} left-[23.6%]`}
+        className={`idle-turn ${reel} left-[23.6%]`}
       />
       {!empty && (
         <Image
@@ -38,7 +38,7 @@ export function Cassette({
           alt=""
           width={34}
           height={34}
-          className={`${reel} left-[64.9%]`}
+          className={`idle-turn ${reel} left-[64.9%]`}
         />
       )}
     </span>
@@ -55,7 +55,7 @@ const art = {
         width={264}
         height={192}
         loading="eager"
-        className={`${object} top-[134px] left-[69px] h-auto w-[264px] -rotate-8`}
+        className={`idle-sway ${object} top-[134px] left-[69px] h-auto w-[264px] -rotate-8`}
       />
       <Image
         src="/arrow.png"
@@ -82,7 +82,9 @@ const art = {
   offline: (
     <>
       <div className="absolute top-[71px] left-[143px] h-[255px] w-[316px] rotate-6 surface-paper-lilac" />
-      <div className={`${object} top-[128px] left-[14px] w-[350px] -rotate-3`}>
+      <div
+        className={`idle-sway ${object} top-[128px] left-[14px] w-[350px] -rotate-3`}
+      >
         <Image
           src="/pager.png"
           alt=""
@@ -107,7 +109,7 @@ const art = {
         alt=""
         width={222}
         height={228}
-        className={`${object} top-[62px] left-[84px] h-auto w-[222px] -rotate-4`}
+        className={`idle-sway ${object} top-[62px] left-[84px] h-auto w-[222px] -rotate-4`}
       />
       <Cassette className="absolute! top-[318px] left-[94px] w-[222px] rotate-3" />
     </>

@@ -35,7 +35,7 @@ function SupportCard() {
         alt=""
         width={78}
         height={77}
-        className="h-auto w-[78px] -rotate-6"
+        className="h-auto w-[78px] idle-sway -rotate-6"
       />
       <span className="flex-1">
         <span className="block text-xl leading-[30px] font-bold">

@@ -28,7 +28,7 @@ export async function Changes() {
               width={420}
               height={407}
               loading="eager"
-              className="absolute -top-3 left-[26px] h-auto w-[250px] -rotate-4 drop-shadow-[0_5px_4px_#3a223059]"
+              className="absolute -top-3 left-[26px] h-auto w-[250px] idle-sway -rotate-4 drop-shadow-[0_5px_4px_#3a223059]"
             />
           </div>
         }

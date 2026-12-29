@@ -43,14 +43,14 @@ async function MyThanks() {
               width={173}
               height={220}
               loading="eager"
-              className={`${sticker} absolute top-0 left-6 w-[212px] rotate-4`}
+              className={`idle-sway ${sticker} absolute top-0 left-6 w-[212px] rotate-4`}
             />
             <Image
               src="/heart-small.png"
               alt=""
               width={84}
               height={78}
-              className={`${sticker} absolute top-[146px] right-4 rotate-3`}
+              className={`idle-beat ${sticker} absolute top-[146px] right-4 rotate-3`}
             />
           </div>
         }
@@ -70,7 +70,7 @@ async function MyThanks() {
           width={76}
           height={97}
           loading="eager"
-          className={`${sticker} absolute -top-1 -right-2.5 rotate-10`}
+          className={`idle-sway ${sticker} absolute -top-1 -right-2.5 rotate-10`}
         />
       </div>
       <ThanksList messages={messages} />

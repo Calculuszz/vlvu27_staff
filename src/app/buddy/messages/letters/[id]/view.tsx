@@ -81,7 +81,7 @@ export function LetterView({
           alt=""
           width={64}
           height={64}
-          className={`${sticker} absolute right-[10px] -bottom-3 rotate-9`}
+          className={`idle-beat ${sticker} absolute right-[10px] -bottom-3 rotate-9`}
         />
       </article>
       <div aria-hidden className="relative -mt-[136px] h-[417px]">

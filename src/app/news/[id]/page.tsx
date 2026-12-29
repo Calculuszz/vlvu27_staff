@@ -179,7 +179,7 @@ function CancelledEvent({ reason }: { reason: string | null }) {
           alt=""
           width={78}
           height={66}
-          className={`${sticker} w-[78px] -rotate-6`}
+          className={`idle-fly ${sticker} w-[78px] -rotate-6`}
         />
         <span className="min-w-0 flex-1">
           <span className="block text-xl leading-[30px] font-bold">

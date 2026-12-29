@@ -29,7 +29,7 @@ export function MissionCard({
             alt=""
             width={186}
             height={220}
-            className={`${sticker} -my-5 w-[84px] -rotate-8`}
+            className={`idle-twinkle ${sticker} -my-5 w-[84px] -rotate-8`}
           />
         ) : (
           <Image
@@ -37,7 +37,7 @@ export function MissionCard({
             alt=""
             width={760}
             height={487}
-            className={`${sticker} w-[84px] -rotate-8`}
+            className={`idle-sway ${sticker} w-[84px] -rotate-8`}
           />
         )}
       </span>

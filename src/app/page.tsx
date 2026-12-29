@@ -189,7 +189,10 @@ export default function Home() {
                 </Suspense>
               </h1>
 
-              <section aria-label="กิจกรรม onsite" className="-mx-2 mt-[12.6px]">
+              <section
+                aria-label="กิจกรรม onsite"
+                className="-mx-2 mt-[12.6px] motion-safe:animate-card-in"
+              >
                 <Suspense
                   fallback={
                     <Pager
@@ -216,7 +219,7 @@ export default function Home() {
               <h2 className="mt-[8.7px] text-[25px] leading-[38px] font-bold">
                 วันนี้เข้าอะไรดี
               </h2>
-              <div className="-mx-2 mt-[15.5px] flex flex-col gap-[10.5px]">
+              <div className="-mx-2 mt-[15.5px] flex one-by-one flex-col gap-[10.5px]">
                 <SystemCard
                   href="/buddy"
                   better={buddyAddress()}
@@ -236,7 +239,7 @@ export default function Home() {
                         width={112}
                         height={79}
                         loading="eager"
-                        className={`${object} -top-0.5 -left-[7px] w-28 -rotate-10`}
+                        className={`idle-float ${object} -top-0.5 -left-[7px] w-28 -rotate-10`}
                       />
                       <Cassette
                         empty
@@ -262,7 +265,7 @@ export default function Home() {
                       width={136}
                       height={132}
                       loading="eager"
-                      className={`${object} top-0 left-[2px] w-[136px] -rotate-3`}
+                      className={`idle-sway ${object} top-0 left-[2px] w-[136px] -rotate-3`}
                     />
                   }
                 />
@@ -270,7 +273,7 @@ export default function Home() {
 
               <section
                 aria-label="ประกาศล่าสุด"
-                className="mt-[-2px] -mr-[4.8px] -ml-[4.8px]"
+                className="mt-[-2px] -mr-[4.8px] -ml-[4.8px] [animation-delay:0.5s] motion-safe:animate-card-in"
               >
                 <Suspense fallback={<LatestCard title="" when="" />}>
                   <Part load={Latest} />

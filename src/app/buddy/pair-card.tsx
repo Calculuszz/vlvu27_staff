@@ -75,7 +75,7 @@ export function PairCard({
         width={42}
         height={40}
         loading="eager"
-        className={`absolute -top-1 left-[52px] -rotate-10 ${sticker}`}
+        className={`absolute -top-1 left-[52px] idle-beat -rotate-10 ${sticker}`}
       />
       <span className="block">
         {partner && several ? partnerRole(partner.my_role) : "คู่ของคุณ"}

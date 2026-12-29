@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 
 type Tab = {
   href: string;
@@ -18,6 +18,30 @@ function currentTab(tabs: Tab[], pathname: string | null) {
     .toSorted((a, b) => b.href.length - a.href.length)[0];
 }
 
+const POP = 400;
+let popped = { href: "", at: 0 };
+
+/**
+ * Pops the picture of a tab that was just chosen. The bar is made anew when the
+ * page behind it has loaded, so that one carries on where the first one was.
+ */
+function usePop(href?: string) {
+  const picture = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    if (!href || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const now = performance.now();
+    if (popped.href !== href) popped = { href, at: now };
+    const since = now - popped.at;
+    if (since >= POP) return;
+    const pop = picture.current?.animate(
+      { scale: ["0.4", "1.25", "1"] },
+      { duration: POP, easing: "ease-out" },
+    );
+    if (pop) pop.currentTime = since;
+  }, [href]);
+  return picture;
+}
+
 function Tabs({
   label,
   tabs,
@@ -28,6 +52,7 @@ function Tabs({
   pathname: string | null;
 }) {
   const current = currentTab(tabs, pathname);
+  const picture = usePop(current?.href);
   return (
     // Sticky, not fixed: it keeps its own place at the end of the page, so it
     // never covers the button at the bottom of a form.
@@ -48,6 +73,7 @@ function Tabs({
               >
                 <span className="grid h-[42px] w-11 place-items-center">
                   <Image
+                    ref={on ? picture : undefined}
                     src={src}
                     alt=""
                     width={width}

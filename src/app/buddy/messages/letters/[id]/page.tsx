@@ -44,7 +44,7 @@ async function Details({
       {letter.is_open === false && letter.status === "shown" ? (
         <>
           <div className="relative h-[388px]">
-            <ClosedEnvelope className="absolute top-[98px] left-[calc(50%-173px)] w-[346px] -rotate-4" />
+            <ClosedEnvelope className="absolute top-[98px] left-[calc(50%-173px)] w-[346px] idle-float -rotate-4" />
           </div>
           <p className="text-sm leading-[22px]">
             มาถึง{dayName(letter.sent_at)}
