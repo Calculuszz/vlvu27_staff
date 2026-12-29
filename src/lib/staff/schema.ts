@@ -13,7 +13,7 @@ const text = z
   .pipe(z.string().max(200, "ยาวเกิน 200 ตัวอักษร"));
 
 /** Names with commas or new lines between them, as in "ชาไทย, ส้มตำ". */
-const foods = z
+export const favoriteFoods = z
   .string()
   .transform((value) => [
     ...new Set(
@@ -62,7 +62,7 @@ export const staffInput = z
       .string()
       .transform((value) => value.replace(/^\s*(ชั้น)?ปี(ที่)?/, "").trim())
       .pipe(z.string().regex(/^[1-9]?$/, "ชั้นปีต้องเป็นเลข 1 ถึง 9")),
-    favorite_foods: foods,
+    favorite_foods: favoriteFoods,
   })
   .superRefine((person, { addIssue }) => {
     const { student_id, email } = person;

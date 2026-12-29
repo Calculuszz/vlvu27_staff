@@ -75,7 +75,7 @@ select is(
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
   'announcements ask_data_question cancel_support_request current_survey feedback_pass get_announcement my_data_questions my_deletion_duty '
   || 'my_sent_thanks my_support_duty my_support_request my_thanks published_changes report_thanks request_support '
-  || 'send_thanks submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture',
+  || 'send_thanks set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture',
   'every function is for admins or listed here as for all Staff'
 );
 select is(
