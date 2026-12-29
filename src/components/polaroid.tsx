@@ -110,7 +110,7 @@ export function Polaroid({
   className = "",
 }: {
   letter: React.ReactNode;
-  /** The address of a picture, which covers the letter. */
+  /** A JPEG in base64, as the database gives it. It covers the letter. */
   picture?: string;
   size: keyof typeof sizes;
   tone?: keyof typeof tones;
@@ -136,7 +136,7 @@ export function Polaroid({
         {letter}
         {picture && (
           <Image
-            src={picture}
+            src={`data:image/jpeg;base64,${picture}`}
             alt=""
             fill
             unoptimized

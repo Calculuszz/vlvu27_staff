@@ -88,9 +88,7 @@ export function PhotoPicker({
           <Polaroid
             size="frame"
             tone="sun"
-            picture={
-              photo && !problem ? `data:image/jpeg;base64,${photo}` : undefined
-            }
+            picture={photo && !problem ? photo : undefined}
             caption={caption}
             letter={
               problem ? (
