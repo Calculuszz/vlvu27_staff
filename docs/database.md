@@ -1,6 +1,6 @@
 # Database Design
 
-How the tables of both systems fit together. The Staff list and the Mental Health tables exist. The Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
+How the tables of both systems fit together. The Staff list, the pairs, the missions and the Mental Health tables exist. The other Buddy–Budder tables are a **draft**: each one is created by the card that needs it.
 
 ## Rules for Every Table
 
@@ -127,12 +127,17 @@ erDiagram
     text kind "news or event"
     text title
     text body
-    timestamptz starts_at
-    timestamptz previous_starts_at
-    timestamptz ends_at
+    date day "events only, Thai time"
+    time clock "events only, Thai time"
+    timestamptz starts_at "from day and clock"
     text place
-    timestamptz published_at
+    text picture "file in announcement-images"
+    timestamptz published_at "empty for a draft"
+    timestamptz previous_starts_at
+    text previous_place
+    timestamptz changed_at
     timestamptz cancelled_at
+    text cancel_reason
     timestamptz updated_at
   }
 ```
@@ -153,6 +158,8 @@ erDiagram
 
 - `messages`, `letters` and `mission_confirmations` refer to `pair_members` by pair **and** person, so nobody can write in a pair they are not in.
 - A pair has at most one buddy and one budder: `pair_members` is unique on `(pair_id, role)`.
+- A mission is a draft, not open yet, open or closed. `private.mission_status()` works that out from its dates, and pages for Staff must only show the last two. Closing one early makes yesterday its last day.
+- Once someone has confirmed a mission, its kind and week are locked and it cannot be hidden. [VLV-116](https://linear.app/vlvu2027/issue/VLV-116) has to replace `private.mission_is_confirmed()`, which says no until then.
 - Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
 - A message is hidden when its report says so. The message itself does not change.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.

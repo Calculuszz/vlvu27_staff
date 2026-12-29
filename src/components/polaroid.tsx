@@ -1,57 +1,77 @@
 import Image from "next/image";
 
+/** The same photo in every size: the paper, what is on it, and the caption. */
 const sizes = {
   small: {
     width: 62,
-    frame: "h-[75px] w-[62px]",
+    paper: "h-[75px] w-[62px]",
     photo: "top-[4.1px] left-[4.5px] h-14 w-[53px] pt-3.5 text-2xl leading-9",
+    caption: "",
   },
   medium: {
     width: 78,
-    frame: "h-[94.6px] w-[78px]",
+    paper: "h-[94.6px] w-[78px]",
     photo: "top-[5.2px] left-[5.7px] h-[70.2px] w-[66.6px] text-2xl leading-9",
+    caption: "",
+  },
+  card: {
+    width: 122,
+    paper: "h-[148px] w-[122px]",
+    photo:
+      "top-[8.1px] left-[8.9px] h-[110px] w-[104px] text-[36px] leading-[54px]",
+    caption: "inset-x-2 top-[122px] text-[11.4px] leading-[18px]",
   },
   /** To put a photo in, so the words in it are small. */
   frame: {
     width: 150,
-    frame: "h-[182.5px] w-[150px]",
+    paper: "h-[182.5px] w-[150px]",
     photo:
       "top-2.5 left-[11px] h-[135px] w-32 pb-[25px] text-[15px] leading-[22.5px]",
+    caption: "inset-x-2 top-[150px] text-sm leading-[22px]",
   },
   large: {
     width: 178,
-    frame: "h-[216px] w-[178px]",
+    paper: "h-[216px] w-[178px]",
     photo:
       "top-[11.9px] left-[13px] h-40 w-[152px] pt-5 text-[53px] leading-[79.5px]",
+    caption: "inset-x-3 top-[178px] text-[16.6px] leading-[26px]",
+  },
+  page: {
+    width: 210,
+    paper: "h-[255px] w-[210px]",
+    photo:
+      "top-[14px] left-[15.3px] h-[189px] w-[179px] text-[62px] leading-[93px]",
+    caption: "inset-x-3.5 top-[210px] text-[19.6px] leading-[30.8px]",
   },
 };
+
 const tones = {
   lilac: "bg-ci-lilac",
   sun: "bg-ci-sun",
   teal: "bg-ci-teal",
 };
 
-/** A photo, or the letter that someone's name starts with. */
+/** A photo of the letter a name starts with, or of a picture. */
 export function Polaroid({
   letter,
-  photo: picture,
+  picture,
   size,
   tone = "lilac",
   caption,
   className = "",
 }: {
   letter: React.ReactNode;
-  /** A JPEG in base64. */
-  photo?: string | null;
+  /** The address of a picture, which covers the letter. */
+  picture?: string;
   size: keyof typeof sizes;
   tone?: keyof typeof tones;
   caption?: string;
   className?: string;
 }) {
-  const { width, frame, photo } = sizes[size];
+  const { width, paper, photo, caption: line } = sizes[size];
   return (
     <span
-      className={`relative block drop-shadow-[0_3px_2px_#3a223052] ${frame} ${className}`}
+      className={`relative block drop-shadow-[0_3px_2px_#3a223052] ${paper} ${className}`}
     >
       <Image
         src="/polaroid.png"
@@ -62,24 +82,23 @@ export function Polaroid({
       />
       <span
         aria-hidden
-        className={`absolute grid place-items-center font-bold ${tones[tone]} ${photo}`}
+        className={`absolute grid place-items-center overflow-hidden ${tones[tone]} font-bold ${photo}`}
       >
-        {picture ? (
+        {letter}
+        {picture && (
           <Image
-            src={`data:image/jpeg;base64,${picture}`}
+            src={picture}
             alt=""
             fill
             unoptimized
             className="object-cover"
           />
-        ) : (
-          letter
         )}
       </span>
       {caption && (
         <span
           aria-hidden
-          className={`absolute truncate text-center font-hand ${size === "frame" ? "inset-x-2 top-[150px] text-sm leading-[22px]" : "inset-x-3 top-[178px] text-[16.6px] leading-[26px]"}`}
+          className={`absolute truncate text-center font-hand ${line}`}
         >
           {caption}
         </span>

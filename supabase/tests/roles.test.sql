@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(49);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -43,6 +43,12 @@ $$;
 create function pg_temp.pairing() returns text[] language sql as $$
   select array['change_pair', 'end_pair', 'import_pairs', 'list_pairs', 'pair_impact', 'set_pair'];
 $$;
+create function pg_temp.buddy() returns text[] language sql as $$
+  select array['cancel_announcement', 'delete_announcement', 'list_announcements_admin', 'save_announcement'];
+$$;
+create function pg_temp.missions() returns text[] language sql as $$
+  select array['close_mission', 'list_missions_admin', 'save_mission'];
+$$;
 create function pg_temp.system() returns text[] language sql as $$
   select array['list_staff_roles', 'set_staff_role'];
 $$;
@@ -68,9 +74,9 @@ select is(
   (select string_agg(p.proname, ' ' order by p.proname) from pg_proc p
     where p.pronamespace = 'public'::regnamespace
       and has_function_privilege('authenticated', p.oid, 'execute')
-      and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.system() || pg_temp.duties())
+      and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties())
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
-  'ask_data_question cancel_support_request current_survey feedback_pass list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty '
+  'announcements ask_data_question cancel_support_request current_survey feedback_pass get_announcement list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty '
   || 'my_sent_thanks my_support_duty my_support_request my_thanks published_changes report_message report_thanks request_support save_buddy_profile '
   || 'send_message send_thanks set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture',
   'every function is for admins or listed here as for all Staff'
@@ -86,29 +92,36 @@ set local role authenticated;
 select pg_temp.sign_in(1);
 select is((select roles from public.my_staff_info()), '{}', 'ordinary Staff have no roles');
 select is(pg_temp.open_to_me(pg_temp.care()), '', 'Staff cannot use what is for Mental Health admins');
+select is(pg_temp.open_to_me(pg_temp.buddy()), '', 'or for Buddy–Budder admins');
 select is(pg_temp.open_to_me(pg_temp.keepers()), '', 'or the Staff list');
 select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or the pairs');
+select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or what admins do with missions');
 select is(pg_temp.open_to_me(pg_temp.system()), '', 'or roles');
 select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR and deletions');
 
 select pg_temp.sign_in(2);
 select is((select roles from public.my_staff_info()), '{buddy_admin}', 'a Buddy–Budder admin has that role');
 select is(pg_temp.open_to_me(pg_temp.care()), '', 'and reads nothing about Mental Health');
+select is(pg_temp.open_to_me(pg_temp.buddy()), array_to_string(pg_temp.buddy(), ' '), 'can use all of theirs');
 select is(pg_temp.open_to_me(pg_temp.keepers()), array_to_string(pg_temp.keepers(), ' '), 'but keeps the Staff list');
 select is(pg_temp.open_to_me(pg_temp.pairing()), array_to_string(pg_temp.pairing(), ' '), 'and the pairs');
+select is(pg_temp.open_to_me(pg_temp.missions()), array_to_string(pg_temp.missions(), ' '), 'and the missions');
 select is(pg_temp.open_to_me(pg_temp.system()), '', 'without giving out roles');
 select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or seeing requests to HR and deletions');
 
 select pg_temp.sign_in(3);
 select is(pg_temp.open_to_me(pg_temp.care()), array_to_string(pg_temp.care(), ' '), 'a Mental Health admin can use all of theirs');
+select is(pg_temp.open_to_me(pg_temp.buddy()), '', 'but nothing for Buddy–Budder admins');
 select is(pg_temp.open_to_me(pg_temp.keepers()), '', 'but not the Staff list');
 select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or the pairs');
+select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or the missions');
 select is(pg_temp.open_to_me(pg_temp.system()), '', 'or roles');
 select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR and deletions');
 
 select pg_temp.sign_in(4);
 select is(pg_temp.open_to_me(pg_temp.care()), '', 'the main system admin reads nothing about Mental Health');
 select is(pg_temp.open_to_me(pg_temp.pairing()), '', 'or who is paired with whom');
+select is(pg_temp.open_to_me(pg_temp.missions()), '', 'or the missions');
 select is(pg_temp.open_to_me(pg_temp.duties()), '', 'or requests to HR');
 select is(
   (select string_agg(name || ' ' || array_to_string(roles, ','), '; ') from public.list_staff_roles()),
@@ -118,13 +131,12 @@ select is(
 
 -- Turned off, with every role and duty. And not on the list at all.
 create temporary view for_all_staff as
-select array['ask_data_question', 'cancel_support_request', 'current_survey', 'feedback_pass', 'list_messages', 'my_sent_thanks',
-  'my_support_request', 'my_thanks', 'report_message', 'report_thanks', 'request_support', 'save_buddy_profile', 'send_message',
-  'send_thanks', 'submit_survey',
+select array['announcements', 'ask_data_question', 'cancel_support_request', 'current_survey', 'feedback_pass', 'get_announcement', 'list_messages', 'my_sent_thanks',
+  'my_support_request', 'my_thanks', 'report_message', 'report_thanks', 'request_support', 'save_buddy_profile', 'send_message', 'send_thanks', 'submit_survey',
   'survey_reminder_shown', 'take_back_thanks', 'thanks_people'] as names;
 select pg_temp.sign_in(5);
 select is(
-  pg_temp.open_to_me(pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.system() || pg_temp.duties()), '',
+  pg_temp.open_to_me(pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties()), '',
   'someone turned off keeps no role and no duty'
 );
 select is(pg_temp.open_to_me((select names from for_all_staff)), '', 'and cannot use what all Staff can');
