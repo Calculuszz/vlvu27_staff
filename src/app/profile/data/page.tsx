@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { MainPage } from "@/components/ui";
@@ -57,7 +58,6 @@ async function MyData() {
     ["คณะ", info?.faculty],
     ["ภาควิชา", info?.major],
     ["ชั้นปี", info?.year],
-    ["ของที่ชอบกิน", info?.favorite_foods],
   ];
 
   return (
@@ -81,7 +81,10 @@ async function MyData() {
         <p>ยังไม่พบชื่อของคุณในรายชื่อ Staff</p>
       )}
       <p className="mt-2 text-sm leading-[22px]">
-        หน้านี้แก้ข้อมูลไม่ได้ ถ้ามีอะไรไม่ถูก แจ้ง HR ให้แก้ให้
+        <Link href="/profile/foods" className="underline">
+          ของที่ชอบกิน
+        </Link>{" "}
+        แก้เองได้ ข้อมูลอื่นถ้ามีอะไรไม่ถูก แจ้ง HR ให้แก้ให้
         {hrContact && (
           <>
             {" "}
