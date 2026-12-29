@@ -21,7 +21,11 @@ export function ChatPicker({
 }: {
   title: string;
   /** Where a choice leads, with the chat in the address. */
-  page: "/buddy/messages" | "/buddy/messages/letters/new" | "/buddy/missions";
+  page:
+    | "/buddy/messages"
+    | "/buddy/messages/letters/new"
+    | "/buddy/missions"
+    | "/buddy/leaderboard";
   chats: Chat[];
   current: string;
   onClose: () => void;

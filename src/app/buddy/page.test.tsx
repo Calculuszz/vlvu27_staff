@@ -3,6 +3,7 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getAnnouncements } from "@/lib/announcements/data";
 import type { Announcement } from "@/lib/announcements/schema";
+import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import type { Envelope } from "@/lib/letters/schema";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
@@ -25,6 +26,7 @@ vi.mock("@/lib/missions/data", () => ({
   listMyMissions: vi.fn(),
   getNextMission: vi.fn(),
 }));
+vi.mock("@/lib/leaderboard/data", () => ({ getLeaderboard: vi.fn() }));
 vi.mock("@/lib/letters/data", () => ({ listLetters: vi.fn() }));
 vi.mock("@/lib/announcements/data", () => ({ getAnnouncements: vi.fn() }));
 vi.mock("./admin/reports/reminder", () => ({
@@ -91,6 +93,15 @@ beforeEach(() => {
   });
   vi.mocked(getAnnouncements).mockResolvedValue([news]);
   vi.mocked(listLetters).mockResolvedValue([]);
+  const row = {
+    buddy_alias: "a",
+    budder_alias: "b",
+    published_at: "2027-01-13T12:00:00+00:00",
+  };
+  vi.mocked(getLeaderboard).mockResolvedValue([
+    { ...row, rank: 1, score: 40, my_role: "buddy" },
+    { ...row, rank: 4, score: 25, my_role: "budder" },
+  ]);
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -136,6 +147,18 @@ test("says how many letters were not opened yet", async () => {
   ]);
   await open();
   expect(link(/^จดหมายลับ/)).toHaveTextContent("มาใหม่ 1 ฉบับ ยังไม่ได้เปิด");
+});
+
+test("shows the rank of this pair, and says so before there is one", async () => {
+  await open();
+  expect(link(/^อันดับ 4/)).toHaveTextContent("คู่ของคุณมี 25 คะแนน");
+  expect(link(/^อันดับ 4/)).toHaveAttribute(
+    "href",
+    `/buddy/leaderboard?chat=${chat}`,
+  );
+  vi.mocked(getLeaderboard).mockResolvedValue([]);
+  await open();
+  expect(link(/^อันดับ *ยังไม่มีอันดับ/)).toBeVisible();
 });
 
 test("without a partner it says what HR does and what to do meanwhile", async () => {
@@ -190,6 +213,7 @@ test("a part that fails leaves the others", async () => {
   vi.mocked(listMyMissions).mockRejectedValue(new Error("down"));
   vi.mocked(getAnnouncements).mockRejectedValue(new Error("down"));
   vi.mocked(listLetters).mockRejectedValue(new Error("down"));
+  vi.mocked(getLeaderboard).mockRejectedValue(new Error("down"));
   await open();
   expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent("เจ้าหญิงเทปยืด");
   expect(screen.getByText("ตอนนี้โหลดไม่ได้")).toBeVisible();

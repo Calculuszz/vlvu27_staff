@@ -5,6 +5,7 @@ import { Part } from "@/components/part";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import { logger } from "@/lib/logger";
 import { starterOf } from "@/lib/messages/starters";
@@ -127,8 +128,49 @@ async function NewLetters() {
   return waiting > 0 ? `มาใหม่ ${waiting} ฉบับ ยังไม่ได้เปิด` : aboutLetters;
 }
 
+function RankRow({
+  chat,
+  rank,
+  children,
+}: {
+  chat?: string;
+  rank?: number;
+  children?: React.ReactNode;
+}) {
+  return (
+    <MenuRow
+      href={`/buddy/leaderboard${chat ? (`?chat=${chat}` as const) : ""}`}
+      picture="star"
+      title={
+        <>
+          อันดับ {rank && <span className="font-head font-normal">{rank}</span>}
+        </>
+      }
+    >
+      {children}
+    </MenuRow>
+  );
+}
+
+/** As published last, so it agrees with the page it leads to. */
+async function Rank({ pair_id, my_role }: PartnerProfile) {
+  const mine = (await getLeaderboard()).find((row) => row.my_role === my_role);
+  return (
+    <RankRow chat={pair_id} rank={mine?.rank}>
+      {mine ? `คู่ของคุณมี ${mine.score} คะแนน` : "ยังไม่มีอันดับ"}
+    </RankRow>
+  );
+}
+
 /** The three ways on. Only their names while the page is loading. */
-function Menu({ loaded }: { loaded?: { chat?: string; starter: string } }) {
+function Menu({
+  loaded,
+}: {
+  loaded?: { partner?: PartnerProfile; starter: string };
+}) {
+  const partner = loaded?.partner;
+  const chat = partner?.pair_id;
+  const plainRank = <RankRow chat={chat}>ดูคะแนนของคู่คุณ</RankRow>;
   return (
     <nav
       aria-label="ทำอะไรกับคู่ได้บ้าง"
@@ -146,15 +188,21 @@ function Menu({ loaded }: { loaded?: { chat?: string; starter: string } }) {
         )}
       </MenuRow>
       <MenuRow
-        href={`/buddy/messages${loaded?.chat ? (`?chat=${loaded.chat}` as const) : ""}`}
+        href={`/buddy/messages${chat ? (`?chat=${chat}` as const) : ""}`}
         picture="plane"
         title="แชทกับคู่"
       >
         {loaded && `ชวนคุย: ${loaded.starter}`}
       </MenuRow>
-      <MenuRow href="/buddy/leaderboard" picture="star" title="อันดับ">
-        {loaded && "ดูคะแนนของคู่คุณ"}
-      </MenuRow>
+      {partner ? (
+        <Suspense fallback={<RankRow chat={chat} />}>
+          <Part load={() => Rank(partner)} failed={plainRank} />
+        </Suspense>
+      ) : loaded ? (
+        plainRank
+      ) : (
+        <RankRow />
+      )}
     </nav>
   );
 }
@@ -243,7 +291,7 @@ export async function Home({
       ) : (
         noMissionKnown
       )}
-      <Menu loaded={{ chat, starter: starterOf(today()) }} />
+      <Menu loaded={{ partner, starter: starterOf(today()) }} />
       {/* Together, and at the end, so that nothing moves when they appear. */}
       <Suspense>
         <section aria-label="ประกาศ" className="-mx-2 -mt-0.5">

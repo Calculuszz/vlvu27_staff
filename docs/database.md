@@ -161,7 +161,7 @@ erDiagram
 - A pair has at most one buddy and one budder: `pair_members` is unique on `(pair_id, role)`.
 - A mission is a draft, not open yet, open or closed. `private.mission_status()` works that out from its dates, and pages for Staff must only show the last two. Closing one early makes yesterday its last day.
 - Once someone has confirmed a mission, its kind and week are locked and it cannot be hidden. [VLV-116](https://linear.app/vlvu2027/issue/VLV-116) has to replace `private.mission_is_confirmed()`, which says no until then.
-- Scores are not stored. They are counted from `mission_confirmations`, and only the published ranking is kept.
+- Scores are not stored. `private.pair_score()` counts them from `mission_confirmations`, and only the published ranking is kept.
 - A message or a letter is hidden when its report says so. The row itself does not change.
 - Admins reach reported messages and letters only through `private.reports_for_me()`, so the list, the count and the decisions cover both. For a letter, `open_report_sender()` adds the name it was signed with when that is not the alias.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.
@@ -200,13 +200,19 @@ Messages, letters and confirmations belong to the pair, not to the person. `chan
 
 ### Missions
 
-Each pair does the missions for itself, so someone with two pairs confirms twice. `mission_confirmations` holds one row for each person who confirmed, and a mission is done when a pair has two. Nothing stores "done". `private.pair_missions(pair_id)` counts it, together with the points: 10 for a week, 5 more when the pair also did the week before, 20 for a special mission. The leaderboard should add those up instead of counting again.
+Each pair does the missions for itself, so someone with two pairs confirms twice. `mission_confirmations` holds one row for each person who confirmed, and a mission is done when a pair has two. Nothing stores "done". `private.pair_missions(pair_id)` counts it, together with the points: 10 for a week, 5 more when the pair also did the week before, 20 for a special mission. `private.pair_score(pair_id)` adds those up.
 
 `confirm_mission()` takes the pair from the page and checks it, like `send_message()`, so a page that was open while an admin changed the pair does not confirm for the new one. The last day ends at midnight in Thailand. Until a mission opens, Staff only see its week and its first day.
 
 When someone is turned off, `my_pair_id()` is empty for both until they are turned on again or an admin changes the pair at `/buddy/admin/pairs`.
 
 Before a change, admins see what `pair_impact()` counts. It counts the messages, the letters, the missions and the points.
+
+### The Ranking
+
+`publish_leaderboard()` copies the scores of that moment into `leaderboard_snapshots`, and `leaderboard()` only reads the latest copy, so the ranking stands still between two meetings. Aliases are not copied. Pairs without points and pairs that have ended are left out; one that ends later disappears at once, and the others keep their rank.
+
+`leaderboard()` never returns a pair ID, a Staff ID or a department. `my_role` marks the visitor's own pairs. Both aliases of a pair are in one row, so everyone can see which aliases belong together.
 
 ### When Data Is Deleted
 
