@@ -252,6 +252,24 @@ const answers = {
     report(4, { reason: "other", status: "cleared" }),
   ],
   count_waiting_reports: () => 2,
+  list_data_questions: () => [
+    {
+      id: "1",
+      question: "Who reads this?",
+      asked_on: "2027-01-05",
+      answer: null,
+      answered_on: null,
+    },
+  ],
+  list_feedback: () => [
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      message: "More water, please",
+      category: "place",
+      topic: null,
+      status: "new",
+    },
+  ],
   my_buddy_profile: () => [],
   staff_departments: () => ["Workshop", "Stage"],
   list_staff: () => [
