@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. Buddy–Budder has not been built yet.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, pairs, profiles and the chat work. Its home, letters, missions and leaderboard are not built yet.
 
 ## Tech Stack
 
@@ -179,6 +179,14 @@ Nothing is saved before the admin has seen what will change. A blank cell keeps 
 Buddy–Budder admins make pairs at `/buddy/admin/pairs`: two people at a time, or many from an `.xlsx` or `.csv` file with the columns Buddy and Budder. Each cell holds a student ID, an email, or a nickname that only one person has. The admin sees which rows are wrong before anything is saved, and importing the same file twice adds nothing twice.
 
 Everyone can be the buddy in one pair and the budder in another. The members of a pair never change: a change ends the pair and starts a new, empty one.
+
+## Chat
+
+Staff write to their buddy and their budder at `/buddy/messages`. They see each other's alias and never a real name or a Staff ID. After a pair ends, both can still read the chat, but nobody can write in it.
+
+Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported once the page for that exists (VLV-128). The person who wrote a reported message is not told.
+
+A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
 
 ## Who Answers Requests to HR
 

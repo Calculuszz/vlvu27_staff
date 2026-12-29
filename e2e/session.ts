@@ -6,7 +6,8 @@ const encode = (value: object) =>
 /** Gives the browser a session that only e2e/supabase-stub.mjs believes. */
 export async function signIn(
   context: BrowserContext,
-  user: "staff" | "admin" | "guest",
+  /** `paired` has an alias and two chats. */
+  user: "staff" | "admin" | "guest" | "paired",
 ) {
   const expires_at = Math.floor(Date.now() / 1000) + 3600;
   const session = {

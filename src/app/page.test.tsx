@@ -28,9 +28,10 @@ test("the logo, the profile and both systems are there while loading", () => {
   expect(screen.getByText("ยังไม่มีนัดใหม่")).toBeInTheDocument();
 });
 
-test("Buddy–Budder says it opens soon instead of leading to a missing page", () => {
+test("Buddy–Budder leads to the chat", () => {
   render(<Home />);
-  expect(screen.getByText("Buddy–Budder")).toBeInTheDocument();
-  expect(screen.getByText("เปิดเร็ว ๆ นี้")).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: /Buddy/ })).toBeNull();
+  expect(screen.getByRole("link", { name: /Buddy–Budder/ })).toHaveAttribute(
+    "href",
+    "/buddy/messages",
+  );
 });

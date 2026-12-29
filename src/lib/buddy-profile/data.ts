@@ -31,7 +31,6 @@ export async function getMyBuddyProfile() {
 /**
  * The alias of the visitor. Someone who has none yet is sent to choose one, and
  * then back to `page`. Call it in every Buddy–Budder page for Staff.
- * @public
  */
 export async function requireAlias(page: string) {
   await requireStaff(page);

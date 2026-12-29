@@ -24,18 +24,29 @@ type System = "main" | "buddy" | "care";
 export function Page({
   title,
   back,
+  action,
   tabs,
+  fixed = false,
   children,
 }: {
   title: React.ReactNode;
   back: { href: string; label: string };
+  /** A button at the end of the bar. */
+  action?: React.ReactNode;
   /** A TabBar, for the systems that have one. */
   tabs?: React.ReactNode;
+  /**
+   * As high as the screen and without space around the content, for a page that
+   * scrolls a part of itself, such as the chat.
+   */
+  fixed?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col overflow-clip">
-      <header className="h-[70px] bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px]">
+    <div
+      className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
+    >
+      <header className="h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px]">
         <div className="mx-auto flex max-w-[480px] items-center gap-1">
           <Link
             href={back.href}
@@ -44,11 +55,16 @@ export function Page({
           >
             <Image src="/icons/caret-left.svg" alt="" width={22} height={22} />
           </Link>
-          <div className="text-[21px] leading-8 font-bold">{title}</div>
+          <div className="min-w-0 flex-1 truncate text-[21px] leading-8 font-bold">
+            {title}
+          </div>
+          {action}
         </div>
       </header>
       <OfflineStrip />
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-7 pb-6">
+      <main
+        className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"}`}
+      >
         {children}
       </main>
       {tabs}
@@ -170,11 +186,12 @@ export function Chip({
 /** One of a few answers, each on its own strip of paper. */
 export function Choice({
   children,
+  className = "min-h-[67px] py-4",
   ...input
 }: React.ComponentProps<"input"> & { checked: boolean }) {
   return (
     <label
-      className={`-mx-1.5 flex min-h-[67px] cursor-pointer items-center gap-3 px-[22px] py-4 font-bold ${focusRing} ${
+      className={`-mx-1.5 flex cursor-pointer items-center gap-3 px-[22px] font-bold ${className} ${focusRing} ${
         input.checked ? "surface-paper-mist" : "surface-paper"
       }`}
     >
