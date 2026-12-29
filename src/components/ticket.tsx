@@ -1,5 +1,15 @@
 import Image from "next/image";
 
+/**
+ * The paper of a ticket, behind what is on it. Only this has the shadow, because
+ * Chrome can lose text in a filter that is turned.
+ */
+export const TicketPaper = ({ className }: { className: string }) => (
+  <span aria-hidden className="absolute inset-0 surface-ticket">
+    <span className={`absolute inset-0 creased ticket-edge ${className}`} />
+  </span>
+);
+
 type Edge = { edge: number; corner: number; hole: number; tooth: number };
 
 /** The outline of a ticket, with a hole halfway down both sides. */
@@ -64,9 +74,7 @@ export function PairTicket({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={`absolute h-[262px] w-[182px] ${missing ? "" : "surface-ticket"} ${className}`}
-    >
+    <div className={`absolute h-[262px] w-[182px] ${className}`}>
       {missing ? (
         <MissingTicket
           width={182}
@@ -78,7 +86,7 @@ export function PairTicket({
           dash="8 7"
         />
       ) : (
-        <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+        <TicketPaper className="bg-[#e6705a]" />
       )}
       <div
         className={`absolute inset-x-[22px] inset-y-[15px] text-center ${missing ? "" : "bg-[#fffbef]"}`}
@@ -147,12 +155,12 @@ export function ConfirmTicket({
 }) {
   return (
     <li
-      className={`relative grid min-h-[86px] items-center py-[13px] pr-3 pl-5 max-[350px]:pr-1.5 max-[350px]:pl-3.5 ${who === "me" ? "-rotate-[1.2deg]" : "rotate-[1.2deg]"} ${on ? "surface-ticket" : ""}`}
+      className={`relative grid min-h-[86px] items-center py-[13px] pr-3 pl-5 max-[350px]:pr-1.5 max-[350px]:pl-3.5 ${who === "me" ? "-rotate-[1.2deg]" : "rotate-[1.2deg]"}`}
     >
       {on ? (
         <>
-          <span
-            className={`absolute inset-0 creased ticket-edge [--corner:9px] [--edge:3px] [--hole:9px] [--tooth:6.25px] ${who === "me" ? "bg-[#f3c453]" : "bg-[#a585ae]"}`}
+          <TicketPaper
+            className={`[--corner:9px] [--edge:3px] [--hole:9px] [--tooth:6.25px] ${who === "me" ? "bg-[#f3c453]" : "bg-[#a585ae]"}`}
           />
           <span className="absolute inset-x-3.5 inset-y-2 bg-[#fffbef]" />
         </>

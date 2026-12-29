@@ -88,15 +88,15 @@ export function Polaroid({
 }) {
   const { width, paper, photo, caption: line } = sizes[size];
   return (
-    <span
-      className={`relative block drop-shadow-[0_3px_2px_#3a223052] ${paper} ${className}`}
-    >
+    <span className={`relative block ${paper} ${className}`}>
       <Image
         src="/polaroid.png"
         alt=""
         fill
         sizes={`${width}px`}
         loading="eager"
+        // Not on everything: Chrome can lose the letter in a filter that is turned.
+        className="drop-shadow-[0_3px_2px_#3a223052]"
       />
       <span
         aria-hidden

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { foodStrip } from "@/components/food-strip";
 import { heart, PixelArt, smallHeart } from "@/components/pixel-art";
 import { Polaroid } from "@/components/polaroid";
+import { TicketPaper } from "@/components/ticket";
 import { mainButton, plainButton, sticker, Tag } from "@/components/ui";
 import { partnerRole } from "@/lib/messages/schema";
 import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
@@ -62,9 +63,9 @@ export function Profile({
 
   return (
     <>
-      <article className="relative -mx-2 -mt-5 surface-ticket">
+      <article className="relative -mx-2 -mt-5">
         <section className="relative px-6 pt-[15px] pb-[11px]">
-          <span className="absolute inset-0 bg-[#a585ae] creased ticket-edge [--end:15px] [--hole:-1px]" />
+          <TicketPaper className="bg-[#a585ae] [--end:15px] [--hole:-1px]" />
           <div className="relative bg-[#fffbef] pb-2">
             <div className="relative h-44 overflow-hidden bg-[#bcdad5] creased">
               <PixelArt {...heart} className={`${pixels} top-4 left-2.5`} />
@@ -115,7 +116,7 @@ export function Profile({
           aria-label="เกี่ยวกับคู่"
           className="relative -mt-px px-6 pt-[13px] pb-[15px]"
         >
-          <span className="absolute inset-0 bg-[#a585ae] creased ticket-edge [--hole:-1px] [--top:15px]" />
+          <TicketPaper className="bg-[#a585ae] [--hole:-1px] [--top:15px]" />
           <div className="relative bg-[#fffbef]">
             <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2 px-[18px] py-2.5 max-[350px]:px-3">
               <Fact name="ฝ่าย" locked={isLocked("department")}>
@@ -169,7 +170,8 @@ export function Profile({
         </section>
       </article>
 
-      <section className="relative -mx-1.5 mt-5 min-h-[100px] -rotate-1 px-[23px] py-[18px] surface-paper-sun">
+      <section className="relative -mx-1.5 mt-5 min-h-[100px] -rotate-1 px-[23px] py-[18px]">
+        <span className="absolute inset-0 surface-paper-sun" />
         <Image
           src="/textures/washi.png"
           alt=""
@@ -177,13 +179,13 @@ export function Profile({
           height={28}
           className="absolute -top-3.5 -right-3 rotate-20"
         />
-        <h2 className="leading-6 font-bold">คำใบ้จากคู่</h2>
+        <h2 className="relative leading-6 font-bold">คำใบ้จากคู่</h2>
         {hint ? (
-          <p className="font-hand text-[22px] leading-[34px] wrap-break-word whitespace-pre-line">
+          <p className="relative font-hand text-[22px] leading-[34px] wrap-break-word whitespace-pre-line">
             {hint}
           </p>
         ) : (
-          <p className="mt-0.5">
+          <p className="relative mt-0.5">
             {isLocked("hint") ? "เปิดวันเฉลย" : "คู่ยังไม่ได้เขียน"}
           </p>
         )}

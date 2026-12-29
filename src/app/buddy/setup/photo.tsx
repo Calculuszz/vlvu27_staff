@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { TicketPaper } from "@/components/ticket";
 import { focusRing, sticker } from "@/components/ui";
 import { MAX_FILE_BYTES } from "@/lib/buddy-profile/schema";
 import { redrawPicture } from "@/lib/thanks/picture";
@@ -78,8 +79,8 @@ export function PhotoPicker({
 
   return (
     <>
-      <div className="relative -mx-2 mt-3.5 px-6 py-[15px] surface-ticket">
-        <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+      <div className="relative -mx-2 mt-3.5 px-6 py-[15px]">
+        <TicketPaper className="bg-[#e6705a]" />
         <div className="relative flex min-h-[184px] bg-[#fffbef]">
           <label
             className={`relative grid w-[130px] shrink-0 place-items-center bg-[#f3c453] creased text-center font-bold max-[350px]:w-[108px] ${focusRing} ${off ? "" : "cursor-pointer"}`}

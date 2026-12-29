@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MissionTape } from "@/components/mission-tape";
 import { heart, PixelArt } from "@/components/pixel-art";
-import { Mark } from "@/components/ticket";
+import { Mark, TicketPaper } from "@/components/ticket";
 import { mainButton } from "@/components/ui";
 
 /** Whether one of the two has confirmed. */
@@ -44,11 +44,8 @@ export function MissionPaper({
 }) {
   const hearts = "absolute top-[29px] stroke-[#fffbef]";
   return (
-    <section
-      aria-label="ภารกิจ"
-      className="relative -mx-2 mt-11 px-6 py-[15px] surface-ticket"
-    >
-      <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+    <section aria-label="ภารกิจ" className="relative -mx-2 mt-11 px-6 py-[15px]">
+      <TicketPaper className="bg-[#e6705a]" />
       <div className="relative bg-[#fffbef]">
         <div className="relative h-[92px] overflow-hidden bg-[#bcdad5] creased">
           <PixelArt {...heart} side={6} className={`${hearts} left-1.5`} />
