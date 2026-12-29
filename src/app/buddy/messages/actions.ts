@@ -15,6 +15,7 @@ const sendMessages: Record<string, string> = {
   "42501": signedOut,
   "54000": "ส่งเร็วไปนิด รอสักครู่",
   "55000": closedChat,
+  P0002: "ทีมเอาคลิปนี้ออกแล้ว เลือกคลิปอื่นแทนได้",
 };
 
 /**
@@ -25,12 +26,13 @@ export async function sendMessage(input: NewMessage) {
   const parsed = newMessage.safeParse(input);
   if (!parsed.success) return notSent;
 
-  const { chat, id, body } = parsed.data;
+  const { chat, id, body, clip } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.rpc("send_message", {
     pair_id: chat,
     message_id: id,
     body,
+    clip_id: clip,
   });
   if (error) return sendMessages[error.code] ?? notSent;
 }

@@ -8,6 +8,7 @@ const pages = [
   { segment: "participation", name: "การเข้าร่วม" },
   { segment: "reports", name: "ข้อความที่ถูกรายงาน" },
   { segment: "announcements", name: "ประกาศ" },
+  { segment: "clips", name: "Vid Love Tok" },
   { segment: "staff", name: "รายชื่อ Staff" },
 ];
 

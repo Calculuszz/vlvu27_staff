@@ -3,6 +3,7 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getAnnouncements } from "@/lib/announcements/data";
 import type { Announcement } from "@/lib/announcements/schema";
+import { listClips } from "@/lib/clips/data";
 import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import type { Envelope } from "@/lib/letters/schema";
@@ -27,6 +28,7 @@ vi.mock("@/lib/missions/data", () => ({
   getNextMission: vi.fn(),
 }));
 vi.mock("@/lib/leaderboard/data", () => ({ getLeaderboard: vi.fn() }));
+vi.mock("@/lib/clips/data", () => ({ listClips: vi.fn() }));
 vi.mock("@/lib/letters/data", () => ({ listLetters: vi.fn() }));
 vi.mock("@/lib/announcements/data", () => ({ getAnnouncements: vi.fn() }));
 vi.mock("./admin/reports/reminder", () => ({
@@ -93,6 +95,9 @@ beforeEach(() => {
   });
   vi.mocked(getAnnouncements).mockResolvedValue([news]);
   vi.mocked(listLetters).mockResolvedValue([]);
+  vi.mocked(listClips).mockResolvedValue([
+    { id: chat, video: "7000000000000000001", caption: "ตลกมาก" },
+  ]);
   const row = {
     buddy_alias: "a",
     budder_alias: "b",
@@ -203,6 +208,17 @@ test("without a mission it says when the next one comes, or to chat", async () =
   expect(screen.getByText("ยังไม่มีภารกิจใหม่")).toBeVisible();
 });
 
+test("leads to the clips, once there are any", async () => {
+  await open();
+  expect(link(/^Vid Love Tok/)).toHaveAttribute(
+    "href",
+    `/buddy/tok?chat=${chat}`,
+  );
+  vi.mocked(listClips).mockResolvedValue([]);
+  await open();
+  expect(screen.queryByText("Vid Love Tok")).toBeNull();
+});
+
 test("without news there is no empty box", async () => {
   vi.mocked(getAnnouncements).mockResolvedValue([]);
   await open();
@@ -214,6 +230,7 @@ test("a part that fails leaves the others", async () => {
   vi.mocked(getAnnouncements).mockRejectedValue(new Error("down"));
   vi.mocked(listLetters).mockRejectedValue(new Error("down"));
   vi.mocked(getLeaderboard).mockRejectedValue(new Error("down"));
+  vi.mocked(listClips).mockRejectedValue(new Error("down"));
   await open();
   expect(link(/ดูโปรไฟล์คู่/)).toHaveTextContent("เจ้าหญิงเทปยืด");
   expect(screen.getByText("ตอนนี้โหลดไม่ได้")).toBeVisible();

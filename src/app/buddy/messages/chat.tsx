@@ -12,6 +12,7 @@ import {
   MAX_DETAILS,
   type Message,
   partnerName,
+  wordsOf,
 } from "@/lib/messages/schema";
 import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
@@ -220,6 +221,7 @@ export function Chat({
                 messages={messages}
                 today={today}
                 partner={name}
+                chat={chat.id}
                 onPick={choosing ? setReporting : undefined}
               />
               {unsent.map((item) => (
@@ -248,7 +250,7 @@ export function Chat({
         )}
       </div>
       <p role="status" className="sr-only">
-        {arrived?.body && `${name}: ${arrived.body}`}
+        {arrived?.status === "shown" && `${name}: ${wordsOf(arrived)}`}
       </p>
       {choosing && (
         <div className="mx-3.5 mb-2 flex shrink-0 items-center justify-between gap-2 rounded-control bg-surface pl-3.5">
@@ -289,7 +291,7 @@ export function Chat({
       )}
       {reporting && (
         <ReportSheet
-          text={reporting.body ?? ""}
+          text={wordsOf(reporting)}
           note="Admin Buddy–Budder จะเห็นข้อความที่คุณรายงาน คู่ของคุณจะไม่รู้ว่าคุณรายงาน"
           maxDetails={MAX_DETAILS}
           textClassName="-mx-1.5 -mb-2 px-6 py-[18px]"

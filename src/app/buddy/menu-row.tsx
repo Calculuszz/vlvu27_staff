@@ -6,6 +6,7 @@ const pictures = {
   envelope: { src: "/envelope.png", width: 78, height: 55 },
   plane: { src: "/paper-plane.png", width: 78, height: 63 },
   star: { src: "/star.png", width: 67, height: 66 },
+  strip: { src: "/photo-strip.png", width: 23, height: 66 },
 };
 
 /** A strip of paper that leads to another page of Buddy–Budder. */

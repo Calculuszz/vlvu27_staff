@@ -27,17 +27,30 @@ export const message = z.object({
   is_mine: z.boolean(),
   /** `reported` is only for the one who reported it, until an admin decides. */
   status: z.enum(["shown", "reported", "hidden"]),
+  /** Of Vid Love Tok. The words can be empty next to one. */
+  clip_id: z.guid().nullable().default(null),
+  /** Empty when the clip was hidden since. */
+  clip_caption: z.string().nullable().default(null),
 });
 
 export type Message = z.infer<typeof message>;
 
+/** A message in words, for where its clip is not shown. */
+export const wordsOf = ({ body, clip_id, clip_caption }: Message) =>
+  [body, clip_id && (clip_caption ? `คลิป ${clip_caption}` : "คลิปที่ดูไม่ได้แล้ว")]
+    .filter(Boolean)
+    .join(" ");
+
 /** Mirrors the checks in the send_message database function. */
-export const newMessage = z.object({
-  chat: z.guid(),
-  /** Made up by the browser. Sending again uses the same one. */
-  id: z.uuid(),
-  body: z.string().trim().min(1).max(MAX_MESSAGE),
-});
+export const newMessage = z
+  .object({
+    chat: z.guid(),
+    /** Made up by the browser. Sending again uses the same one. */
+    id: z.uuid(),
+    body: z.string().trim().max(MAX_MESSAGE),
+    clip: z.guid().optional(),
+  })
+  .refine(({ body, clip }) => body || clip);
 
 export type NewMessage = z.infer<typeof newMessage>;
 

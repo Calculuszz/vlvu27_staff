@@ -31,6 +31,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/buddy/setup",
     "/buddy/partner",
     "/buddy/admin/announcements",
+    "/buddy/admin/clips",
     "/buddy/admin/pairs",
     "/buddy/admin/reports",
     "/buddy/admin/staff",
@@ -73,6 +74,7 @@ test("Staff without a role see no admin page", async ({ page, context }) => {
   for (const path of [
     "/admin/roles",
     "/buddy/admin/announcements",
+    "/buddy/admin/clips",
     "/buddy/admin/reports",
     "/buddy/admin/staff",
     "/buddy/admin/missions",

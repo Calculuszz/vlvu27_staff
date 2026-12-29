@@ -1,7 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Fragment } from "react";
 import type { Unsent } from "@/lib/messages/outbox";
-import type { Message } from "@/lib/messages/schema";
+import { type Message, wordsOf } from "@/lib/messages/schema";
 import { dayOf, timeOf } from "@/lib/messages/time";
 
 // The paper is 4px larger than the bubble on every side, as in the design.
@@ -14,16 +15,84 @@ const notShown = {
   reported: "คุณรายงานข้อความนี้แล้ว ซ่อนไว้ให้ก่อน ระหว่างรอ Admin ตรวจ",
 };
 
+/** A clip of Vid Love Tok. Only a way to it: a player in the chat would be slow. */
+function ClipCard({
+  id,
+  caption,
+  chat,
+  plain,
+}: {
+  id: string;
+  /** Empty when the clip was hidden since. */
+  caption: string | null;
+  chat: string;
+  /** Not a link, inside something else that can be pressed. */
+  plain: boolean;
+}) {
+  const card = "flex min-h-[66px] items-center gap-3";
+  const content = (
+    <>
+      <Image
+        src="/photo-strip.png"
+        alt=""
+        width={23}
+        height={66}
+        className={`-rotate-6 ${caption ? "" : "opacity-55"}`}
+      />
+      <span className="min-w-0">
+        <span className="block font-head text-[15px] leading-[23px] font-normal">
+          Vid Love Tok
+        </span>
+        {caption ? (
+          <b className="line-clamp-3 leading-6">{caption}</b>
+        ) : (
+          <span className="block text-[15px] leading-[23px]">คลิปนี้ดูไม่ได้แล้ว</span>
+        )}
+      </span>
+    </>
+  );
+  if (!caption || plain) return <span className={card}>{content}</span>;
+  return (
+    <Link href={`/buddy/tok?clip=${id}&chat=${chat}`} className={card}>
+      {content}
+      <Image
+        src="/icons/caret-right.svg"
+        alt=""
+        width={18}
+        height={18}
+        className="ml-auto shrink-0"
+      />
+    </Link>
+  );
+}
+
 function Bubble({
-  message: { body, sent_at, is_mine, status },
+  message,
   partner,
+  chat,
   onPick,
 }: {
   message: Message;
   partner: string;
+  /** The ID of the chat, to come back to it. */
+  chat: string;
   /** Set while the partner's messages can be picked. */
   onPick?: () => void;
 }) {
+  const { body, sent_at, is_mine, status, clip_id, clip_caption } = message;
+  const content = (
+    <>
+      {clip_id && (
+        <ClipCard
+          id={clip_id}
+          caption={clip_caption}
+          chat={chat}
+          plain={Boolean(onPick) && !is_mine}
+        />
+      )}
+      {body && <span className={clip_id ? "mt-1 block" : ""}>{body}</span>}
+    </>
+  );
   if (status !== "shown") {
     return (
       <p
@@ -45,7 +114,7 @@ function Bubble({
       <div className="flex flex-col items-end">
         <p className={`${paper} surface-paper-blush`}>
           <span className="sr-only">คุณ: </span>
-          {body}
+          {content}
         </p>
         <p className={meta}>{timeOf(sent_at)}</p>
       </div>
@@ -56,14 +125,14 @@ function Bubble({
       {onPick ? (
         <button
           type="button"
-          aria-label={`รายงานข้อความ ${body}`}
+          aria-label={`รายงานข้อความ ${wordsOf(message)}`}
           className={`${paper} cursor-pointer outline-2 outline-navy surface-paper outline-dashed focus-visible:outline-solid`}
           onClick={onPick}
         >
-          {body}
+          {content}
         </button>
       ) : (
-        <p className={`${paper} surface-paper`}>{body}</p>
+        <p className={`${paper} surface-paper`}>{content}</p>
       )}
       <p className={meta}>
         {partner} {timeOf(sent_at)}
@@ -77,11 +146,13 @@ export function Bubbles({
   messages,
   today,
   partner,
+  chat,
   onPick,
 }: {
   messages: Message[];
   today: string;
   partner: string;
+  chat: string;
   onPick?: (message: Message) => void;
 }) {
   return messages.map((message, index) => {
@@ -100,6 +171,7 @@ export function Bubbles({
           <Bubble
             message={message}
             partner={partner}
+            chat={chat}
             onPick={onPick && (() => onPick(message))}
           />
         </li>

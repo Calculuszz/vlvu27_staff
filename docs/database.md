@@ -32,6 +32,7 @@ erDiagram
   staff ||--o{ pair_members : "is in"
   pairs ||--|{ pair_members : "has two"
   pair_members ||--o{ messages : sends
+  clips |o--o{ messages : "is sent in"
   pair_members ||--o{ letters : sends
   pair_members ||--o{ mission_confirmations : confirms
   missions ||--o{ mission_confirmations : "is confirmed in"
@@ -75,8 +76,17 @@ erDiagram
     uuid id PK
     uuid pair_id FK
     uuid sender_id FK
-    text body
+    text body "may be empty with a clip"
+    uuid clip_id FK
     timestamptz sent_at
+  }
+  clips {
+    uuid id PK
+    text video_id UK "the number at TikTok"
+    text caption
+    integer position
+    boolean hidden
+    timestamptz failed_at "when Staff could not open it"
   }
   letters {
     uuid id PK
@@ -153,6 +163,7 @@ erDiagram
 | `mission_confirmations`                 | [VLV-116](https://linear.app/vlvu2027/issue/VLV-116)                                                       |
 | `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
 | `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
+| `clips`, `clip_id` in `messages`        | [VLV-143](https://linear.app/vlvu2027/issue/VLV-143), [VLV-145](https://linear.app/vlvu2027/issue/VLV-145) |
 | `exports`                               | [VLV-131](https://linear.app/vlvu2027/issue/VLV-131)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
 | `partner_fields`                        | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
@@ -165,6 +176,7 @@ erDiagram
 - Once someone has confirmed a mission, its kind and week are locked and it cannot be hidden. [VLV-116](https://linear.app/vlvu2027/issue/VLV-116) has to replace `private.mission_is_confirmed()`, which says no until then.
 - Scores are not stored. `private.pair_score()` counts them from `mission_confirmations`, and only the published ranking is kept.
 - A message or a letter is hidden when its report says so. The row itself does not change.
+- A clip that was sent in a chat stays in its row when it is hidden, but `list_messages` leaves out its caption, and nobody can send it again. The video of a clip never changes, so a chat cannot turn into another clip later.
 - Admins reach reported messages and letters only through `private.reports_for_me()`, so the list, the count and the decisions cover both. For a letter, `open_report_sender()` adds the name it was signed with when that is not the alias.
 - `messages` needs no read policy. A new message sends an empty signal, and the page then calls `list_messages` ([VLV-110](https://linear.app/vlvu2027/issue/VLV-110)). Only `realtime.messages` gets a policy. A report sends no signal, because the partner would get it too.
 
