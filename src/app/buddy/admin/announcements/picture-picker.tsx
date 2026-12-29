@@ -11,18 +11,22 @@ import { redrawPicture } from "@/lib/thanks/picture";
 export function PicturePicker({
   picture,
   disabled,
+  uploading,
+  onUploading,
   onChange,
 }: {
   picture: string | null;
   disabled: boolean;
+  uploading: boolean;
+  /** Nothing may be saved meanwhile, or the picture would miss it. */
+  onUploading: (uploading: boolean) => void;
   onChange: (picture: string | null) => void;
 }) {
-  const [uploading, setUploading] = useState(false);
   const [problem, setProblem] = useState<string>();
 
   async function upload(file: File) {
     setProblem(undefined);
-    setUploading(true);
+    onUploading(true);
     try {
       const bytes = atob(await redrawPicture(file));
       const name = `${crypto.randomUUID()}.jpg`;
@@ -38,7 +42,7 @@ export function PicturePicker({
     } catch {
       setProblem("เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG");
     }
-    setUploading(false);
+    onUploading(false);
   }
 
   return (

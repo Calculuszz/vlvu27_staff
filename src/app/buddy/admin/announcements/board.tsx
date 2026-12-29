@@ -149,6 +149,9 @@ export function AnnouncementsBoard({
   const [kept, setKept] = useState(false);
   const [cancelling, setCancelling] = useState<AdminAnnouncement>();
   const [busy, startWork] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  /** The picture belongs to what is in the form, so that has to stay there. */
+  const locked = busy || uploading;
   const form = useRef<HTMLFormElement>(null);
 
   const stored = items.find(({ id }) => id === draft.id);
@@ -244,6 +247,7 @@ export function AnnouncementsBoard({
 
   function submit(submitted: React.SubmitEvent<HTMLFormElement>) {
     submitted.preventDefault();
+    if (locked) return;
     const now = new Date();
     const wrong = Object.keys(problemsOf(draft, now, live));
     if (wrong.length === 0) {
@@ -272,7 +276,7 @@ export function AnnouncementsBoard({
               {!live && (
                 <button
                   type="button"
-                  disabled={busy || empty}
+                  disabled={locked || empty}
                   className={plainButton}
                   onClick={() =>
                     save(false, "บันทึกร่างแล้ว Staff ยังไม่เห็น", () =>
@@ -283,12 +287,16 @@ export function AnnouncementsBoard({
                   บันทึกร่าง
                 </button>
               )}
-              <button type="submit" disabled={busy} className={mainButton}>
+              <button type="submit" disabled={locked} className={mainButton}>
                 {live ? "ลงฉบับที่แก้" : "ลงประกาศ"}
               </button>
             </div>
             <div role="status" className="font-bold empty:hidden">
-              {busy ? "กำลังบันทึก…" : notice}
+              {busy
+                ? "กำลังบันทึก…"
+                : uploading
+                  ? "รอรูปอัปโหลดเสร็จก่อน แล้วค่อยบันทึกหรือลงประกาศ"
+                  : notice}
             </div>
           </div>
         </div>
@@ -336,7 +344,7 @@ export function AnnouncementsBoard({
                 <p>{live ? "กำลังแก้ประกาศที่ลงแล้ว" : "กำลังแก้ร่าง"}</p>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={locked}
                   className={quietButton}
                   onClick={() => open(blank)}
                 >
@@ -344,7 +352,7 @@ export function AnnouncementsBoard({
                 </button>
               </div>
             )}
-            <fieldset disabled={busy || Boolean(live)}>
+            <fieldset disabled={locked || Boolean(live)}>
               <legend className="leading-6 font-bold">ประเภท</legend>
               <div className="grid gap-x-3 sm:grid-cols-2">
                 {kinds.map(({ id, name, note }) => (
@@ -454,6 +462,8 @@ export function AnnouncementsBoard({
                 <PicturePicker
                   picture={draft.picture}
                   disabled={busy}
+                  uploading={uploading}
+                  onUploading={setUploading}
                   onChange={(picture) => change({ picture })}
                 />
               </div>
@@ -471,7 +481,7 @@ export function AnnouncementsBoard({
                 <Item
                   key={item.id}
                   item={item}
-                  busy={busy}
+                  busy={locked}
                   onEdit={() => open(draftOf(item))}
                   onCancel={() => {
                     setProblem(undefined);

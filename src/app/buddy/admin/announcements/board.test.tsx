@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AdminAnnouncement } from "@/lib/announcements/schema";
+import { createClient } from "@/lib/supabase/client";
 import {
   cancelAnnouncement,
   deleteAnnouncement,
@@ -14,6 +21,9 @@ vi.mock("./actions", () => ({
   deleteAnnouncement: vi.fn(),
 }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/thanks/picture", () => ({
+  redrawPicture: () => Promise.resolve(""),
+}));
 
 const live: AdminAnnouncement = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -136,6 +146,39 @@ test("news has no day, time or place", async () => {
       true,
     ),
   );
+});
+
+test("nothing is published or left before the picture has arrived", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://localhost");
+  let arrive: (answer: { error: null }) => void = () => {};
+  const upload = vi.fn(
+    () => new Promise<{ error: null }>((resolve) => (arrive = resolve)),
+  );
+  vi.mocked(createClient).mockReturnValue({
+    storage: { from: () => ({ upload }) },
+  } as unknown as ReturnType<typeof createClient>);
+  show(draft);
+  fill();
+  fireEvent.change(screen.getByLabelText("เลือกรูปกิจกรรม"), {
+    target: { files: [new File(["x"], "a.png", { type: "image/png" })] },
+  });
+  await waitFor(() => expect(upload).toHaveBeenCalled());
+  for (const name of ["ลงประกาศ", "บันทึกร่าง", "แก้ไข", "ลบร่าง"]) {
+    expect(screen.getByRole("button", { name })).toBeDisabled();
+  }
+  expect(screen.getByText(/รอรูปอัปโหลดเสร็จก่อน/)).toBeInTheDocument();
+  fireEvent.submit(document.querySelector("form")!);
+  expect(saveAnnouncement).not.toHaveBeenCalled();
+
+  await act(async () => arrive({ error: null }));
+  press("ลงประกาศ");
+  expect(await screen.findByText(/ลงประกาศแล้ว/)).toBeInTheDocument();
+  expect(saveAnnouncement).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ picture: expect.stringMatching(/\.jpg$/) }),
+    true,
+  );
+  // The next one starts without it.
+  expect(screen.getByLabelText("เลือกรูปกิจกรรม")).toBeInTheDocument();
 });
 
 test("warns that Staff see the old time crossed out", () => {
