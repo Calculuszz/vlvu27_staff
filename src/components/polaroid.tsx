@@ -8,6 +8,21 @@ const sizes = {
     photo: "top-[4.1px] left-[4.5px] h-14 w-[53px] pt-3.5 text-2xl leading-9",
     caption: "",
   },
+  /** The visitor and the partner, on the home of Buddy–Budder. */
+  mine: {
+    width: 92,
+    paper: "h-[111.9px] w-[92px]",
+    photo:
+      "top-[6.1px] left-[6.8px] h-[82.8px] w-[78.5px] pt-[9.7px] text-[27px] leading-[40.5px]",
+    caption: "inset-x-[5px] top-[92px] text-[8.6px] leading-[13.5px]",
+  },
+  mate: {
+    width: 104,
+    paper: "h-[126.5px] w-[104px]",
+    photo:
+      "top-[6.9px] left-[7.6px] h-[93.6px] w-[88.7px] pt-[12.9px] text-[31px] leading-[46.5px]",
+    caption: "inset-x-[5.5px] top-[104px] text-[9.7px] leading-[15.3px]",
+  },
   medium: {
     width: 78,
     paper: "h-[94.6px] w-[78px]",
@@ -81,6 +96,8 @@ const tones = {
   lilac: "bg-ci-lilac",
   sun: "bg-ci-sun",
   teal: "bg-ci-teal",
+  /** While it is loading. */
+  blank: "bg-[#e9e3d5]",
 };
 
 /** A photo of the letter a name starts with, or of a picture. */

@@ -3,10 +3,10 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { OfflineStrip } from "@/components/offline-strip";
+import { Part } from "@/components/part";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { arrow, Paper } from "@/components/ui";
-import { logger } from "@/lib/logger";
 import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
@@ -18,23 +18,6 @@ import { MoodCheckPrompt } from "./care/mood-check/prompt";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
-
-/** The way into both systems must stay when one of the other parts fails. */
-async function Part({
-  load,
-  failed = null,
-}: {
-  load: () => Promise<React.ReactNode>;
-  failed?: React.ReactNode;
-}) {
-  try {
-    return await load();
-  } catch (error) {
-    unstable_rethrow(error);
-    logger.error("a part of the overview could not load");
-    return failed;
-  }
-}
 
 /** Nothing here waits for this, because the page itself shows nothing private. */
 async function OnlyStaff() {
@@ -215,9 +198,8 @@ export default function Home() {
               วันนี้เข้าอะไรดี
             </h2>
             <div className="-mx-2 mt-[15.5px] flex flex-col gap-[10.5px]">
-              {/* To the home of Buddy–Budder once that is built. */}
               <SystemCard
-                href="/buddy/messages"
+                href="/buddy"
                 name="Buddy–Budder"
                 about="คุยและทำภารกิจกับคู่"
                 tag={<Tag className="surface-slip-lilac">แชทกับคู่เปิดแล้ว</Tag>}

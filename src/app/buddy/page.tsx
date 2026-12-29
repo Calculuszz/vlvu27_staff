@@ -1,16 +1,252 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
+import { Part } from "@/components/part";
+import { Bar, SlowNotice } from "@/components/state-screen";
+import { BuddyPage } from "@/components/ui";
+import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { logger } from "@/lib/logger";
+import { starterOf } from "@/lib/messages/starters";
+import { getNextMission, listMyMissions } from "@/lib/missions/data";
+import { missionsHref } from "@/lib/missions/mine";
+import { listPartners } from "@/lib/partner/data";
+import type { PartnerProfile } from "@/lib/partner/schema";
+import { dayName, shortDay, today } from "@/lib/support/days";
+import { LatestAnnouncement } from "../news/latest";
 import { ReportReminder } from "./admin/reports/reminder";
-import { SoonPage } from "./soon";
+import { MenuRow } from "./menu-row";
+import { Confirmed, MissionPaper } from "./mission-paper";
+import { PairCard } from "./pair-card";
+import { NoPartner, NotJoined, PairOver } from "./partner/waiting";
+import { buddyTabs } from "./tabs";
+import { Tapes } from "./tapes";
+import { ToOther } from "./to-other";
 
-export const metadata: Metadata = { title: "หน้าแรก | Vid Luv Vid U" };
+export const metadata: Metadata = { title: "Buddy–Budder | Vid Luv Vid U" };
 
-export default function BuddyHomePage() {
+const name = "Buddy–Budder";
+const title = <h1 className="truncate font-head font-normal">{name}</h1>;
+const unknown = "ตอนนี้โหลดไม่ได้";
+
+const Reminder = () => (
+  <Suspense>
+    <Part load={ReportReminder} />
+  </Suspense>
+);
+
+const loadingMission = (
+  <MissionPaper
+    cassette={{ title: "", me: true, partner: true }}
+    label="ภารกิจสัปดาห์นี้"
+    title={<Bar className="mx-auto h-[26px] w-[220px] translate-y-[5px]" />}
+    button={{ href: "/buddy/missions", label: "ไปที่ภารกิจ" }}
+  >
+    <Confirmed who="me">
+      <Bar className="h-4 w-[78px]" />
+    </Confirmed>
+    <Confirmed who="partner">
+      <Bar className="h-4 w-[70px]" />
+    </Confirmed>
+  </MissionPaper>
+);
+
+const noMissionKnown = (
+  <MissionPaper
+    cassette={{ title: "" }}
+    label="ภารกิจสัปดาห์นี้"
+    title={unknown}
+    button={{ href: "/buddy/missions", label: "ไปที่ภารกิจ" }}
+  >
+    <p className="w-full text-center">ลองเปิดหน้านี้ใหม่อีกครั้ง</p>
+  </MissionPaper>
+);
+
+async function Mission({ chat }: { chat: string }) {
+  const open = (await listMyMissions(chat)).filter((one) => one.open);
+  const mission = open.find(({ kind }) => kind === "weekly") ?? open[0];
+  if (!mission) {
+    const next = await getNextMission();
+    return (
+      <MissionPaper
+        cassette={{ title: next ? `สัปดาห์ที่ ${next.weekNo}` : "เร็ว ๆ นี้" }}
+        label="ตอนนี้ยังไม่ต้องทำอะไร"
+        title={
+          next
+            ? `ภารกิจใหม่มาวัน${dayName(next.startsOn).split(" ")[0]}`
+            : "ยังไม่มีภารกิจใหม่"
+        }
+        button={{
+          href: `/buddy/messages?chat=${chat}`,
+          label: "ไปคุยกับคู่ก่อน",
+        }}
+      >
+        <p className="w-full text-center">
+          {next
+            ? `สัปดาห์ที่ ${next.weekNo} เปิด ${shortDay(next.startsOn)}`
+            : "มีเมื่อไรจะขึ้นตรงนี้"}
+        </p>
+      </MissionPaper>
+    );
+  }
+  const special = mission.kind === "special";
+  const status = (confirmed: boolean) => (confirmed ? "ยืนยันแล้ว" : "ยังไม่ยืนยัน");
   return (
-    <SoonPage page="/buddy" name="หน้าแรก">
+    <MissionPaper
+      cassette={{
+        title: special ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${mission.weekNo}`,
+        me: mission.byMe,
+        partner: mission.byPartner,
+      }}
+      label={`${special ? "ภารกิจพิเศษ" : "ภารกิจสัปดาห์นี้"} ${
+        mission.done ? "สำเร็จแล้ว" : `ถึง ${shortDay(mission.endsOn)}`
+      }`}
+      title={mission.title}
+      button={{
+        href: missionsHref({ chat, mission: mission.id }),
+        label: "ไปที่ภารกิจ",
+      }}
+    >
+      <Confirmed who="me" confirmed={mission.byMe}>
+        {status(mission.byMe)}
+      </Confirmed>
+      <Confirmed who="partner" confirmed={mission.byPartner}>
+        {status(mission.byPartner)}
+      </Confirmed>
+    </MissionPaper>
+  );
+}
+
+const LettersRow = () => (
+  <MenuRow href="/buddy/messages/letters" picture="envelope" title="จดหมายลับ">
+    เขียนและเปิดอ่านจดหมาย
+  </MenuRow>
+);
+
+const RankRow = () => (
+  <MenuRow href="/buddy/leaderboard" picture="star" title="อันดับ">
+    ดูคะแนนของคู่คุณ
+  </MenuRow>
+);
+
+function Menu({ chat, starter }: { chat?: string; starter?: string }) {
+  return (
+    <nav
+      aria-label="ทำอะไรกับคู่ได้บ้าง"
+      className="-mx-2 mt-[11.7px] flex flex-col *:not-first:-mt-0.5"
+    >
+      <LettersRow />
+      <MenuRow
+        href={`/buddy/messages${chat ? (`?chat=${chat}` as const) : ""}`}
+        picture="plane"
+        title="แชทกับคู่"
+      >
+        {starter && `ชวนคุย: ${starter}`}
+      </MenuRow>
+      <RankRow />
+    </nav>
+  );
+}
+
+const Latest = () => LatestAnnouncement({ pager: false });
+
+const TapesOf = async ({ chat }: { chat: string }) => (
+  <Tapes missions={await listMyMissions(chat)} next={await getNextMission()} />
+);
+
+const loading = (
+  <BuddyPage title={title} tabs={buddyTabs}>
+    <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
+    {loadingMission}
+    <SlowNotice />
+    <Menu />
+  </BuddyPage>
+);
+
+/** Empty when they could not be loaded, which is not the same as nobody. */
+async function partnersIfKnown() {
+  try {
+    return await listPartners();
+  } catch (error) {
+    unstable_rethrow(error);
+    logger.error("the partners could not load");
+    return undefined;
+  }
+}
+
+/** What the page says while there is nobody to do anything with. */
+async function Waiting({
+  alias,
+  partner,
+}: {
+  alias: string;
+  partner?: PartnerProfile;
+}) {
+  const me = { alias, photo: (await getMyBuddyProfile())?.photo };
+  if (!partner) return <NoPartner me={me} />;
+  if (partner.state === "left")
+    return <PairOver me={me} chat={partner.pair_id} />;
+  return <NotJoined me={me} />;
+}
+
+export async function Home({
+  searchParams,
+}: Pick<PageProps<"/buddy">, "searchParams">) {
+  // The role of the visitor in the pair, as on the page about the partner.
+  const { as } = await searchParams;
+  const alias = await requireAlias("/buddy");
+  const partners = await partnersIfKnown();
+  const partner =
+    partners?.find(({ my_role }) => my_role === as) ??
+    partners?.find(({ state }) => state === "ready") ??
+    partners?.[0];
+  const other = partners?.find((one) => one !== partner);
+  const action = other && <ToOther page="/buddy" other={other} />;
+
+  if (partners && partner?.state !== "ready") {
+    return (
+      <BuddyPage
+        // The paper has the heading of this page.
+        title={<span className="font-head font-normal">{name}</span>}
+        action={action}
+      >
+        <Reminder />
+        <Waiting alias={alias} partner={partner} />
+      </BuddyPage>
+    );
+  }
+  const chat = partner?.pair_id;
+  return (
+    <BuddyPage title={title} action={action} tabs={buddyTabs}>
+      <PairCard
+        alias={alias}
+        partner={partner}
+        several={Boolean(other)}
+        name={partner ? undefined : unknown}
+      />
+      <Reminder />
+      {chat ? (
+        <Suspense fallback={loadingMission}>
+          <Part load={() => Mission({ chat })} failed={noMissionKnown} />
+        </Suspense>
+      ) : (
+        noMissionKnown
+      )}
+      <Menu chat={chat} starter={starterOf(today())} />
+      {/* Together, and at the end, so that nothing moves when they appear. */}
       <Suspense>
-        <ReportReminder />
+        <section aria-label="ประกาศ" className="-mx-2 -mt-0.5">
+          <Part load={Latest} />
+        </section>
+        {chat && <Part load={() => TapesOf({ chat })} />}
       </Suspense>
-    </SoonPage>
+    </BuddyPage>
+  );
+}
+
+export default function BuddyHomePage({ searchParams }: PageProps<"/buddy">) {
+  return (
+    <Suspense fallback={loading}>
+      <Home searchParams={searchParams} />
+    </Suspense>
   );
 }

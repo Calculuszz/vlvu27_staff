@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Polaroid } from "@/components/polaroid";
 import { scenePaper } from "@/components/scene";
-import { arrow, mainButton, plainButton, quietButton } from "@/components/ui";
+import { mainButton, plainButton, quietButton } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
 import { initial } from "@/lib/staff/initial";
+import { MenuRow } from "../menu-row";
 
 type Me = { alias: string; photo?: string | null };
 
@@ -129,27 +130,15 @@ export function NotJoined({ me }: { me: Me }) {
         </p>
       </div>
       <div className="mt-auto pt-8 pb-2">
-        <Link
-          href="/buddy/messages/letters"
-          className="-mx-3.5 flex min-h-[116px] items-center gap-3.5 pt-[19px] pr-[21px] pb-[21px] pl-[19px] surface-paper"
-        >
-          <span className="grid h-[72px] w-[78px] shrink-0 place-items-center">
-            <Image
-              src="/envelope.png"
-              alt=""
-              width={78}
-              height={55}
-              className="h-auto -rotate-6"
-            />
-          </span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-xl leading-[30px]">เขียนจดหมายทิ้งไว้</b>
-            <span className="block text-[15px] leading-[23px]">
-              เป็นซองแรกที่คู่จะได้เปิด
-            </span>
-          </span>
-          {arrow}
-        </Link>
+        <div className="-mx-3.5">
+          <MenuRow
+            href="/buddy/messages/letters"
+            picture="envelope"
+            title="เขียนจดหมายทิ้งไว้"
+          >
+            เป็นซองแรกที่คู่จะได้เปิด
+          </MenuRow>
+        </div>
       </div>
     </>
   );
