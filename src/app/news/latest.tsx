@@ -55,6 +55,7 @@ const nextEvent = (all: Announcement[]) => all.find((one) => one.upcoming);
 /**
  * The latest announcement, for the front page of a system. Next to the pager it
  * leaves out the event that is already there, unless there is nothing else.
+ * Without the pager, nothing shows while there is no announcement.
  */
 export async function LatestAnnouncement({ pager }: { pager: boolean }) {
   const all = await getAnnouncements();
@@ -64,7 +65,7 @@ export async function LatestAnnouncement({ pager }: { pager: boolean }) {
       .filter((one) => one !== shown)
       .toSorted((a, b) => Date.parse(b.news_at) - Date.parse(a.news_at))[0] ??
     shown;
-  if (!latest) return <LatestCard title="ยังไม่มีประกาศ" />;
+  if (!latest) return pager ? <LatestCard title="ยังไม่มีประกาศ" /> : null;
   return (
     <LatestCard
       href="/news"

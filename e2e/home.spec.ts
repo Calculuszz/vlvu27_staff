@@ -134,7 +134,7 @@ test.describe("with a pair", () => {
     "/buddy/messages/letters/kept",
     "/buddy/missions",
     "/buddy/missions?mission=20000000-0000-4000-8000-000000000003",
-    "/buddy",
+    "/buddy/leaderboard",
   ]) {
     test(`${path} fits and has no accessibility violations`, async ({
       page,
@@ -235,6 +235,10 @@ test.describe("with a pair", () => {
 });
 
 for (const { user, path, heading } of [
+  { user: "paired", path: "/buddy", heading: "A mission for this week" },
+  { user: "paired", path: "/buddy?as=buddy", heading: /ยังไม่มา/ },
+  { user: "left", path: "/buddy", heading: "กำลังหาคู่ใหม่ให้คุณ" },
+  { user: "alone", path: "/buddy", heading: "ยังไม่มีคู่ของคุณ" },
   { user: "paired", path: "/buddy/partner", heading: /^A+$/ },
   { user: "paired", path: "/buddy/partner?as=buddy", heading: /ยังไม่มา/ },
   { user: "left", path: "/buddy/partner", heading: "กำลังหาคู่ใหม่ให้คุณ" },

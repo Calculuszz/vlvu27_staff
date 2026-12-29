@@ -3,6 +3,7 @@ import { MAX_MESSAGE } from "./schema";
 import {
   firstStarters,
   otherStarters,
+  starterOf,
   starters,
   withStarter,
 } from "./starters";
@@ -20,6 +21,11 @@ test("no question asks who someone is", () => {
 test.each([0, 0.5, 0.999])("the next three are all different (%s)", (n) => {
   const next = otherStarters(firstStarters, () => n);
   expect(new Set([...firstStarters, ...next]).size).toBe(6);
+});
+
+test("each day has one question, and the next day another", () => {
+  expect(starters).toContain(starterOf("2027-01-11"));
+  expect(starterOf("2027-01-12")).not.toBe(starterOf("2027-01-11"));
 });
 
 test("a question never replaces what someone wrote", () => {

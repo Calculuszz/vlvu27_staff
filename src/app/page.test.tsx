@@ -32,10 +32,10 @@ test("the logo, the profile and both systems are there while loading", () => {
   expect(screen.queryByText("ยังไม่มีนัดใหม่")).toBeNull();
 });
 
-test("Buddy–Budder leads to the chat", () => {
+test("Buddy–Budder leads to its home", () => {
   render(<Home />);
   expect(screen.getByRole("link", { name: /Buddy–Budder/ })).toHaveAttribute(
     "href",
-    "/buddy/messages",
+    "/buddy",
   );
 });

@@ -1,31 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
 import { listPartners } from "@/lib/partner/data";
-import type { PartnerProfile } from "@/lib/partner/schema";
+import { ToOther } from "../to-other";
 import { Profile } from "./profile";
 import { NoPartner, NotJoined, PairOver } from "./waiting";
 
 export const metadata: Metadata = { title: "โปรไฟล์คู่ | Vid Luv Vid U" };
 
 const back = { href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" };
-
-/** Everyone has a buddy and a budder, so there is a way to the other one. */
-function ToOther({ my_role }: PartnerProfile) {
-  return (
-    <Link
-      href={`/buddy/partner?as=${my_role}`}
-      className="flex min-h-11 shrink-0 items-center gap-1 px-2 leading-6 font-bold"
-    >
-      ดู {my_role === "buddy" ? "Budder" : "Buddy"}
-      <Image src="/icons/caret-right.svg" alt="" width={18} height={18} />
-    </Link>
-  );
-}
 
 async function Partner({
   searchParams,
@@ -36,7 +21,7 @@ async function Partner({
   const partners = await listPartners();
   const partner = partners.find(({ my_role }) => my_role === as) ?? partners[0];
   const other = partners.find((one) => one !== partner);
-  const action = other && <ToOther {...other} />;
+  const action = other && <ToOther page="/buddy/partner" other={other} />;
 
   if (partner?.state === "ready") {
     return (
@@ -57,7 +42,7 @@ async function Partner({
       ) : partner.state === "left" ? (
         <PairOver me={me} chat={partner.pair_id} />
       ) : (
-        <NotJoined me={me} />
+        <NotJoined me={me} chat={partner.pair_id} />
       )}
     </BuddyPage>
   );

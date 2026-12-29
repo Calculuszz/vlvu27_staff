@@ -11,16 +11,19 @@ const reels = {
  * confirmed.
  */
 export function Cassette({
-  title,
+  title = "",
   me = false,
   partner = false,
   playing = false,
+  big = false,
 }: {
-  title: string;
+  title?: string;
   me?: boolean;
   partner?: boolean;
   /** Turns the reels for a moment. */
   playing?: boolean;
+  /** Writes the title larger, for a cassette that is small itself. */
+  big?: boolean;
 }) {
   const confirmed = { me, partner };
   return (
@@ -31,7 +34,7 @@ export function Cassette({
         width={760}
         height={487}
         loading="eager"
-        className="h-auto w-full drop-shadow-[0_5px_4px_#3a223059]"
+        className="h-auto w-full drop-shadow-[0_1.31cqw_1.05cqw_#3a223059]"
       />
       {(["me", "partner"] as const).map(
         (who) =>
@@ -48,7 +51,9 @@ export function Cassette({
           ),
       )}
       {/* Sized by the cassette, so the writing stays on its line. */}
-      <p className="absolute top-[21.7%] left-[10.3%] w-[77%] -rotate-[0.9deg] truncate font-hand text-[4.6cqw] leading-[6.9cqw]">
+      <p
+        className={`absolute top-[21.7%] left-[10.3%] w-[77%] -rotate-[0.9deg] truncate font-hand ${big ? "text-[6.3cqw] leading-[9.46cqw]" : "text-[4.6cqw] leading-[6.9cqw]"}`}
+      >
         {title}
       </p>
     </div>

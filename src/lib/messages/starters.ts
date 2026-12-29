@@ -35,6 +35,10 @@ const SHOWN = 3;
 
 export const firstStarters = starters.slice(0, SHOWN);
 
+/** The same one for everyone, all day. Takes a day such as "2027-01-11". */
+export const starterOf = (day: string) =>
+  starters[(Date.parse(day) / 86_400_000) % starters.length]!;
+
 /** Three others, none of which is there now. */
 export function otherStarters(shown: string[], random = Math.random) {
   const left = starters.filter((starter) => !shown.includes(starter));
