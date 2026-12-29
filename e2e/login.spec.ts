@@ -31,6 +31,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/buddy/admin/announcements",
     "/buddy/admin/pairs",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
     "/news",
   ]) {
     await page.goto(path);
@@ -70,6 +71,7 @@ test("Staff without a role see no admin page", async ({ page, context }) => {
     "/admin/roles",
     "/buddy/admin/announcements",
     "/buddy/admin/staff",
+    "/buddy/admin/missions",
     "/care/admin/surveys",
   ]) {
     await page.goto(path);

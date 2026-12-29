@@ -10,6 +10,7 @@ const news = (n: number) => `/news/00000000-0000-4000-8000-00000000000${n}`;
 const pages = [
   { path: "/", heading: "สวัสดี" },
   { path: "/profile", heading: "Test" },
+  { path: "/profile/foods", heading: "ใส่แล้ว" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
   { path: "/news", heading: "ประกาศ" },
   { path: news(1), heading: "ประชุมสามัญ" },
@@ -61,6 +62,7 @@ test("no page scrolls sideways", async ({ page }) => {
       "/",
       "/profile",
       "/profile/data",
+      "/profile/foods",
       "/news",
       news(1),
       news(2),

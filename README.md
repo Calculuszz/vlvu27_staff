@@ -140,11 +140,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                         |
-| ------------------- | ---------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, announcements and the Staff list |
-| Mental Health Admin | `/care/admin`                                                    |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list   |
+| Role                | Can open                                                                       |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions, announcements and the Staff list |
+| Mental Health Admin | `/care/admin`                                                                  |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                 |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -169,6 +169,8 @@ Admins import the list from HR at `/buddy/admin/staff`, as `.xlsx` or `.csv` (UT
 | ฝ่าย              | No                        | Has to be in `private.departments`                                    |
 | คณะ, ภาควิชา, ชั้นปี | No                        |                                                                       |
 | ของที่ชอบกิน        | No                        | Up to five with commas between them, or in columns that end in 1 to 5 |
+
+Staff can also write their favorite foods themselves, at `/profile/foods`. A file that has them replaces what someone wrote, so leave that column out unless HR asked for them.
 
 Nothing is saved before the admin has seen what will change. A blank cell keeps what is there, and someone who is missing from the file stays on the list. Turn people off one at a time: they are out at once, and nothing they wrote is lost.
 
