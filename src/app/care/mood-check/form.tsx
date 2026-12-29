@@ -28,6 +28,7 @@ import type { Question } from "@/lib/surveys/schema";
 import { PrivacyNotice } from "../privacy";
 import { submitMoodCheck } from "./actions";
 import { Done } from "./done";
+import { MoodCheckTimer } from "./timer";
 
 type AnswerProps<Q extends Question = Question> = {
   question: Q;
@@ -284,13 +285,13 @@ export function MoodCheckForm({
     <form
       noValidate
       onSubmit={submit}
-      className={`flex flex-1 flex-col ${sheet ? "gap-5" : "gap-8"}`}
+      className={`relative flex flex-1 flex-col ${sheet ? "gap-5" : "gap-8"}`}
     >
       <div>
-        <p className="text-sm leading-[22px] text-ink-muted">
+        <MoodCheckTimer>
           {sheet && "Mood Check "}ข้อ {step + 1} จาก {questions.length}
           {!question.required && " (ข้ามได้)"}
-        </p>
+        </MoodCheckTimer>
         <Heading
           ref={heading}
           id={labelId}
