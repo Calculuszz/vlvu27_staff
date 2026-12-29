@@ -12,6 +12,7 @@ import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
 import { DeletionReminder } from "./admin/deletion/reminder";
+import { ReportReminder } from "./buddy/admin/reports/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
 
@@ -191,6 +192,9 @@ export default function Home() {
 
             <Suspense fallback={<SlowNotice />}>
               <Part load={SupportReminder} />
+            </Suspense>
+            <Suspense>
+              <Part load={ReportReminder} />
             </Suspense>
             <Suspense>
               <Part load={DeletionReminder} />

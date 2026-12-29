@@ -184,9 +184,17 @@ Everyone can be the buddy in one pair and the budder in another. The members of 
 
 Staff write to their buddy and their budder at `/buddy/messages`. They see each other's alias and never a real name or a Staff ID. After a pair ends, both can still read the chat, but nobody can write in it.
 
-Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported once the page for that exists (VLV-128). The person who wrote a reported message is not told.
+Only the two of them can read a chat. Buddy–Budder admins see how many messages a pair has, and the messages that were reported. The person who wrote a reported message is not told.
 
 A new message sends an empty signal through Supabase Realtime, and the browser then asks the database for the messages. When Realtime does not work, the browser asks every five seconds. What someone is writing, and messages that could not be sent, stay in that browser tab until they are sent or the person signs out.
+
+## Reported Messages
+
+Buddy–Budder admins decide about reported messages at `/buddy/admin/reports`. They read the message, the reason and what the reporter added, but nothing around it. Hiding a message takes it away from both people, and clearing it gives it back to the one who reported it. Both can be changed later, and the database keeps who made the last decision.
+
+The list does not say who sent a message. An admin can ask for the alias, never the real name, and the database records who asked in `private.report_views`. Admins do not see reports about messages they sent themselves, so there should be at least two Buddy–Budder admins.
+
+Admins see a notice on the home page while something waits. Nothing is sent by email, and nothing is passed on to HR by the app.
 
 ## Who Answers Requests to HR
 
