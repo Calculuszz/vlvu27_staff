@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(54);
+select plan(55);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -123,6 +123,15 @@ select is(
 select is(
   pg_temp.statuses('[{"student_id":"6500000003","email":"other@example.test"},{"student_id":"6500000002","email":"mine@example.test"}]'),
   'same same', 'but not of someone who has'
+);
+reset role;
+insert into private.staff_roles values (pg_temp.id_of('6500000012'), 'care_admin');
+set local role authenticated;
+select results_eq(
+  $$ select student_id, email from public.preview_staff_import('[{"student_id":"6500000012","email":"ben@example.test"},
+    {"email":"cat@example.test","student_id":"6500000017"}]') $$,
+  $$ values ('6500000012', null), ('6500000017', 'cat@example.test') $$,
+  'or has a role, and the preview says what each of them ends up with'
 );
 select pg_temp.import('[{"email":"cat@example.test","student_id":"6500000017"}]');
 select is(pg_temp.person('cat@example.test'), '6500000017 | cat@example.test | Cat | - | - | t | f', 'and a student ID in the same way');

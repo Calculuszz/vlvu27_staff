@@ -42,6 +42,10 @@ const people = [
   person(2, { signed_in: false, department: "HR" }),
   person(3, { active: false }),
 ];
+const login = (n: number, email: string | null = null) => ({
+  student_id: `680000000${n}`,
+  email,
+});
 const edit = (n: number) =>
   fireEvent.click(screen.getByRole("button", { name: `แก้ข้อมูล Person ${n}` }));
 const choose = (text: string) =>
@@ -123,9 +127,9 @@ test("turns someone off after asking, and on at once", async () => {
 
 test("shows what a file would do before importing the good rows", async () => {
   vi.mocked(previewImport).mockResolvedValue([
-    { staff_id: "id-1", status: "changed" },
-    { staff_id: null, status: "new" },
-    { staff_id: "id-3", status: "clash" },
+    { staff_id: "id-1", status: "changed", ...login(1) },
+    { staff_id: null, status: "new", ...login(9) },
+    { staff_id: "id-3", status: "clash", ...login(3) },
   ]);
   vi.mocked(importStaff).mockResolvedValue({ added: 1, changed: 1 });
   choose(
@@ -146,6 +150,19 @@ test("shows what a file would do before importing the good rows", async () => {
   fireEvent.click(screen.getByRole("button", { name: "นำเข้า 2 คนที่ถูก" }));
   expect(vi.mocked(importStaff).mock.calls[0]![0]).toHaveLength(2);
   expect(await screen.findByText("นำเข้าแล้ว เพิ่ม 1 คน อัปเดต 1 คน")).toBeVisible();
+});
+
+test("only announces a new email for someone who gets it", async () => {
+  // Neither has signed in, but the first has a role.
+  vi.mocked(previewImport).mockResolvedValue([
+    { staff_id: "id-1", status: "changed", ...login(1) },
+    { staff_id: "id-2", status: "changed", ...login(2, "two@example.test") },
+  ]);
+  choose(
+    "รหัสนิสิต,อีเมล,ฝ่าย\n6800000001,one@example.test,HR\n6800000002,two@example.test,",
+  );
+  expect(await screen.findByText("ฝ่าย Stage เป็น HR")).toBeInTheDocument();
+  expect(screen.getByText("อีเมล ว่าง เป็น two@example.test")).toBeInTheDocument();
 });
 
 test("a file that cannot be read changes nothing", async () => {

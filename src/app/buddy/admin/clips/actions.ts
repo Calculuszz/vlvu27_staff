@@ -34,6 +34,12 @@ export async function setClipHidden(id: string, hidden: boolean) {
   return change("set_clip_hidden", { clip_id: id, hidden });
 }
 
+/** Takes the mark away that Staff could not open it. A hidden clip stays hidden. */
+export async function keepClip(id: string) {
+  if (!z.guid().safeParse(id).success) return failed;
+  return change("clip_works", { clip_id: id });
+}
+
 export async function moveClip(id: string, up: boolean) {
   if (!choice.safeParse({ id, yes: up }).success) return failed;
   return change("move_clip", { clip_id: id, up });
