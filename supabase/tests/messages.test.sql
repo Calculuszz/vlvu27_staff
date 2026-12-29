@@ -85,7 +85,7 @@ select results_eq(
 select is(
   (select string_agg(k, ',' order by k)
    from (select jsonb_object_keys(to_jsonb(m)) k from public.list_messages((select a from pair), null, 1) m) keys),
-  'body,id,is_mine,sent_at,status', 'a message has no user in it'
+  'body,clip_caption,clip_id,id,is_mine,sent_at,status', 'a message has no user in it'
 );
 select is_empty(
   $$ select from public.my_chats() c where to_jsonb(c)::text like any (array['%00000000-0000-0000-0000-%', '%65000000%']) $$,

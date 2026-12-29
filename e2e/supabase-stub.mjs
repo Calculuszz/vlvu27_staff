@@ -60,6 +60,18 @@ const announcements = [
   },
 ];
 
+const clips = [
+  { caption: "ชื่อคลิปจากทีม" },
+  { caption: "a".repeat(100), failed_at: at(0) },
+  { caption: "One that is hidden", hidden: true },
+].map((more, n) => ({
+  id: `20000000-0000-4000-8000-00000000000${n + 1}`,
+  video_id: `700000000000000000${n + 1}`,
+  hidden: false,
+  failed_at: null,
+  ...more,
+}));
+
 const chat = "00000000-0000-4000-8000-000000000001";
 const message = (n, more) => ({
   id: `10000000-0000-4000-8000-00000000000${n}`,
@@ -206,10 +218,20 @@ const answers = {
       state: "ended",
     },
   ],
+  clips: () => clips.filter(({ hidden }) => !hidden),
+  list_clips_admin: () => clips,
+  clip_failed: () => null,
+  send_message: () => null,
   // Newest first, as the database gives them.
   list_messages: () => [
-    message(3, { body: null, status: "hidden" }),
-    message(2, { body: `https://example.com/${"a".repeat(200)}` }),
+    message(5, { body: null, status: "hidden" }),
+    message(4, { body: `https://example.com/${"a".repeat(200)}` }),
+    message(3, {
+      body: "",
+      clip_id: clips[1].id,
+      clip_caption: "a".repeat(100),
+    }),
+    message(2, { body: "Look", is_mine: true, clip_id: clips[2].id }),
     message(1, { is_mine: true }),
   ],
   my_letters: () => letters.map((letter) => ({ ...letter, body: undefined })),

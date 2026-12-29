@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy–Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, the home, pairs, profiles, the chat, the letters, the missions and the leaderboard work.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy–Budder, the home, pairs, profiles, the chat, the letters, the missions, the leaderboard and Vid Love Tok work.
 
 ## Tech Stack
 
@@ -143,11 +143,11 @@ Google does not allow signing in inside the browser of LINE, Instagram and simil
 
 ## The Staff List and Roles
 
-| Role                | Can open                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, who takes part, announcements and the Staff list |
-| Mental Health Admin | `/care/admin`                                                                                                  |
-| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                                 |
+| Role                | Can open                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Buddy–Budder Admin  | `/buddy/admin`, with the pairs, the missions and the ranking, who takes part, announcements, the clips and the Staff list |
+| Mental Health Admin | `/care/admin`                                                                                                             |
+| Main system admin   | `/admin/roles` to give and take back roles, and the Staff list                                                            |
 
 The first main system admin is added in the SQL editor of the Supabase dashboard. Everyone else is added in the app. Never commit a real student ID, name or email.
 
@@ -190,6 +190,14 @@ A mission that both of a pair have confirmed gives 10 points, and 5 more when th
 The ranking does not move by itself. After each regular meeting, a Buddy–Budder admin presses "อัปเดตอันดับ" at `/buddy/admin/missions`, looks at the preview and confirms. Before the first time, Staff see the day of the next event whose name has "ประชุมสามัญ" in it.
 
 Write what the first place wins in `src/lib/leaderboard/prize.ts` once HR has decided.
+
+## Vid Love Tok
+
+Buddy–Budder admins choose TikTok clips for Staff at `/buddy/admin/clips`. They paste the full link of a clip, see it play and give it a name. A short link such as `vt.tiktok.com` does not hold the number of the clip: open it in a browser first and copy the link from there. Only that number is stored, so the link does not say who shared it.
+
+Staff watch the clips one at a time at `/buddy/tok`, in TikTok's own player, and can send one into the chat with their partner. TikTok sees that someone watches, and the page says so. While there is no clip to show, the menu leaves the page out.
+
+When TikTok says that a clip is gone, Staff can go on to the next one, and the clip is marked in the list of the admins. They hide it, or keep it when it still opens. Hiding a clip also takes it out of the chats it was sent to.
 
 ## Announcements
 

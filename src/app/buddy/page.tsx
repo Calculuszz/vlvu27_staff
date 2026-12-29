@@ -5,6 +5,7 @@ import { Part } from "@/components/part";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { listClips } from "@/lib/clips/data";
 import { getLeaderboard } from "@/lib/leaderboard/data";
 import { listLetters } from "@/lib/letters/data";
 import { logger } from "@/lib/logger";
@@ -207,6 +208,22 @@ function Menu({
   );
 }
 
+/** Nothing while there is no clip to watch. */
+async function Tok({ chat }: { chat?: string }) {
+  if ((await listClips()).length === 0) return null;
+  return (
+    <div className="-mx-2 -mt-0.5">
+      <MenuRow
+        href={`/buddy/tok${chat ? (`?chat=${chat}` as const) : ""}`}
+        picture="strip"
+        title={<span className="font-head font-normal">Vid Love Tok</span>}
+      >
+        คลิปที่ทีมเลือกมาให้ดู
+      </MenuRow>
+    </div>
+  );
+}
+
 const Latest = () => LatestAnnouncement({ pager: false });
 
 const TapesOf = async ({ chat }: { chat: string }) => (
@@ -294,10 +311,12 @@ export async function Home({
       <Menu loaded={{ partner, starter: starterOf(today()) }} />
       {/* Together, and at the end, so that nothing moves when they appear. */}
       <Suspense>
-        <section aria-label="ประกาศ" className="-mx-2 -mt-0.5">
+        <Part load={() => Tok({ chat })} />
+        {chat && <Part load={() => TapesOf({ chat })} />}
+        {/* Not in the design, so it comes after everything that is. */}
+        <section aria-label="ประกาศ" className="-mx-2 mt-3">
           <Part load={Latest} />
         </section>
-        {chat && <Part load={() => TapesOf({ chat })} />}
       </Suspense>
     </BuddyPage>
   );

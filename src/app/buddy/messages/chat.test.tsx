@@ -47,6 +47,8 @@ const message = (n: number, more: Partial<Message> = {}): Message => ({
   sent_at: `2026-12-29T04:4${n}:00+00:00`,
   is_mine: false,
   status: "shown",
+  clip_id: null,
+  clip_caption: null,
   ...more,
 });
 
@@ -211,6 +213,26 @@ test("only a received message can be reported, with a reason", async () => {
     "href",
     "/care/support",
   );
+});
+
+test("a clip is a card that leads to it, without a player", () => {
+  const clip_id = "20000000-0000-4000-8000-000000000001";
+  open(chat, [
+    message(1, { body: "", clip_id, clip_caption: "ตลกมาก" }),
+    message(2, { body: "ดูนี่", clip_id, is_mine: true }),
+  ]);
+  expect(screen.getAllByRole("link", { name: /ตลกมาก/ })).toHaveLength(1);
+  expect(screen.getByRole("link", { name: /ตลกมาก/ })).toHaveAttribute(
+    "href",
+    `/buddy/tok?clip=${clip_id}&chat=${chat.id}`,
+  );
+  // Hidden since. What was written next to it stays.
+  expect(screen.getByText("คลิปนี้ดูไม่ได้แล้ว")).toBeInTheDocument();
+  expect(screen.getByText("ดูนี่")).toBeInTheDocument();
+  expect(document.querySelector("iframe")).toBeNull();
+  press("รายงานข้อความ");
+  press("รายงานข้อความ คลิป ตลกมาก");
+  expect(screen.getByRole("dialog")).toHaveTextContent("คลิป ตลกมาก");
 });
 
 test("an ended pair can be read but not written to", () => {

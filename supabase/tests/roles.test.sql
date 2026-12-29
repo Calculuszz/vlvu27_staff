@@ -45,8 +45,9 @@ create function pg_temp.pairing() returns text[] language sql as $$
 $$;
 create function pg_temp.buddy() returns text[] language sql as $$
   select array['cancel_announcement', 'count_waiting_reports', 'delete_announcement', 'export_participation',
-    'list_announcements_admin', 'list_reports', 'open_report_sender', 'pair_participation', 'review_report',
-    'save_announcement', 'week_participation'];
+    'list_announcements_admin', 'list_clips_admin', 'list_reports', 'move_clip', 'open_report_sender',
+    'pair_participation', 'review_report', 'save_announcement', 'save_clip', 'set_clip_hidden',
+    'week_participation'];
 $$;
 create function pg_temp.missions() returns text[] language sql as $$
   select array['close_mission', 'list_missions_admin', 'preview_leaderboard', 'publish_leaderboard', 'save_mission'];
@@ -78,7 +79,7 @@ select is(
       and has_function_privilege('authenticated', p.oid, 'execute')
       and p.proname <> all (pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties())
       and p.proname <> all (array['claim_staff', 'my_staff_info'])),
-  'announcements ask_data_question cancel_support_request confirm_mission current_survey feedback_pass get_announcement leaderboard '
+  'announcements ask_data_question cancel_support_request clip_failed clips confirm_mission current_survey feedback_pass get_announcement leaderboard '
   || 'list_messages my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_letters my_missions my_partner_profiles my_progress my_sent_thanks my_support_duty my_support_request '
   || 'my_thanks next_mission open_letter published_changes read_letter report_letter report_message report_thanks request_support reveal_date save_buddy_profile send_letter send_message send_thanks '
   || 'set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture '
@@ -135,7 +136,7 @@ select is(
 
 -- Turned off, with every role and duty. And not on the list at all.
 create temporary view for_all_staff as
-select array['announcements', 'ask_data_question', 'cancel_support_request', 'confirm_mission', 'current_survey', 'feedback_pass', 'get_announcement',
+select array['announcements', 'ask_data_question', 'cancel_support_request', 'clip_failed', 'clips', 'confirm_mission', 'current_survey', 'feedback_pass', 'get_announcement',
   'list_messages', 'my_missions', 'my_sent_thanks', 'my_support_request', 'my_thanks', 'next_mission', 'open_letter', 'report_letter', 'report_message', 'report_thanks',
   'request_support', 'save_buddy_profile', 'send_letter', 'send_message', 'send_thanks', 'submit_survey', 'survey_reminder_shown', 'take_back_thanks',
   'thanks_people', 'unconfirm_mission'] as names;
