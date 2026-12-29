@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { BuddyPage, Notice } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { listClips } from "@/lib/clips/data";
@@ -46,9 +45,9 @@ export default function TokPage({ searchParams }: PageProps<"/buddy/tok">) {
       title={<span className="font-head font-normal">Vid Love Tok</span>}
       back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy–Budder" }}
     >
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <Tok searchParams={searchParams} />
-      </Suspense>
+      </Arriving>
     </BuddyPage>
   );
 }

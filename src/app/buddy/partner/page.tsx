@@ -54,7 +54,7 @@ export default function PartnerPage({
   return (
     <Suspense
       fallback={
-        <BuddyPage title="โปรไฟล์คู่" back={back}>
+        <BuddyPage title="โปรไฟล์คู่" back={back} waiting>
           <Loading />
         </BuddyPage>
       }

@@ -255,7 +255,7 @@ export default function AnnouncementPage({ params }: PageProps<"/news/[id]">) {
   return (
     <Suspense
       fallback={
-        <MainPage title="ประกาศ">
+        <MainPage title="ประกาศ" waiting>
           <Bar className="h-[150px] w-full" />
           <Bar className="mt-8 h-[266px] w-full" />
           <SlowScreen />

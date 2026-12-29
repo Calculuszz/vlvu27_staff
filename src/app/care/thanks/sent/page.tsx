@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { listSentThanks } from "@/lib/thanks/data";
 import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../../ui";
@@ -27,9 +26,9 @@ export default function SentThanksPage() {
       title="ข้อความที่คุณส่ง"
       back={{ href: "/care/thanks", label: "กลับไปหน้าขอบคุณกัน" }}
     >
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <Sent />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

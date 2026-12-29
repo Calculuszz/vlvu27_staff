@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: "ภารกิจ | Vid Luv Vid U" 
 
 const Around = (props: {
   action?: React.ReactNode;
+  waiting?: boolean;
   children: React.ReactNode;
 }) => (
   <BuddyPage
@@ -104,7 +105,7 @@ export default function MissionsPage({
   return (
     <Suspense
       fallback={
-        <Around>
+        <Around waiting>
           <Loading />
         </Around>
       }

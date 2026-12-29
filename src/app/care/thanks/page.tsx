@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { mainButton, quietButton, sticker } from "@/components/ui";
 import { listMyThanks } from "@/lib/thanks/data";
 import { requireStaff } from "@/lib/staff/current";
@@ -88,9 +87,9 @@ async function MyThanks() {
 export default function ThanksPage() {
   return (
     <CarePage title="ขอบคุณกัน">
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <MyThanks />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

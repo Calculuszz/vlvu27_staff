@@ -120,9 +120,9 @@
     }
   }
 
-  --animate-sheet-in: sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
-  --animate-dialog-in: dialog-in 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
-  --animate-fade-in: fade-in 0.22s ease-out;
+  --animate-sheet-in: sheet-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-dialog-in: dialog-in 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-fade-in: fade-in 0.3s ease-out;
   @keyframes sheet-in {
     from {
       transform: translateY(100%);
@@ -130,13 +130,30 @@
   }
   @keyframes dialog-in {
     from {
-      transform: translateY(12px) scale(0.94);
+      transform: translateY(24px) scale(0.86);
       opacity: 0;
     }
   }
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  /* The content of a page that just opened, see --page-shift. */
+  --animate-page-in: page-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  @keyframes page-in {
+    from {
+      transform: translate(var(--page-shift), var(--page-rise));
+      opacity: 0;
+    }
+  }
+
+  /* What was just chosen. */
+  --animate-pop: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  @keyframes pop {
+    from {
+      scale: 0.3;
     }
   }
 
@@ -161,11 +178,11 @@
     -webkit-tap-highlight-color: transparent;
 
     &[class*="surface-paper"] {
-      --press: 0.985;
+      --press: 0.97;
     }
     @media (hover: hover) {
       &[class*="surface-"]:hover {
-        --lift: 5px;
+        --lift: 9px;
       }
     }
     &:active,
@@ -175,33 +192,92 @@
 
     @media (prefers-reduced-motion: no-preference) {
       transition:
-        scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1),
+        scale 0.35s cubic-bezier(0.3, 2.4, 0.5, 1),
         translate 0.15s ease-out,
         filter 0.15s ease-out,
         background-color 0.15s ease-out;
 
       @media (hover: hover) {
         &[class*="surface-"]:hover {
-          translate: 0 -2px;
+          translate: 0 -4px;
         }
       }
       &:active {
-        scale: var(--press, 0.97);
+        scale: var(--press, 0.93);
         /* Down at once, so that a quick tap can be seen too. */
-        transition-duration: 0.05s;
+        transition-duration: 0.07s;
       }
       /* Moving must not take the edge away from under the pointer. */
       &:active::after,
       &[class*="surface-"]:hover::after {
         content: "";
         position: absolute;
-        inset: -4px;
+        inset: 0 0 -5px;
       }
       &:active::after,
       &[class*="surface-"]:active::after {
-        inset: -8px;
+        inset: -20px;
       }
     }
+  }
+}
+
+/*
+ * Opening another page. The old page leaves quickly and the new content moves in
+ * from the side the person is going to, which is in data-going (page-motion.tsx).
+ * The bar and the menu stay where they are.
+ */
+:root {
+  --page-shift: 0px;
+  --page-rise: 18px;
+}
+[data-going="forward"] {
+  --page-shift: 90px;
+  --page-rise: 0px;
+}
+[data-going="back"] {
+  --page-shift: -90px;
+  --page-rise: 0px;
+}
+
+::view-transition {
+  /* So that a tap while it moves is not lost. */
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.2s;
+}
+/* The new page is there at once, under the old one. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.page) {
+  z-index: 1;
+}
+::view-transition-group(page-bar),
+::view-transition-group(tab-bar) {
+  z-index: 2;
+}
+::view-transition-old(.page) {
+  animation: page-out 0.2s ease-in both;
+}
+@keyframes page-out {
+  to {
+    transform: translateX(calc(var(--page-shift) / -1.5));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none;
   }
 }
 

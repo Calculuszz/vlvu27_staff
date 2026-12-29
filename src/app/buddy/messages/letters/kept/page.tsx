@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { arrow, mainButton, Notice, Page } from "@/components/ui";
 import { requireAlias } from "@/lib/buddy-profile/data";
 import { listLetters } from "@/lib/letters/data";
@@ -119,9 +118,9 @@ export default function KeptLettersPage() {
       back={{ href: "/buddy/messages/letters", label: "กลับไปที่จดหมายลับ" }}
       tabs={buddyTabs}
     >
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <Kept />
-      </Suspense>
+      </Arriving>
     </Page>
   );
 }

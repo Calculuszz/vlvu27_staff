@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowScreen } from "@/components/state-screen";
 import { arrow, MainPage, plainButton, Tag } from "@/components/ui";
@@ -166,7 +166,7 @@ async function News() {
 export default function NewsPage() {
   return (
     <MainPage title={<h1>ประกาศ</h1>}>
-      <Suspense
+      <Arriving
         fallback={
           <>
             <Bar className="mt-[52px] h-[174px] w-full" />
@@ -177,7 +177,7 @@ export default function NewsPage() {
         }
       >
         <News />
-      </Suspense>
+      </Arriving>
     </MainPage>
   );
 }

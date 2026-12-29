@@ -231,7 +231,7 @@ const TapesOf = async ({ chat }: { chat: string }) => (
 );
 
 const loading = (
-  <BuddyPage title={title} tabs={buddyTabs}>
+  <BuddyPage title={title} tabs={buddyTabs} waiting>
     <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
     {loadingMission}
     <SlowNotice />

@@ -51,6 +51,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The template of the admin pages: a new page rises a little under the tabs. */
+export function PageFade({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="[--page-rise:18px] [--page-shift:0px] motion-safe:animate-page-in">
+      {children}
+    </div>
+  );
+}
+
 const lockedPhoto = (
   <>
     <div className="absolute top-[89.7px] left-[124.1px] h-[250.6px] w-[331.9px] rotate-6 surface-paper-sun" />

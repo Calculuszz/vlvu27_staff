@@ -299,7 +299,7 @@ test("a button that goes down is still pressed at its edge", async ({
   // Until it is as small as it gets.
   await expect
     .poll(() => button.evaluate((link) => getComputedStyle(link).scale))
-    .toBe("0.97");
+    .toBe("0.93");
   await page.mouse.up();
   await expect(page).toHaveURL("/");
 });

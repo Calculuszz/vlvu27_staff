@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { MainPage } from "@/components/ui";
 import { requireStaff } from "@/lib/staff/current";
@@ -27,7 +27,7 @@ export default function FoodsPage() {
         <span className="inline-block">คู่ของคุณจะเห็นรายการนี้</span>{" "}
         <span className="inline-block">เผื่ออยากซื้ออะไรมาฝาก</span>
       </p>
-      <Suspense
+      <Arriving
         fallback={
           <>
             <Bar className="mt-6 h-[82px] w-full" />
@@ -38,7 +38,7 @@ export default function FoodsPage() {
         }
       >
         <Foods />
-      </Suspense>
+      </Arriving>
     </MainPage>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
-import { Suspense } from "react";
-import { Loading } from "@/components/state-screen";
+import { Arriving } from "@/components/arriving";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/staff/current";
 import { CarePage, Notice } from "../ui";
@@ -32,9 +31,9 @@ async function Feedback() {
 export default function FeedbackPage() {
   return (
     <CarePage title="ความเห็นนิรนาม">
-      <Suspense fallback={<Loading />}>
+      <Arriving>
         <Feedback />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

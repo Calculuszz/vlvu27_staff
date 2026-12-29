@@ -10,8 +10,14 @@ import { MessagesFrame } from "./frame";
 
 export const metadata: Metadata = { title: "แชทกับคู่ | Vid Luv Vid U" };
 
-const Around = ({ children }: { children: React.ReactNode }) => (
-  <MessagesFrame current="chat" title="ข้อความ">
+const Around = ({
+  waiting,
+  children,
+}: {
+  waiting?: boolean;
+  children: React.ReactNode;
+}) => (
+  <MessagesFrame current="chat" title="ข้อความ" waiting={waiting}>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-7 pb-6">
       {children}
     </div>
@@ -55,7 +61,7 @@ export default function MessagesPage({
   return (
     <Suspense
       fallback={
-        <Around>
+        <Around waiting>
           <Loading />
         </Around>
       }

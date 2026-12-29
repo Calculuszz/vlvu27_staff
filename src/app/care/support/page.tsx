@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Loading } from "@/components/state-screen";
 import { getMySupportRequest } from "@/lib/support/data";
 import { requireStaff } from "@/lib/staff/current";
@@ -39,7 +39,7 @@ export default function SupportPage() {
         </>
       }
     >
-      <Suspense
+      <Arriving
         fallback={
           // The hotline must not wait for anything to load.
           <div className="flex items-start justify-between">
@@ -51,7 +51,7 @@ export default function SupportPage() {
         }
       >
         <MySupport />
-      </Suspense>
+      </Arriving>
     </CarePage>
   );
 }

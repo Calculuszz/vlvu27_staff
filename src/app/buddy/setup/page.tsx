@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Arriving } from "@/components/arriving";
 import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowScreen } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
@@ -35,7 +35,7 @@ export default function SetupPage(props: PageProps<"/buddy/setup">) {
       title="สมุดเฟรนด์ชิพ"
       back={{ href: "/profile", label: "กลับไปหน้าโปรไฟล์" }}
     >
-      <Suspense
+      <Arriving
         fallback={
           <>
             <Bar className="h-8 w-56" />
@@ -46,7 +46,7 @@ export default function SetupPage(props: PageProps<"/buddy/setup">) {
         }
       >
         <Setup {...props} />
-      </Suspense>
+      </Arriving>
     </BuddyPage>
   );
 }

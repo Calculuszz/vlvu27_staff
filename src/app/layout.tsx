@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OfflineGuard } from "@/components/offline";
+import { PageMotion } from "@/components/page-motion";
 import { fonts } from "./fonts";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <OfflineGuard />
+        <PageMotion />
       </body>
     </html>
   );

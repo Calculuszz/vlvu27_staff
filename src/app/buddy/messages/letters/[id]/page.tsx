@@ -14,10 +14,17 @@ import { LetterView } from "./view";
 
 export const metadata: Metadata = { title: "จดหมายลับ | Vid Luv Vid U" };
 
-const Around = ({ children }: { children: React.ReactNode }) => (
+const Around = ({
+  waiting,
+  children,
+}: {
+  waiting?: boolean;
+  children: React.ReactNode;
+}) => (
   <Page
     title="จดหมายลับ"
     back={{ href: "/buddy/messages/letters", label: "กลับไปที่จดหมายลับ" }}
+    waiting={waiting}
   >
     {children}
   </Page>
@@ -66,7 +73,7 @@ export default function LetterPage({
   return (
     <Suspense
       fallback={
-        <Around>
+        <Around waiting>
           <Loading />
         </Around>
       }
