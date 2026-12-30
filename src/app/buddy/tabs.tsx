@@ -1,8 +1,9 @@
 import { TabBar } from "@/components/tab-bar";
 
-/** The menu at the bottom of every Buddy&Budder page. */
-export const buddyTabs = (
+/** For the tour, which is not at the address of the page that it shows. */
+export const buddyTabsAt = (at?: string) => (
   <TabBar
+    at={at}
     label="เมนู Buddy&Budder"
     tabs={[
       {
@@ -28,3 +29,6 @@ export const buddyTabs = (
     ]}
   />
 );
+
+/** The menu at the bottom of every Buddy&Budder page. */
+export const buddyTabs = buddyTabsAt();
