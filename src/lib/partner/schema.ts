@@ -13,7 +13,6 @@ export const partnerProfile = z.object({
    */
   state: z.enum(["ready", "not_joined", "left"]),
   alias: text,
-  hint: text,
   favorite_foods: text,
   /** A JPEG. Postgres breaks base64 into lines. */
   photo: z

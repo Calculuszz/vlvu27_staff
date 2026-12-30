@@ -54,6 +54,8 @@ function useLive(path: string) {
         .on("broadcast", { event: "new" }, () => void refreshNotifications())
         .subscribe((status) => {
           live = status === "SUBSCRIBED";
+          // Something may have come in while nobody was listening.
+          if (live) void refreshNotifications();
         });
     }
     // Without Realtime the page still asks now and then.

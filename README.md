@@ -219,14 +219,27 @@ Whoever writes can tick a box to show their real name too. It has no effect unti
 
 A letter that was not sent yet stays in the browser of the one who writes it, separately for each account, until it is sent or thrown away or the account signs out.
 
+### Hints
+
+Everyone writes four hints about themselves at `/buddy/setup/hints`, one for each question in `src/lib/hints/schema.ts`. Their partner reads them at `/buddy/partner/hints`: the first comes with the pair, and one more every Monday after that. A hint that has come out can no longer be changed, but one that is still empty can be written late. After the reveal, all four are open.
+
+If pairs are made before the project starts, set the day of the first hint in the SQL editor of the Supabase dashboard. It counts at once.
+
+```sql
+insert into private.project (hints_from) values ('2099-12-31')
+on conflict (only_row) do update set hints_from = excluded.hints_from;
+```
+
 ### The Reveal
 
-At `/buddy/partner`, Staff see their partner's alias, hint and favorite foods. The names and the rest stay in the database until the reveal, and nothing is revealed before there is a date. Set it, or take it away again with `null`, in the SQL editor of the Supabase dashboard. It counts at once.
+At `/buddy/partner`, Staff see their partner's alias, hints and favorite foods. The names and the rest stay in the database until the reveal, and nothing is revealed before there is a date. Set it, or take it away again with `null`, in the SQL editor of the Supabase dashboard. It counts at once.
 
 ```sql
 insert into private.project (reveal_at) values ('2099-12-31 18:00+07')
 on conflict (only_row) do update set reveal_at = excluded.reveal_at;
 ```
+
+At `/buddy/reveal`, a ticket for each partner counts down to that moment, and then Staff tear it to see who it was. The home of Buddy&Budder leads there. The countdown follows the clock of the device, but the names only come once the database says that it is time. Which tickets someone has torn is only kept in their browser. The partner's page has the names from the reveal on, whether or not the ticket was torn.
 
 `private.partner_fields` says when a partner sees each of the other things: `always`, `after_reveal` or `never`. HR has not decided yet, so it shows the least, and what someone expects of the project and their birthday are on `never`. The names always wait for the reveal.
 

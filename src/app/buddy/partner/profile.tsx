@@ -4,7 +4,8 @@ import { foodStrip } from "@/components/food-strip";
 import { heart, PixelArt, smallHeart } from "@/components/pixel-art";
 import { Polaroid } from "@/components/polaroid";
 import { TicketPaper } from "@/components/ticket";
-import { mainButton, plainButton, sticker, Tag } from "@/components/ui";
+import { arrow, mainButton, plainButton, sticker, Tag } from "@/components/ui";
+import { latestHint, opensWhen, type PartnerHint } from "@/lib/hints/schema";
 import { partnerRole } from "@/lib/messages/schema";
 import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
@@ -17,7 +18,7 @@ const day = (options: Intl.DateTimeFormatOptions, date: Date) =>
   }).format(date);
 
 /** Something about the partner, or why it is not there. */
-function Fact({
+export function Fact({
   name,
   locked,
   wide,
@@ -39,18 +40,37 @@ function Fact({
   );
 }
 
+/** The start of the last hint, or what there is to know about it. */
+function Hint({ number, opens_on, state, body }: PartnerHint) {
+  if (state === "read")
+    return (
+      <span className="line-clamp-2 font-hand text-[21px] leading-[34px] wrap-anywhere">
+        {body}
+      </span>
+    );
+  return (
+    <span className="mt-0.5 block">
+      {state === "new" && `ข้อที่ ${number} มาแล้ว ยังไม่ได้เปิด`}
+      {state === "empty" && "คู่ยังไม่ได้เขียน"}
+      {state === "locked" && `ข้อแรกมา ${opensWhen(opens_on)}`}
+    </span>
+  );
+}
+
 const pixels = "absolute stroke-[#fffbef]";
 
 /** The page of a partner who has come, before and after the reveal. */
 export function Profile({
   partner,
   several,
+  hints,
 }: {
   partner: PartnerProfile;
   /** Whether the visitor has two partners, so the page has to say which. */
   several: boolean;
+  hints?: PartnerHint[];
 }) {
-  const { hint, locked, nickname, reveal_at } = partner;
+  const { locked, nickname, reveal_at } = partner;
   const role = partnerRole(partner.my_role);
   const name = calledPartner(partner);
   const foods = partner.favorite_foods?.split(/, */).filter(Boolean) ?? [];
@@ -170,26 +190,26 @@ export function Profile({
         </section>
       </article>
 
-      <section className="relative -mx-1.5 mt-5 min-h-[100px] -rotate-1 px-[23px] py-[18px]">
-        <span className="absolute inset-0 surface-paper-sun" />
-        <Image
-          src="/textures/washi.png"
-          alt=""
-          width={92}
-          height={28}
-          className="absolute -top-3.5 -right-3 rotate-20"
-        />
-        <h2 className="relative leading-6 font-bold">คำใบ้จากคู่</h2>
-        {hint ? (
-          <p className="relative font-hand text-[22px] leading-[34px] wrap-break-word whitespace-pre-line">
-            {hint}
-          </p>
-        ) : (
-          <p className="relative mt-0.5">
-            {isLocked("hint") ? "เปิดวันเฉลย" : "คู่ยังไม่ได้เขียน"}
-          </p>
-        )}
-      </section>
+      {hints && (
+        <Link
+          href={`/buddy/partner/hints?as=${partner.my_role}`}
+          className="relative -mx-1.5 mt-5 flex min-h-[100px] -rotate-1 items-center gap-2 px-[23px] py-[18px]"
+        >
+          <span className="absolute inset-0 surface-paper-sun" />
+          <Image
+            src="/textures/washi.png"
+            alt=""
+            width={92}
+            height={28}
+            className="absolute -top-3.5 -right-3 rotate-20"
+          />
+          <span className="relative min-w-0 flex-1">
+            <span className="block leading-6 font-bold">คำใบ้จากคู่</span>
+            <Hint {...latestHint(hints)} />
+          </span>
+          <span className="relative">{arrow}</span>
+        </Link>
+      )}
 
       <section className="mt-4">
         <h2 className="text-[21px] leading-8 font-bold">ของที่ชอบกิน</h2>

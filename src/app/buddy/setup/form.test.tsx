@@ -19,7 +19,6 @@ const staff = {
 };
 const blank = {
   alias: "Mango",
-  hint: null,
   expectation: null,
   birthday: null,
   photo: null,
@@ -53,7 +52,7 @@ test("an alias is enough, and the rest can stay empty", async () => {
 
   write("ชื่อในวงการ", "Mango");
   press("หน้าต่อไป");
-  const second = await screen.findByRole("heading", { name: /ทิ้งคำใบ้/ });
+  const second = await screen.findByRole("heading", { name: "ของที่ชอบกิน" });
   await waitFor(() => expect(second).toHaveFocus());
   expect(saveBuddyProfile).toHaveBeenLastCalledWith(blank);
   press("หน้าต่อไป");
@@ -63,7 +62,7 @@ test("an alias is enough, and the rest can stay empty", async () => {
 });
 
 test("shows a refused alias at its box and keeps everything else", async () => {
-  show({ saved: { ...blank, hint: "แมว" } });
+  show({ saved: blank, savedFoods: ["ชาเย็น"] });
   screen.getByText("ใช้ชื่อนี้ได้");
   write("ชื่อในวงการ", "Somying");
   screen.getByText(/แชทเก่าจะขึ้นชื่อใหม่/);
@@ -81,14 +80,13 @@ test("shows a refused alias at its box and keeps everything else", async () => {
 
   write("ชื่อในวงการ", "Durian");
   press("หน้าต่อไป");
-  expect(await screen.findByLabelText("คำใบ้จากคุณ")).toHaveValue("แมว");
+  expect(await screen.findByText("ชาเย็น")).toBeVisible();
 });
 
-test("saves the hint, the foods and the birthday, and stays here", async () => {
+test("saves the foods and the birthday, and stays here", async () => {
   show({ saved: blank, savedFoods: ["ชาเย็น"] });
   press("หน้าต่อไป");
-  await screen.findByLabelText("คำใบ้จากคุณ");
-  write("คำใบ้จากคุณ", "ชอบแมว");
+  await screen.findByLabelText("เพิ่มทีละอย่าง");
   write("เพิ่มทีละอย่าง", "ส้มตำ");
   press("หน้าต่อไป");
   await screen.findByLabelText("วันเกิด");
@@ -98,7 +96,6 @@ test("saves the hint, the foods and the birthday, and stays here", async () => {
   await screen.findByText("บันทึกแล้ว");
   expect(saveBuddyProfile).toHaveBeenLastCalledWith({
     ...blank,
-    hint: "ชอบแมว",
     birthday: "2006-02-03",
   });
   expect(push).not.toHaveBeenCalled();

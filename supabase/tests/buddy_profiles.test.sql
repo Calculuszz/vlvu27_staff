@@ -44,18 +44,18 @@ select is(public.my_alias(), null, 'or an alias');
 select lives_ok($$ select public.save_buddy_profile('  Mango   Run ') $$, 'an alias is enough');
 select results_eq(
   'select * from public.my_buddy_profile()',
-  $$ values ('Mango Run', null::text, null::text, null::date, null::text) $$,
+  $$ values ('Mango Run', null::text, null::date, null::text) $$,
   'and is stored without extra spaces'
 );
 select is(public.my_alias(), 'Mango Run', 'the alias can be read alone');
 select lives_ok(
-  $$ select public.save_buddy_profile('Mango', ' I like cats ', ' ', '2005-03-01', '/9j/') $$,
+  $$ select public.save_buddy_profile('Mango', ' I like cats ', '2005-03-01', '/9j/') $$,
   'everything can be changed later'
 );
 select results_eq(
   'select * from public.my_buddy_profile()',
-  $$ values ('Mango', 'I like cats', null::text, '2005-03-01'::date, '/9j/') $$,
-  'and a blank counts as empty'
+  $$ values ('Mango', 'I like cats', '2005-03-01'::date, '/9j/') $$,
+  'and is stored without spaces around it'
 );
 select pg_temp.sign_in(2);
 select is_empty('select * from public.my_buddy_profile()', 'nobody sees the profile of someone else');
@@ -79,10 +79,10 @@ select throws_ok($$ select public.save_buddy_profile('m') $$, '22023', null, 'on
 select throws_ok($$ select public.save_buddy_profile('! ! !') $$, '22023', null, 'and so are signs only');
 select throws_ok($$ select public.save_buddy_profile(repeat('m', 21)) $$, '22023', null, '21 letters are too long');
 select throws_ok($$ select public.save_buddy_profile('see example.com') $$, '22023', null, 'a link is refused');
-select throws_ok($$ select public.save_buddy_profile('Mango', repeat('m', 201)) $$, '22023', null, 'a long hint is refused');
+select throws_ok($$ select public.save_buddy_profile('Mango', repeat('m', 301)) $$, '22023', null, 'a long wish is refused');
 select throws_ok($$ select public.save_buddy_profile('Mango', birthday => '2999-01-01') $$, '22023', null, 'so is a birthday to come');
 select throws_ok($$ select public.save_buddy_profile('Mango', photo => 'AAAA') $$, '22023', null, 'and a file that is not a JPEG');
-select is((select hint from public.my_buddy_profile()), 'I like cats', 'what was refused changes nothing');
+select is((select expectation from public.my_buddy_profile()), 'I like cats', 'what was refused changes nothing');
 
 select * from finish();
 rollback;

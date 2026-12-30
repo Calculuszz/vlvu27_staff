@@ -118,10 +118,9 @@ test("someone hears of a message while another page is open", async ({
   two,
 }) => {
   startPair();
-  await open(two, "/");
+  // Not the front page, which leads to the tour in a new browser.
+  await open(two, "/buddy");
   await open(one, "/buddy/messages");
-  // Until the browser of the other one listens.
-  await two.waitForTimeout(1_000);
   await one
     .getByRole("textbox", { name: "ข้อความถึงคู่ของคุณ" })
     .fill("Something nobody else reads");

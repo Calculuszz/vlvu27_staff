@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Loading } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, requireAlias } from "@/lib/buddy-profile/data";
+import { getPartnerHints } from "@/lib/hints/data";
 import { listPartners } from "@/lib/partner/data";
 import { ToOther } from "../to-other";
 import { Profile } from "./profile";
@@ -26,7 +27,11 @@ async function Partner({
   if (partner?.state === "ready") {
     return (
       <BuddyPage title="โปรไฟล์คู่" back={back} action={action}>
-        <Profile partner={partner} several={Boolean(other)} />
+        <Profile
+          partner={partner}
+          several={Boolean(other)}
+          hints={await getPartnerHints(partner.pair_id)}
+        />
       </BuddyPage>
     );
   }

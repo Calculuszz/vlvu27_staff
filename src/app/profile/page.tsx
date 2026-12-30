@@ -114,8 +114,11 @@ async function Profile() {
       </section>
 
       <ul className="relative -mx-3.5 px-[23px] py-[7px] surface-paper">
-        <Row icon="pencil" title="ชื่อในวงการและคำใบ้" href="/buddy/setup">
+        <Row icon="pencil" title="ชื่อในวงการ" href="/buddy/setup">
           คู่ของคุณเห็นหน้านี้
+        </Row>
+        <Row icon="eye" title="คำใบ้ของฉัน" href="/buddy/setup/hints">
+          ใบ้ตัวเองให้คู่เดา สัปดาห์ละข้อ
         </Row>
         <Row icon="note-pencil" title="ของที่ชอบกิน" href="/profile/foods">
           ใส่ได้ 5 อย่าง คู่ของคุณจะเห็น

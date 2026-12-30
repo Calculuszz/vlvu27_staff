@@ -29,6 +29,8 @@ The import checks each row before saving it. When a table constraint refuses a r
 erDiagram
   staff ||--o{ staff_roles : has
   staff ||--o| buddy_profiles : writes
+  staff ||--o{ hints : writes
+  pair_members ||--o{ opened_hints : opens
   staff ||--o{ pair_members : "is in"
   pairs ||--|{ pair_members : "has two"
   pair_members ||--o{ messages : sends
@@ -66,11 +68,20 @@ erDiagram
   buddy_profiles {
     uuid staff_id PK
     text alias UK
-    text hint
     text expectation
     date birthday
     bytea photo "a JPEG"
     timestamptz updated_at
+  }
+  hints {
+    uuid staff_id PK
+    integer number PK "1 to 4"
+    text body
+  }
+  opened_hints {
+    uuid pair_id PK
+    uuid reader_id PK
+    integer number PK
   }
   messages {
     uuid id PK
@@ -177,6 +188,7 @@ erDiagram
 | `clips`, `clip_id` in `messages`        | [VLV-143](https://linear.app/vlvu2027/issue/VLV-143), [VLV-145](https://linear.app/vlvu2027/issue/VLV-145) |
 | `exports`                               | [VLV-131](https://linear.app/vlvu2027/issue/VLV-131)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
+| `hints`, `opened_hints`                 | The hints of every week                                                                                    |
 | `partner_fields`                        | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
 
 ### Rules the Tables Enforce
@@ -212,6 +224,12 @@ A name for one letter follows the same rules, in `private.checked_name()`, and c
 The page makes up the ID of a letter, like that of a message, so sending the same one again saves it once. The limit of 5 a day counts for each pair and starts again at midnight in Thailand.
 
 `letters.show_real_name` is only a wish. `private.letters_for_me()` returns the real name when that is set and `private.revealed()` is true. `reveal_date()` tells the page which day to mention.
+
+### Hints
+
+`partner_hints()` returns the four hints of one partner with a state: `locked`, `empty`, `new` or `read`. The text comes only with `read`, and `open_hint()` is what makes a hint that. The day of each is not stored: `private.hint_opens_on()` counts it from the start of the pair, or from `private.project.hints_from` when that is later. `private.hint_is_out()` is also true for all of them after the reveal.
+
+Someone with two partners writes one set for both. `save_hints()` refuses to change a hint once it is out for either of them.
 
 ### The Reveal
 
