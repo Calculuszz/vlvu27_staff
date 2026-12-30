@@ -104,7 +104,16 @@ function CurrentTabs(props: { label: string; tabs: Tab[] }) {
 }
 
 /** The menu at the bottom of Buddy&Budder. Pass it to `BuddyPage` as `tabs`. */
-export function TabBar(props: { label: string; tabs: Tab[] }) {
+export function TabBar({
+  at,
+  ...props
+}: {
+  label: string;
+  tabs: Tab[];
+  /** In place of the address of the page. */
+  at?: string;
+}) {
+  if (at) return <Tabs {...props} pathname={at} />;
   // The address is only known once a page with an ID is requested.
   return (
     <Suspense fallback={<Tabs {...props} pathname={null} />}>

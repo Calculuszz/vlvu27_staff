@@ -707,6 +707,13 @@
     animation: poke-hand 2.4s ease-in-out infinite;
   }
 }
+/* The same hand from above, for something at the bottom of the screen. */
+@utility poke-hand-down {
+  transform-origin: 8% 94%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: poke-hand-down 2.4s ease-in-out infinite;
+  }
+}
 @utility poke-ring {
   opacity: 0.45;
   @media (prefers-reduced-motion: no-preference) {
@@ -724,6 +731,19 @@
   }
   42% {
     transform: scale(0.95);
+  }
+}
+@keyframes poke-hand-down {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translate(8px, -12px);
+  }
+  42% {
+    transform: scale(0.94);
   }
 }
 @keyframes poke-ring {
