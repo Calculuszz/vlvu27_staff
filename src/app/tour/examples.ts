@@ -11,7 +11,6 @@ export const samplePartner: PartnerProfile = {
   my_role: "buddy",
   state: "ready",
   alias: "เจ้าหญิงเทปยืด",
-  hint: null,
   favorite_foods: null,
   photo: null,
   department: null,

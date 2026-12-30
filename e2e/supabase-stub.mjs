@@ -104,7 +104,6 @@ const partner = (more) => ({
   my_role: "buddy",
   state: "ready",
   alias: null,
-  hint: null,
   favorite_foods: null,
   photo: null,
   department: null,
@@ -124,7 +123,6 @@ const partners = {
     partner({
       my_role: "budder",
       alias: "A".repeat(20),
-      hint: "x".repeat(200),
       favorite_foods: `Tea, ${"y".repeat(36)}`,
       locked: ["department", "faculty", "full_name", "nickname", "year"],
       reveal_at: "2027-02-14T10:00:00+00:00",
@@ -225,6 +223,23 @@ const answers = {
       ? "Test alias"
       : null,
   my_partner_profiles: (user) => partners[user] ?? [],
+  partner_hints: () => [
+    { number: 1, opens_on: "2027-01-06", state: "read", body: "Short" },
+    {
+      number: 2,
+      opens_on: "2027-01-11",
+      state: "read",
+      body: "x".repeat(200),
+    },
+    { number: 3, opens_on: "2099-01-05", state: "locked", body: null },
+    { number: 4, opens_on: "2099-01-12", state: "locked", body: null },
+  ],
+  my_hints: () => [
+    { number: 1, body: "x".repeat(200), sent: true },
+    { number: 2, body: "Umbrella", sent: false },
+    { number: 3, body: null, sent: false },
+    { number: 4, body: null, sent: false },
+  ],
   my_chats: (user) =>
     [
       {
@@ -297,7 +312,6 @@ const answers = {
       ? [
           {
             alias: "Test alias",
-            hint: null,
             expectation: null,
             birthday: null,
             // In lines, as Postgres gives it.

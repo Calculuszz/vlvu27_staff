@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import type { PartnerHint } from "@/lib/hints/schema";
 import type { PartnerProfile } from "@/lib/partner/schema";
 import { Profile } from "./profile";
 import { NoPartner, NotJoined, PairOver } from "./waiting";
@@ -9,7 +10,6 @@ const secret: PartnerProfile = {
   my_role: "budder",
   state: "ready",
   alias: "เจ้าหญิงเทปยืด",
-  hint: "เราเดินมาจากตึกที่แมวเยอะที่สุด",
   favorite_foods: "น้ำแข็งใส, ชาเย็น",
   photo: null,
   department: null,
@@ -41,6 +41,15 @@ const revealed: PartnerProfile = {
   reveal_at: "2027-02-14T10:00:00+00:00",
 };
 const me = { alias: "นักซิ่งสะพานลอย" };
+
+/** The first is as given, and the others are still to come. */
+const hints = (state: PartnerHint["state"], body: string | null = null) =>
+  [1, 2, 3, 4].map((number) => ({
+    number,
+    opens_on: "2027-01-11",
+    state: number === 1 ? state : ("locked" as const),
+    body: number === 1 ? body : null,
+  }));
 
 const fact = (name: string) => screen.getByText(name).nextSibling?.textContent;
 
@@ -79,12 +88,29 @@ test("after the reveal the names are there, and what is missing does not look lo
 test("what the partner has not written says so", () => {
   render(
     <Profile
-      partner={{ ...secret, hint: null, favorite_foods: null }}
+      partner={{ ...secret, favorite_foods: null }}
       several={false}
+      hints={hints("empty")}
     />,
   );
   expect(screen.getByText("คู่ยังไม่ได้เขียน")).toBeVisible();
   expect(screen.getByText(/คู่ยังไม่ได้บอก/)).toBeVisible();
+});
+
+test("the last hint leads to all of them, and a new one stays closed", () => {
+  const { rerender } = render(
+    <Profile
+      partner={secret}
+      several={false}
+      hints={hints("read", "แมวเยอะที่สุด")}
+    />,
+  );
+  expect(screen.getByRole("link", { name: /แมวเยอะที่สุด/ })).toHaveAttribute(
+    "href",
+    "/buddy/partner/hints?as=budder",
+  );
+  rerender(<Profile partner={secret} several={false} hints={hints("new")} />);
+  expect(screen.getByRole("link", { name: /ยังไม่ได้เปิด/ })).toBeVisible();
 });
 
 test("a partner who never came goes by their nickname after the reveal", () => {

@@ -2,7 +2,6 @@ import { z } from "zod";
 import { MAX_PICTURE_BYTES } from "@/lib/thanks/schema";
 
 const MAX_ALIAS = 20;
-export const MAX_HINT = 200;
 export const MAX_EXPECTATION = 300;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -53,7 +52,6 @@ export const FIRST_BIRTHDAY = "1950-01-01";
  */
 export const buddyProfileInput = z.object({
   alias,
-  hint: text(MAX_HINT),
   expectation: text(MAX_EXPECTATION),
   birthday: z.iso
     .date()

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { aliasKey, buddyProfileInput, isOwnName } from "./schema";
 
-const others = { hint: null, expectation: null, birthday: null, photo: null };
+const others = { expectation: null, birthday: null, photo: null };
 const problem = (alias: string) =>
   buddyProfileInput.safeParse({ ...others, alias }).error?.issues[0]?.message;
 
@@ -36,7 +36,6 @@ test("stores what is left blank as empty", () => {
   const saved = buddyProfileInput.parse({
     ...others,
     alias: " a  b ",
-    hint: " ",
   });
   expect(saved).toEqual({ ...others, alias: "a b" });
 });

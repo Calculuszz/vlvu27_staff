@@ -4,6 +4,7 @@ import { Bar, SlowScreen } from "@/components/state-screen";
 import { TicketPaper } from "@/components/ticket";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile } from "@/lib/buddy-profile/data";
+import { getMyHints } from "@/lib/hints/data";
 import { requireStaff } from "@/lib/staff/current";
 import { nextPage } from "@/lib/staff/next-page";
 import { SetupForm } from "./form";
@@ -15,6 +16,16 @@ function backTo(next: string | undefined, alias: string | undefined) {
   if (!next) return { href: "/profile", label: "กลับไปหน้าโปรไฟล์" };
   if (!alias) return { href: "/", label: "กลับไปหน้า Overview" };
   return { href: next, label: "กลับไปหน้าก่อนหน้า" };
+}
+
+const hintsPage = "/buddy/setup/hints";
+
+/** The first time, the hints come after the book. */
+async function pageAfter(next: string | undefined) {
+  if (!next || next.startsWith(hintsPage)) return next;
+  const hints = await getMyHints();
+  if (hints.some(({ body }) => body)) return next;
+  return `${hintsPage}?${new URLSearchParams({ next })}`;
 }
 
 const title = "สมุดเฟรนด์ชิพ";
@@ -30,7 +41,7 @@ async function Setup({ searchParams }: PageProps<"/buddy/setup">) {
         saved={saved}
         savedFoods={staff.favorite_foods?.split(/, */) ?? []}
         staff={{ nickname: staff.nickname, full_name: staff.full_name }}
-        next={next}
+        next={await pageAfter(next)}
       />
     </BuddyPage>
   );

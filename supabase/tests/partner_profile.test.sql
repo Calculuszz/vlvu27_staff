@@ -19,10 +19,10 @@ insert into private.staff
 select pg_temp.id(n), (6500000000 + n)::text, 'Fullname' || n || ' Secret', 'Nick' || n, 'Workshop', 'Science', null, 2,
   'Tea, Rice', pg_temp.id(n)
 from generate_series(1, 4) n;
-insert into private.buddy_profiles (staff_id, alias, hint, expectation, birthday, photo)
+insert into private.buddy_profiles (staff_id, alias, expectation, birthday, photo)
 values
-  (pg_temp.id(1), 'Mango', 'Many cats', 'A friend', '2006-03-09', '\xffd8ff00'),
-  (pg_temp.id(2), 'Papaya', null, null, null, null);
+  (pg_temp.id(1), 'Mango', 'A friend', '2006-03-09', '\xffd8ff00'),
+  (pg_temp.id(2), 'Papaya', null, null, null);
 create temp table pair as
   select private.add_pair(pg_temp.id(1), pg_temp.id(2)) as a, private.add_pair(pg_temp.id(2), pg_temp.id(3)) as b;
 grant select on pair to authenticated;
@@ -50,8 +50,8 @@ select throws_ok('select * from private.partner_fields', '42501', null, 'nobody 
 -- Before the reveal
 select pg_temp.sign_in(2);
 select results_eq(
-  $$ select alias, hint, favorite_foods from public.my_partner_profiles() where my_role = 'budder' $$,
-  $$ values ('Mango', 'Many cats', 'Tea, Rice') $$, 'before the reveal: the alias, the hint and the foods'
+  $$ select alias, favorite_foods from public.my_partner_profiles() where my_role = 'budder' $$,
+  $$ values ('Mango', 'Tea, Rice') $$, 'before the reveal: the alias and the foods'
 );
 select results_eq(
   $$ select locked from public.my_partner_profiles() where my_role = 'budder' $$,
@@ -67,7 +67,7 @@ select is_empty(
   'nothing tells who the partner is'
 );
 select is(
-  (select num_nonnulls(alias, hint, favorite_foods, department) + cardinality(locked)
+  (select num_nonnulls(alias, favorite_foods, department) + cardinality(locked)
    from public.my_partner_profiles() where my_role = 'buddy'),
   0, 'nothing is said about someone who has not come yet'
 );
@@ -123,7 +123,7 @@ update private.project set reveal_at = now();
 update private.staff set active = false where id = pg_temp.id(1);
 set local role authenticated;
 select results_eq(
-  $$ select state, num_nonnulls(alias, hint, favorite_foods, photo, department, nickname, full_name), locked
+  $$ select state, num_nonnulls(alias, favorite_foods, photo, department, nickname, full_name), locked
      from public.my_partner_profiles() where my_role = 'budder' $$,
   $$ values ('left', 0, '{}'::text[]) $$, 'someone turned off has left, and nothing about them is sent'
 );
