@@ -17,7 +17,7 @@ import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
-import { BlankMenu, inBar, MyMenu } from "../my-menu";
+import { BlankMenu, MyMenu } from "../my-menu";
 import { ReportReminder } from "./admin/reports/reminder";
 import { GoTo } from "./go-to";
 import { MenuRow } from "./menu-row";
@@ -303,7 +303,7 @@ export async function Home({
   const action = (
     <>
       {other && <ToOther page="/buddy" other={other} />}
-      <MyMenu className={inBar} />
+      <MyMenu />
     </>
   );
 

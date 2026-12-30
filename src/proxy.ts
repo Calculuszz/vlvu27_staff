@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { TOUR_COOKIE } from "@/app/tour/seen";
 import { env } from "@/env";
 import { loginPage } from "@/lib/staff/next-page";
 import { cookieOptions } from "@/lib/supabase/config";
@@ -9,7 +10,7 @@ import { cookieOptions } from "@/lib/supabase/config";
  * anyone to sign in.
  */
 const staffPages =
-  /^\/($|(admin|buddy|news|notifications|profile|care\/.+)(\/|$))/;
+  /^\/($|(admin|buddy|news|notifications|profile|tour|care\/.+)(\/|$))/;
 
 /**
  * Where Staff send something without their name, or take it back. The Server
@@ -76,6 +77,12 @@ export async function proxy(request: NextRequest) {
     login.headers.set("Cache-Control", "private, no-store");
     return login;
   }
+  // Not from the browser itself: Safari forgets those after a week.
+  if (pathname === "/tour")
+    response.cookies.set(TOUR_COOKIE, "seen", {
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
   return response;
 }
 

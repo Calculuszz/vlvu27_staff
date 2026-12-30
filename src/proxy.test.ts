@@ -29,3 +29,11 @@ test("sending elsewhere keeps the session fresh", async () => {
   await visit("/care/support", "POST");
   expect(createServerClient).toHaveBeenCalledOnce();
 });
+
+test("opening the tour is remembered, and nothing else is", async () => {
+  vi.mocked(createServerClient).mockReturnValue({
+    auth: { getClaims: async () => ({ data: { claims: {} } }) },
+  } as never);
+  expect((await visit("/tour", "GET")).cookies.has("vlvu27-tour")).toBe(true);
+  expect((await visit("/", "GET")).cookies.has("vlvu27-tour")).toBe(false);
+});

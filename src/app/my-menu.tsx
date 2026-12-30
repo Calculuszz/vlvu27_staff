@@ -26,14 +26,18 @@ async function Photo() {
 
 const blank = <Polaroid size="small" letter="" className="rotate-4" />;
 /** In the bar of a page, which is lower than the photo. */
-export const inBar = "relative mr-2 h-11 w-[62px] shrink-0";
+const inBar = "relative mr-2 h-11 w-[62px] shrink-0";
+
+export const MyPhoto = () => (
+  <Suspense fallback={blank}>
+    <Photo />
+  </Suspense>
+);
 
 /** The way to the notifications and the profile of the visitor. */
-export const MyMenu = ({ className }: { className: string }) => (
-  <ProfileMenu className={className}>
-    <Suspense fallback={blank}>
-      <Photo />
-    </Suspense>
+export const MyMenu = () => (
+  <ProfileMenu className={inBar}>
+    <MyPhoto />
   </ProfileMenu>
 );
 
