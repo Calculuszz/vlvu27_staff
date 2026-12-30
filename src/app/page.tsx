@@ -1,12 +1,9 @@
 import { cookies } from "next/headers";
-import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { Part } from "@/components/part";
-import { Polaroid } from "@/components/polaroid";
 import { Bar, SlowNotice } from "@/components/state-screen";
-import { getMyAlias, getMyPhoto } from "@/lib/buddy-profile/data";
+import { getMyAlias } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
-import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
@@ -14,6 +11,7 @@ import { DeletionReminder } from "./admin/deletion/reminder";
 import { ReportReminder } from "./buddy/admin/reports/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
+import { MyPhoto } from "./my-menu";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
@@ -27,30 +25,9 @@ async function OnlyStaff() {
   return null;
 }
 
-async function nickname() {
-  return (await getMe())?.info?.nickname ?? "";
-}
-
 async function Name() {
-  return <span className="min-w-0 break-words">{await nickname()}</span>;
-}
-
-async function Photo() {
-  const picture = getMyPhoto();
-  let name = "";
-  try {
-    name = await nickname();
-  } catch (error) {
-    unstable_rethrow(error);
-  }
-  return (
-    <Polaroid
-      size="small"
-      letter={initial(name)}
-      picture={await picture}
-      className="rotate-4"
-    />
-  );
+  const me = await getMe();
+  return <span className="min-w-0 break-words">{me?.info?.nickname}</span>;
 }
 
 /** Must not say that there is no event when that is not known. */
@@ -96,13 +73,7 @@ async function PopUp() {
 export default function Home() {
   return (
     <Overview
-      photo={
-        <Suspense
-          fallback={<Polaroid size="small" letter="" className="rotate-4" />}
-        >
-          <Photo />
-        </Suspense>
-      }
+      photo={<MyPhoto />}
       name={
         <Suspense fallback={<Bar className="mt-[9px] h-6 w-[110px]" />}>
           <Part load={Name} />

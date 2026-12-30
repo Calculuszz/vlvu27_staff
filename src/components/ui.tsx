@@ -59,7 +59,7 @@ export function Page({
       <div
         className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
       >
-        <header className="h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
+        <header className="relative z-20 h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
           <div className="mx-auto flex max-w-[480px] items-center gap-1">
             <Link
               href={back.href}

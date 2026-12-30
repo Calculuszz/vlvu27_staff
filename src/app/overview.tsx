@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Leaving } from "@/components/leaving";
 import { OfflineStrip } from "@/components/offline-strip";
 import { heart, smile } from "@/components/pixel-art";
 import { Cassette } from "@/components/state-screen";
 import { Paper } from "@/components/ui";
+import { ProfileMenu } from "./notifications/profile-menu";
 import { SystemTicket } from "./system-ticket";
 
 /** What is new in one of the systems, on its ticket. */
@@ -57,7 +57,7 @@ export function Overview({
           <div className="relative mx-auto max-w-[480px] px-6 pb-9">
             <div className="absolute top-[28px] left-[calc(50%-13px)] h-[213px] w-[272px] rotate-[2.5deg] surface-paper-sun" />
 
-            <header className="relative -mx-6 h-[68px]">
+            <header className="relative z-20 -mx-6 h-[68px]">
               <div className="absolute inset-x-[-16.5px] -top-[29.6px] h-[107px] surface-paper min-[480px]:inset-x-[calc(240px-50vw-16px)]" />
               <Image
                 src="/logo.png"
@@ -67,13 +67,9 @@ export function Overview({
                 priority
                 className="absolute top-[5px] left-[17px] h-auto w-[57px] -rotate-4 drop-shadow-[0_2px_2px_#3a223047]"
               />
-              <Link
-                href="/profile"
-                aria-label="โปรไฟล์ของฉัน"
-                className="absolute top-1 right-[17px]"
-              >
+              <ProfileMenu className="absolute top-1 right-[17px]">
                 {photo}
-              </Link>
+              </ProfileMenu>
             </header>
             <div className="-mx-6">
               <OfflineStrip />

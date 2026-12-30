@@ -113,6 +113,40 @@ test("the two of a pair chat", async ({ one, two }) => {
   }
 });
 
+test("someone hears of a message while another page is open", async ({
+  one,
+  two,
+}) => {
+  startPair();
+  // Not the front page, which leads to the tour in a new browser.
+  await open(two, "/buddy");
+  await open(one, "/buddy/messages");
+  await one
+    .getByRole("textbox", { name: "ข้อความถึงคู่ของคุณ" })
+    .fill("Something nobody else reads");
+  await one.getByRole("button", { name: "ส่ง", exact: true }).click();
+
+  const slip = two.getByRole("link", {
+    name: `${people.one.alias}ทักมา แตะเพื่ออ่านข้อความ`,
+  });
+  await expect(slip).toBeVisible({ timeout: 15_000 });
+  await expect(two.getByText("Something nobody else reads")).toHaveCount(0);
+  await expect(
+    two.getByRole("button", { name: "เมนูของฉัน มีแจ้งเตือนใหม่ 1 เรื่อง" }),
+  ).toBeVisible();
+  await slip.click();
+  await expect(two.getByText("Something nobody else reads")).toBeVisible();
+
+  // It was read, also for a page that is loaded again.
+  await open(two, "/notifications");
+  await expect(
+    two.getByRole("link", { name: `${people.one.alias}ทักมา อ่านแล้ว` }),
+  ).toBeVisible();
+  // The one who wrote it hears nothing.
+  await open(one, "/notifications");
+  await expect(one.getByRole("link", { name: /ทักมา/ })).toHaveCount(0);
+});
+
 test.describe("a mission", () => {
   test.beforeEach(() => {
     startPair();

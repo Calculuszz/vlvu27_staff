@@ -9,7 +9,8 @@ import { cookieOptions } from "@/lib/supabase/config";
  * The pages for Staff. /care stays open, because its hotline must not wait for
  * anyone to sign in.
  */
-const staffPages = /^\/($|(admin|buddy|news|profile|tour|care\/.+)(\/|$))/;
+const staffPages =
+  /^\/($|(admin|buddy|news|notifications|profile|tour|care\/.+)(\/|$))/;
 
 /**
  * Where Staff send something without their name, or take it back. The Server

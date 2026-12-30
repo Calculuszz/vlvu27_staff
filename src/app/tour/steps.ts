@@ -34,10 +34,10 @@ export const steps: Step[] = [
   },
   {
     screen: "home",
-    target: 'a[href="/profile"]',
+    target: "header button[aria-expanded]",
     room: 8,
     title: "รูปนี้คือโปรไฟล์คุณ",
-    text: "แก้ชื่อในวงการ หรือดูวิธีใช้อีกรอบ",
+    text: "ดูแจ้งเตือน แก้ชื่อในวงการ หรือดูวิธีใช้อีกรอบ",
   },
   {
     screen: "home",

@@ -18,6 +18,7 @@ import { initial } from "@/lib/staff/initial";
 import { getMe } from "@/lib/staff/me";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
+import { BlankMenu, MyMenu } from "../my-menu";
 import { ReportReminder } from "./admin/reports/reminder";
 import { GoTo } from "./go-to";
 import { MenuRow } from "./menu-row";
@@ -31,8 +32,15 @@ import { ToOther } from "./to-other";
 
 export const metadata: Metadata = { title: "Buddy&Budder | Vid Luv Vid U" };
 
-const name = "Buddy&Budder";
-const title = <h1 className="truncate font-head font-bold">{name}</h1>;
+// Between the ways to the other pair and to the menu it takes two lines.
+const name = (
+  <span className="font-head text-lg leading-[22px] font-bold whitespace-normal max-[359px]:text-base">
+    Buddy
+    <wbr />
+    &Budder
+  </span>
+);
+const title = <h1 className="flex">{name}</h1>;
 const unknown = "ตอนนี้โหลดไม่ได้";
 
 const Reminder = () => (
@@ -242,7 +250,7 @@ const TapesOf = async ({ chat }: { chat: string }) => (
 );
 
 const loading = (
-  <BuddyPage title={title} tabs={buddyTabs} waiting>
+  <BuddyPage title={title} action={<BlankMenu />} tabs={buddyTabs} waiting>
     <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
     {loadingMission}
     <SlowNotice />
@@ -295,13 +303,18 @@ export async function Home({
     partners?.find(({ state }) => state === "ready") ??
     partners?.[0];
   const other = partners?.find((one) => one !== partner);
-  const action = other && <ToOther page="/buddy" other={other} />;
+  const action = (
+    <>
+      {other && <ToOther page="/buddy" other={other} />}
+      <MyMenu />
+    </>
+  );
 
   if (partners && partner?.state !== "ready") {
     return (
       <BuddyPage
         // The paper has the heading of this page.
-        title={<span className="font-head font-bold">{name}</span>}
+        title={name}
         action={action}
       >
         <Reminder />

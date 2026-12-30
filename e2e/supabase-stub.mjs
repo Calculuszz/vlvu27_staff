@@ -177,6 +177,34 @@ const letters = [
   ...more,
 }));
 
+const notifications = [
+  { kind: "chat", id: chat, my_role: "buddy", new_messages: 2 },
+  {
+    kind: "mission",
+    id: "20000000-0000-4000-8000-000000000001",
+    title: `A mission ${"a".repeat(70)}`,
+    week_no: 3,
+  },
+  { kind: "letter", id: letters[0].id, is_open: false },
+  {
+    kind: "letter",
+    id: letters[1].id,
+    is_open: true,
+    is_unread: false,
+    happened_at: at(-3).toISOString(),
+  },
+].map((more) => ({
+  my_role: null,
+  partner_alias: more.kind === "chat" ? "A".repeat(20) : null,
+  title: null,
+  week_no: null,
+  new_messages: null,
+  is_open: null,
+  is_unread: true,
+  happened_at: at(0).toISOString(),
+  ...more,
+}));
+
 /** Who has opened which event, until the stub stops. */
 const opened = new Set();
 
@@ -277,6 +305,7 @@ const answers = {
   read_letter: (_user, { letter_id }) =>
     letters.filter(({ id }) => id === letter_id),
   reveal_date: () => null,
+  my_notifications: (user) => (user === "paired" ? notifications : []),
   // One that is read, one long one with a story, and two that were decided.
   list_reports: () => [
     report(1, { reported_at: new Date().toISOString() }),
