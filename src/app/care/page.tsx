@@ -70,15 +70,9 @@ export default function CareHome() {
       title={<span className="font-head font-bold">Mental Health</span>}
       back={{ href: "/", label: "กลับไปหน้าแรก" }}
     >
-      <div className="flex items-start justify-between gap-2">
-        {/* The label reads as one phrase, without a space at the line break. */}
-        <h1
-          aria-label="เล่าได้ทุกเรื่อง"
-          className="text-[34px] leading-[48px] font-bold max-[360px]:text-[28px]"
-        >
-          เล่าได้
-          <br />
-          ทุกเรื่อง
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-[30px] leading-[48px] font-bold whitespace-nowrap max-[360px]:text-[24px] min-[480px]:text-[34px]">
+          เล่าได้ทุกเรื่อง
         </h1>
         <Hotline className="-mr-[42px]! max-[360px]:-mr-8! min-[480px]:-mr-2.5!" />
       </div>
