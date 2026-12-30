@@ -347,7 +347,7 @@ function Form({
 
         <fieldset
           disabled={sending}
-          className="-mx-1.5 mt-8 min-w-0 disabled:[&_label]:text-ink-muted disabled:[&_label]:filter-none! disabled:[&_label]:[border-image-source:none]! disabled:[&_label_img]:opacity-55"
+          className="-mx-1.5 mt-8 min-w-0 disabled:[&_label]:text-ink-muted disabled:[&_label]:before:hidden! disabled:[&_label_img]:opacity-55"
         >
           <legend className="leading-6 font-bold">ลงชื่อว่า</legend>
           <Choice

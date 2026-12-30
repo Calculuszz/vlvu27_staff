@@ -123,7 +123,7 @@ function Contact({ channel, contact, details }: OpenedContact) {
       tabIndex={-1}
       role="group"
       aria-label={contactNames[channel]}
-      className="mt-3 px-[18px] py-3 wrap-anywhere surface-paper outline-none"
+      className="mt-3 px-[18px] py-3 wrap-anywhere outline-none surface-paper"
     >
       <p className="text-sm leading-[22px]">{contactNames[channel]}</p>
       <p className="text-lg font-bold select-all">{contact}</p>

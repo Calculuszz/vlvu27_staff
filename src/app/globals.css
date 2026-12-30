@@ -194,6 +194,38 @@
   }
 
   /*
+   * The paper of the surfaces below and its shadow, behind what is on it. The
+   * transform changes nothing, but it keeps the paper in its place.
+   */
+  [class*="surface-paper"],
+  [class*="surface-label-main"],
+  [class*="surface-label-plain"],
+  [class~="surface-page"] {
+    --paper: none;
+    --sheet: none;
+    transform: translate(0);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border: 1px solid transparent;
+      border-image: var(--paper);
+      border-image-outset: 1px;
+      background: var(--sheet);
+      filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: filter 0.15s ease-out;
+      }
+    }
+  }
+  [class~="surface-page"]::before {
+    border: 0;
+  }
+
+  /*
    * Everything that can be pressed goes down like paper, and with a mouse it
    * lifts a little first. Large papers move less. --lift is the shadow of the
    * surfaces below.
@@ -437,17 +469,18 @@
 /*
  * Paper and fabric surfaces from the Figma components. Each picture is stretched
  * from its corners, so a surface can take any size from about 60px.
+ *
+ * The paper and its shadow are behind what is on it, because Chrome can lose text
+ * in a filter that is turned. The base layer puts them there.
  */
 @utility surface-paper {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-white.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-white.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-sun {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-sun.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-sun.png") 60 fill / 30px stretch;
 }
 
 @utility surface-slip {
@@ -473,15 +506,12 @@
 /* Stitches mean it can be pressed. Use the main label once per page. */
 @utility surface-label-main {
   border: 1px solid transparent;
-  border-image: var(--label) 40 44 fill / 20px 22px round stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: var(--label) 40 44 fill / 20px 22px round stretch;
 }
 
 @utility surface-label-plain {
   border: 1px solid transparent;
-  border-image: url("/textures/label-plain.png") 40 44 fill / 20px 22px round
-    stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/label-plain.png") 40 44 fill / 20px 22px round stretch;
 }
 
 @utility surface-outline {
@@ -508,44 +538,37 @@
 
 @utility surface-paper-mist {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-mist.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-mist.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-lilac {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-lilac.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-lilac.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-cream {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-cream.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-cream.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-kraft {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-kraft.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-kraft.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-teal {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-teal.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-teal.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-coral {
   border: 1px solid transparent;
-  border-image: url("/textures/paper-coral.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/paper-coral.png") 60 fill / 30px stretch;
 }
 
 @utility surface-paper-blush {
   border: 1px solid transparent;
-  border-image: url("/textures/slip-danger.png") 60 fill / 30px stretch;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
+  --paper: url("/textures/slip-danger.png") 60 fill / 30px stretch;
 }
 
 /* A chosen chip. Chips that are not chosen use the plain label. */
@@ -557,12 +580,11 @@
 
 /* A page torn from a notebook, with torn strips along the top and the bottom. */
 @utility surface-page {
-  background:
+  --sheet:
     url("/textures/page-top.png") top / 100% 62px no-repeat,
     url("/textures/page-end.png") bottom / 100% 16px no-repeat,
     linear-gradient(#f4f0e3, #f4f0e3) 1px 60px / calc(100% - 2px)
       calc(100% - 74px) no-repeat;
-  filter: drop-shadow(0 var(--lift, 3px) 2px #3a223052);
 }
 
 /* The same with ruled lines and a margin, to read a letter on. */

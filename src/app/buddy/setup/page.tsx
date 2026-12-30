@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Bar, SlowScreen } from "@/components/state-screen";
+import { TicketPaper } from "@/components/ticket";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile } from "@/lib/buddy-profile/data";
 import { requireStaff } from "@/lib/staff/current";
@@ -41,8 +42,8 @@ export default function SetupPage(props: PageProps<"/buddy/setup">) {
       fallback={
         <BuddyPage title={title} waiting>
           <Bar className="h-8 w-56" />
-          <div className="relative -mx-2 mt-8 h-[214px] surface-ticket">
-            <span className="absolute inset-0 bg-[#e6705a] creased ticket-edge" />
+          <div className="relative -mx-2 mt-8 h-[214px]">
+            <TicketPaper className="bg-[#e6705a]" />
             <span className="absolute inset-x-6 inset-y-[15px] bg-[#fffbef]" />
           </div>
           <Bar className="mt-10 h-12 w-full" />
