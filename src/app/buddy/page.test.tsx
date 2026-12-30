@@ -22,6 +22,7 @@ vi.mock("@/lib/buddy-profile/data", () => ({
   getMyAlias: async () => "นักซิ่งสะพานลอย",
   getMyBuddyProfile: async () => null,
 }));
+vi.mock("@/lib/staff/me", () => ({ getMe: async () => ({ account: "me" }) }));
 vi.mock("@/lib/partner/data", () => ({ listPartners: vi.fn() }));
 vi.mock("@/lib/missions/data", () => ({
   listMyMissions: vi.fn(),

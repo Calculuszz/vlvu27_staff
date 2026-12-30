@@ -314,6 +314,10 @@ for (const { user, path, heading } of [
   { user: "paired", path: "/buddy/setup/hints", heading: "ใบ้ตัวเอง 4 ข้อ" },
   { user: "left", path: "/buddy/partner", heading: "กำลังหาคู่ใหม่ให้คุณ" },
   { user: "alone", path: "/buddy/partner", heading: "ยังไม่มีคู่ของคุณ" },
+  { user: "paired", path: "/buddy/reveal", heading: /^A+ คือใคร$/ },
+  { user: "left", path: "/buddy/reveal", heading: "กำลังหาคู่ใหม่ให้คุณ" },
+  { user: "alone", path: "/buddy/reveal", heading: "ยังไม่มีคู่ของคุณ" },
+  { user: "revealed", path: "/buddy/reveal", heading: /^A+$/ },
 ] as const) {
   test(`${path} fits and has no accessibility violations for ${user}`, async ({
     page,

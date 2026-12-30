@@ -7,10 +7,10 @@ const encode = (value: object) =>
 export async function signIn(
   context: BrowserContext,
   /**
-   * The last three have an alias. `paired` has two chats, `left` a pair that is
-   * over, and `alone` no pair yet.
+   * The last four have an alias. `paired` has two chats, `left` a pair that is
+   * over, `alone` no pair yet, and for `revealed` the day of the reveal has come.
    */
-  user: "staff" | "admin" | "guest" | "paired" | "left" | "alone",
+  user: "staff" | "admin" | "guest" | "paired" | "left" | "alone" | "revealed",
 ) {
   const expires_at = Math.floor(Date.now() / 1000) + 3600;
   const session = {
@@ -32,5 +32,7 @@ export async function signIn(
       value: `base64-${encode(session)}`,
       url: "http://localhost:3000",
     },
+    // Or the front page would lead to the tour (see src/app/tour/seen.ts).
+    { name: "vlvu27-tour", value: "seen", url: "http://localhost:3000" },
   ]);
 }

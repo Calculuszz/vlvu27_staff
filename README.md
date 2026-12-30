@@ -5,7 +5,7 @@ Vid Luv Vid U (VLVU27) is an internal web application for staff. One Google sign
 - **Buddy&Budder** helps buddy pairs stay in touch and complete weekly missions together.
 - **Mental Health** gives staff a private place to check in on how they feel and to ask HR for support.
 
-> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. In Buddy&Budder, the home, pairs, profiles, the chat, the letters, the missions, the leaderboard and Vid Love Tok work.
+> **Status:** The project foundation is in place. Sign-in, roles, the Staff list and Mental Health work. A tour teaches the web app on the first visit. In Buddy&Budder, the home, pairs, profiles, the chat, the letters, the missions, the leaderboard and Vid Love Tok work.
 
 ## Tech Stack
 
@@ -238,6 +238,8 @@ At `/buddy/partner`, Staff see their partner's alias, hints and favorite foods. 
 insert into private.project (reveal_at) values ('2099-12-31 18:00+07')
 on conflict (only_row) do update set reveal_at = excluded.reveal_at;
 ```
+
+At `/buddy/reveal`, a ticket for each partner counts down to that moment, and then Staff tear it to see who it was. The home of Buddy&Budder leads there. The countdown follows the clock of the device, but the names only come once the database says that it is time. Which tickets someone has torn is only kept in their browser. The partner's page has the names from the reveal on, whether or not the ticket was torn.
 
 `private.partner_fields` says when a partner sees each of the other things: `always`, `after_reveal` or `never`. HR has not decided yet, so it shows the least, and what someone expects of the project and their birthday are on `never`. The names always wait for the reveal.
 

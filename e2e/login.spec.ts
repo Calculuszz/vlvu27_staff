@@ -32,6 +32,7 @@ test("private pages send visitors to sign in and remember the page", async ({
     "/buddy/setup/hints",
     "/buddy/partner/hints",
     "/buddy/partner",
+    "/buddy/reveal",
     "/buddy/admin/announcements",
     "/buddy/admin/clips",
     "/buddy/admin/pairs",
