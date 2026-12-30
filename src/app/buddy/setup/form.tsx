@@ -16,18 +16,16 @@ import {
   FIRST_BIRTHDAY,
   isOwnName,
   MAX_EXPECTATION,
-  MAX_HINT,
   today,
 } from "@/lib/buddy-profile/schema";
 import { signedOut } from "@/lib/staff/messages";
 import { saveBuddyProfile } from "./actions";
 import { PhotoPicker } from "./photo";
 
-const titles = ["คู่จะเรียกคุณว่าอะไร", "ทิ้งคำใบ้ให้คู่เดา", "อีกนิดเดียวก็ครบเล่ม"];
+const titles = ["คู่จะเรียกคุณว่าอะไร", "ของที่ชอบกิน", "อีกนิดเดียวก็ครบเล่ม"];
 
 const empty: BuddyProfile = {
   alias: "",
-  hint: null,
   expectation: null,
   birthday: null,
   photo: null,
@@ -232,18 +230,6 @@ export function SetupForm({
 
         {page === 2 && (
           <>
-            <div className="-mx-2.5 mt-3 px-[25px] py-7 surface-paper-sun">
-              <Writing
-                label="คำใบ้จากคุณ"
-                hint="คู่จะเห็นข้อความนี้ อย่าใส่ชื่อจริงหรือ IG"
-                placeholder="เช่น เราเดินมาจากตึกที่แมวเยอะที่สุด"
-                value={profile.hint ?? ""}
-                maxLength={MAX_HINT}
-                readOnly={saving}
-                onChange={(event) => change({ hint: event.target.value })}
-              />
-            </div>
-            <h2 className="mt-5 text-[21px] leading-8 font-bold">ของที่ชอบกิน</h2>
             <p className="mb-2">คู่เห็นรายการนี้ เผื่ออยากซื้ออะไรมาฝาก</p>
             <FoodsField value={foods} disabled={saving} onChange={setFoods} />
           </>

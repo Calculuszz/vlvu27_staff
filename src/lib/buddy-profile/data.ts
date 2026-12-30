@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 
 const profile = z.object({
   alias: z.string(),
-  hint: z.string().nullable(),
   expectation: z.string().nullable(),
   birthday: z.string().nullable(),
   // Postgres breaks base64 into lines.

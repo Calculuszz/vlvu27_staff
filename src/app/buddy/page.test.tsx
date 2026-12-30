@@ -41,7 +41,6 @@ const partner: PartnerProfile = {
   my_role: "budder",
   state: "ready",
   alias: "เจ้าหญิงเทปยืด",
-  hint: null,
   favorite_foods: null,
   photo: null,
   department: null,
