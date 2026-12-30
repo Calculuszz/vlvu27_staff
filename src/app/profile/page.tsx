@@ -21,12 +21,14 @@ function Row({
   href,
   icon,
   title,
+  prefetch,
   children,
 }: {
   /** Without an address there is nothing to open yet. */
   href?: string;
   icon: string;
   title: string;
+  prefetch?: false;
   children: React.ReactNode;
 }) {
   const row =
@@ -50,7 +52,7 @@ function Row({
       {!href ? (
         <div className={row}>{content}</div>
       ) : href.startsWith("/") ? (
-        <Link href={href} className={row}>
+        <Link href={href} prefetch={prefetch} className={row}>
           {content}
         </Link>
       ) : (
@@ -120,6 +122,9 @@ async function Profile() {
         </Row>
         <Row icon="shield-check" title="ข้อมูลของฉัน" href="/profile/data">
           ใครเห็นอะไร และเก็บไว้นานเท่าไร
+        </Row>
+        <Row icon="info" title="ดูวิธีใช้อีกรอบ" href="/tour" prefetch={false}>
+          ลองเล่นเว็บทีละขั้น
         </Row>
         <Row icon="phone" title="ติดต่อ HR" href={hrContact?.href}>
           {hrContact?.label ?? "กำลังรอช่องทางจาก HR"}

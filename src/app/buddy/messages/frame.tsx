@@ -17,6 +17,7 @@ export function MessagesFrame({
   action,
   scrolls = false,
   waiting,
+  tabs = buddyTabs,
   children,
 }: {
   current: (typeof parts)[number]["id"];
@@ -26,6 +27,7 @@ export function MessagesFrame({
   scrolls?: boolean;
   /** See Page. */
   waiting?: boolean;
+  tabs?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -36,7 +38,7 @@ export function MessagesFrame({
       back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" }}
       action={action}
       // A keyboard on the screen leaves no room for these (see use-screen.ts).
-      tabs={<div className="in-data-typing:hidden">{buddyTabs}</div>}
+      tabs={<div className="in-data-typing:hidden">{tabs}</div>}
     >
       <nav
         aria-label="ข้อความ"

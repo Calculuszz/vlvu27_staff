@@ -32,5 +32,7 @@ export async function signIn(
       value: `base64-${encode(session)}`,
       url: "http://localhost:3000",
     },
+    // Or the front page would lead to the tour (see src/app/tour/seen.ts).
+    { name: "vlvu27-tour", value: "seen", url: "http://localhost:3000" },
   ]);
 }
