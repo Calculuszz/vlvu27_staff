@@ -154,6 +154,11 @@ erDiagram
     uuid announcement_id PK
     uuid staff_id PK
   }
+  notification_reads {
+    uuid staff_id PK
+    uuid item_id PK "a pair, a mission or a letter"
+    timestamptz read_at
+  }
 ```
 
 | Table                                   | Created in                                                                                                 |
@@ -168,6 +173,7 @@ erDiagram
 | `leaderboard_snapshots`                 | [VLV-126](https://linear.app/vlvu2027/issue/VLV-126)                                                       |
 | `announcements`                         | [VLV-138](https://linear.app/vlvu2027/issue/VLV-138)                                                       |
 | `opened_events`                         | The new Overview                                                                                           |
+| `notification_reads`                    | [VLV-38](https://linear.app/vlvu2027/issue/VLV-38)                                                         |
 | `clips`, `clip_id` in `messages`        | [VLV-143](https://linear.app/vlvu2027/issue/VLV-143), [VLV-145](https://linear.app/vlvu2027/issue/VLV-145) |
 | `exports`                               | [VLV-131](https://linear.app/vlvu2027/issue/VLV-131)                                                       |
 | `reveal_at`, added to `private.project` | [VLV-105](https://linear.app/vlvu2027/issue/VLV-105)                                                       |
@@ -243,6 +249,12 @@ Before a change, admins see what `pair_impact()` counts. It counts the messages,
 
 `export_participation()` returns what goes into the file and writes a row in `private.exports` in the same transaction, so there is no file without a record. None of the three reads a Mental Health table.
 
+### Notifications
+
+`my_notifications()` works the list out from the chats, missions and letters that are there, so nothing is stored about a notification itself. `notification_reads` only keeps when someone last looked at one. It never returns a real name, a Staff ID or a word of a message or a letter, only the alias of the partner.
+
+A new message or letter sends an empty signal to `person:<user id>`, which only that person may listen to. The browser then calls `my_notifications()`. A mission begins on a date, so it sends no signal.
+
 ### When Data Is Deleted
 
 This is a proposal, for HR to confirm in [VLV-39](https://linear.app/vlvu2027/issue/VLV-39).
@@ -250,6 +262,7 @@ This is a proposal, for HR to confirm in [VLV-39](https://linear.app/vlvu2027/is
 | Data                              | Deleted                                       |
 | --------------------------------- | --------------------------------------------- |
 | Messages, letters and reports     | Within 30 days after the project              |
+| Which notifications were read     | Within 30 days after the project              |
 | Profiles                          | Within 30 days after the project              |
 | Pairs, confirmations and rankings | Within 30 days after the project              |
 | Staff list and roles              | Last, because everything above refers to them |

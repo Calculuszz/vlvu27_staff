@@ -1,17 +1,13 @@
 import Image from "next/image";
-import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { OfflineStrip } from "@/components/offline-strip";
 import { Part } from "@/components/part";
 import { Leaving } from "@/components/leaving";
 import { heart, smile } from "@/components/pixel-art";
-import { Polaroid } from "@/components/polaroid";
 import { Bar, Cassette, SlowNotice } from "@/components/state-screen";
 import { Paper } from "@/components/ui";
-import { getMyAlias, getMyPhoto } from "@/lib/buddy-profile/data";
+import { getMyAlias } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
-import { initial } from "@/lib/staff/initial";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
@@ -19,6 +15,7 @@ import { DeletionReminder } from "./admin/deletion/reminder";
 import { ReportReminder } from "./buddy/admin/reports/reminder";
 import { SupportReminder } from "./care/admin/support/reminder";
 import { MoodCheckPrompt } from "./care/mood-check/prompt";
+import { MyMenu } from "./my-menu";
 import { LatestAnnouncement, NextEvent } from "./news/latest";
 import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
@@ -36,24 +33,6 @@ async function nickname() {
 
 async function Name() {
   return <span className="min-w-0 break-words">{await nickname()}</span>;
-}
-
-async function Photo() {
-  const picture = getMyPhoto();
-  let name = "";
-  try {
-    name = await nickname();
-  } catch (error) {
-    unstable_rethrow(error);
-  }
-  return (
-    <Polaroid
-      size="small"
-      letter={initial(name)}
-      picture={await picture}
-      className="rotate-4"
-    />
-  );
 }
 
 /** Must not say that there is no event when that is not known. */
@@ -117,7 +96,7 @@ export default function Home() {
           <div className="relative mx-auto max-w-[480px] px-6 pb-9">
             <div className="absolute top-[28px] left-[calc(50%-13px)] h-[213px] w-[272px] rotate-[2.5deg] surface-paper-sun" />
 
-            <header className="relative -mx-6 h-[68px]">
+            <header className="relative z-20 -mx-6 h-[68px]">
               <div className="absolute inset-x-[-16.5px] -top-[29.6px] h-[107px] surface-paper min-[480px]:inset-x-[calc(240px-50vw-16px)]" />
               <Image
                 src="/logo.png"
@@ -127,19 +106,7 @@ export default function Home() {
                 priority
                 className="absolute top-[5px] left-[17px] h-auto w-[57px] -rotate-4 drop-shadow-[0_2px_2px_#3a223047]"
               />
-              <Link
-                href="/profile"
-                aria-label="โปรไฟล์ของฉัน"
-                className="absolute top-1 right-[17px]"
-              >
-                <Suspense
-                  fallback={
-                    <Polaroid size="small" letter="" className="rotate-4" />
-                  }
-                >
-                  <Photo />
-                </Suspense>
-              </Link>
+              <MyMenu className="absolute top-1 right-[17px]" />
             </header>
             <div className="-mx-6">
               <OfflineStrip />

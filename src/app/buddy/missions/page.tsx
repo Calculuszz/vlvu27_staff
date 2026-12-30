@@ -9,6 +9,7 @@ import { partnerName } from "@/lib/messages/schema";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import { mainMission, missionState } from "@/lib/missions/mine";
 import { initial } from "@/lib/staff/initial";
+import { MarkRead } from "../../notifications/mark-read";
 import { buddyTabs } from "../tabs";
 import { MissionCard } from "./card";
 import { Mission } from "./mission";
@@ -65,6 +66,7 @@ async function Missions({
         )
       }
     >
+      <MarkRead ids={missions.filter(({ open }) => open).map(({ id }) => id)} />
       {main && state ? (
         <Mission
           key={`${chat?.id} ${main.id}`}

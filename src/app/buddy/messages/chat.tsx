@@ -14,6 +14,7 @@ import {
   partnerName,
   wordsOf,
 } from "@/lib/messages/schema";
+import { useRead } from "../../notifications/mark-read";
 import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
 import { Bubbles, UnsentBubble } from "./bubbles";
@@ -108,6 +109,8 @@ export function Chat({
   const list = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLButtonElement>(null);
   useScreen();
+  const lastOfPartner = messages.findLast(({ is_mine }) => !is_mine)?.sent_at;
+  useRead(lastOfPartner ? [chat.id] : [], lastOfPartner);
 
   // Next.js keeps a page that someone left, and these would still be open.
   useLayoutEffect(

@@ -3,6 +3,7 @@ import { OfflineGuard } from "@/components/offline";
 import { PageMotion } from "@/components/page-motion";
 import { fonts } from "./fonts";
 import "./globals.css";
+import { LiveNotifications } from "./notifications/live";
 
 export const metadata: Metadata = {
   title: "Vid Luv Vid U",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <OfflineGuard />
         <PageMotion />
+        <LiveNotifications />
       </body>
     </html>
   );

@@ -20,10 +20,7 @@ test("the logo, the profile and both systems are there while loading", () => {
   expect(
     screen.getByRole("img", { name: "Vid Luv Vid U 2027" }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "โปรไฟล์ของฉัน" })).toHaveAttribute(
-    "href",
-    "/profile",
-  );
+  expect(screen.getByRole("button", { name: "เมนูของฉัน" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Mental\s*Health/ })).toHaveAttribute(
     "href",
     "/care",

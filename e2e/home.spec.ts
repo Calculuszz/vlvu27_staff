@@ -13,6 +13,7 @@ const pages = [
   { path: "/profile/foods", heading: "ใส่แล้ว" },
   { path: "/profile/data", heading: "ข้อมูลของฉัน" },
   { path: "/news", heading: "ประกาศ" },
+  { path: "/notifications", heading: "ยังไม่มีแจ้งเตือน" },
   { path: news(1), heading: "ประชุมสามัญ" },
   { path: news(2), heading: "Mood Check รอบใหม่เปิดแล้ว" },
   { path: news(3), heading: "นัดนี้ไม่มีแล้ว" },
@@ -67,13 +68,14 @@ test("the photo of the visitor leads to their profile", async ({
 }) => {
   await signIn(context, "paired");
   await page.goto("/");
-  const link = page.getByRole("link", { name: "โปรไฟล์ของฉัน" });
-  const photo = link.locator('img[src^="data:"]');
+  const menu = page.getByRole("button", { name: "เมนูของฉัน" });
+  const photo = menu.locator('img[src^="data:"]');
   await expect(photo).toBeVisible();
   expect(
     await photo.evaluate((image: HTMLImageElement) => image.naturalWidth),
   ).toBeGreaterThan(0);
-  await link.click();
+  await menu.click();
+  await page.getByRole("link", { name: "โปรไฟล์ของฉัน" }).click();
   await expect(page.locator('img[src^="data:"]:visible')).toHaveCount(1);
 });
 
@@ -118,6 +120,7 @@ test("no page scrolls sideways", async ({ page }) => {
       "/profile/data",
       "/profile/foods",
       "/news",
+      "/notifications",
       news(1),
       news(2),
       news(3),

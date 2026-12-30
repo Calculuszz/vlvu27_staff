@@ -8,6 +8,7 @@ import { readLetter } from "@/lib/letters/data";
 import { dayName } from "@/lib/letters/when";
 import { listChats } from "@/lib/messages/data";
 import { partnerName, partnerRole } from "@/lib/messages/schema";
+import { MarkRead } from "../../../../notifications/mark-read";
 import { OpenButton } from "../open-button";
 import { ClosedEnvelope } from "../pictures";
 import { LetterView } from "./view";
@@ -41,6 +42,7 @@ async function Details({
 
   return (
     <Around>
+      {!letter.is_mine && <MarkRead ids={[letter.id]} />}
       {letter.is_open === false && letter.status === "shown" ? (
         <>
           <div className="relative h-[388px]">
