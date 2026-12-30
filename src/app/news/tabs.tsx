@@ -28,7 +28,7 @@ export function NewsTabs({
             className={`min-h-[52px] flex-1 px-2 leading-6 ${
               shown === index
                 ? "font-bold drop-shadow-[0_3px_2px_#3a223052] surface-label-sun"
-                : "font-semibold surface-label-plain [filter:none]"
+                : "font-semibold surface-label-plain before:filter-none!"
             }`}
             onClick={() => setShown(index)}
           >

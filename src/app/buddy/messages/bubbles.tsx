@@ -126,7 +126,7 @@ function Bubble({
         <button
           type="button"
           aria-label={`รายงานข้อความ ${wordsOf(message)}`}
-          className={`${paper} cursor-pointer outline-2 outline-navy surface-paper outline-dashed focus-visible:outline-solid`}
+          className={`${paper} cursor-pointer outline-2 outline-navy outline-dashed surface-paper focus-visible:outline-solid`}
           onClick={onPick}
         >
           {content}

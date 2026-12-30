@@ -13,7 +13,7 @@ import {
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 const chip =
-  "flex min-h-[52px] shrink-0 items-center px-[18px] leading-6 font-semibold whitespace-nowrap surface-label-plain filter-none!";
+  "flex min-h-[52px] shrink-0 items-center px-[18px] leading-6 font-semibold whitespace-nowrap surface-label-plain before:filter-none!";
 
 /** Questions to start with, and the box to write in. */
 export function Composer({

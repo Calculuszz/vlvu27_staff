@@ -50,7 +50,7 @@ export function MessagesFrame({
             className={`flex min-h-[54px] flex-1 items-center justify-center leading-6 ${
               id === current
                 ? "font-bold surface-label-main"
-                : "font-semibold surface-label-plain filter-none!"
+                : "font-semibold surface-label-plain before:filter-none!"
             }`}
           >
             {label}
