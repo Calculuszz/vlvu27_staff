@@ -17,7 +17,7 @@ const day = (options: Intl.DateTimeFormatOptions, date: Date) =>
   }).format(date);
 
 /** Something about the partner, or why it is not there. */
-function Fact({
+export function Fact({
   name,
   locked,
   wide,

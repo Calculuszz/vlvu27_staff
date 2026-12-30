@@ -132,6 +132,17 @@ const partners = {
     partner({ state: "not_joined" }),
   ],
   left: [partner({ state: "left" })],
+  revealed: ["budder", "buddy"].map((my_role) =>
+    partner({
+      pair_id: my_role === "budder" ? chat : `${chat.slice(0, -1)}2`,
+      my_role,
+      alias: my_role === "budder" ? "A".repeat(20) : "Iced water",
+      nickname: my_role === "budder" ? "Tonkhao" : "Phupha",
+      full_name: "Test Person",
+      department: "Workshop",
+      reveal_at: "2026-12-01T10:00:00+00:00",
+    }),
+  ),
 };
 const report = (n, more) => ({
   id: `20000000-0000-4000-8000-00000000000${n}`,
@@ -210,7 +221,9 @@ const answers = {
       ? []
       : [{ ...person, roles: user === "admin" ? ["admin"] : [] }],
   my_alias: (user) =>
-    ["paired", "left", "alone"].includes(user) ? "Test alias" : null,
+    ["paired", "left", "alone", "revealed"].includes(user)
+      ? "Test alias"
+      : null,
   my_partner_profiles: (user) => partners[user] ?? [],
   my_chats: (user) =>
     [
