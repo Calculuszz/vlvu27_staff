@@ -7,10 +7,10 @@ const encode = (value: object) =>
 export async function signIn(
   context: BrowserContext,
   /**
-   * The last three have an alias. `paired` has two chats, `left` a pair that is
-   * over, and `alone` no pair yet.
+   * The last four have an alias. `paired` has two chats, `left` a pair that is
+   * over, `alone` no pair yet, and for `revealed` the day of the reveal has come.
    */
-  user: "staff" | "admin" | "guest" | "paired" | "left" | "alone",
+  user: "staff" | "admin" | "guest" | "paired" | "left" | "alone" | "revealed",
 ) {
   const expires_at = Math.floor(Date.now() / 1000) + 3600;
   const session = {

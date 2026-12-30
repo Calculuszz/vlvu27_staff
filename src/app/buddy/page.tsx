@@ -15,6 +15,7 @@ import { missionsHref } from "@/lib/missions/mine";
 import { listPartners } from "@/lib/partner/data";
 import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
+import { getMe } from "@/lib/staff/me";
 import { dayName, shortDay, today } from "@/lib/support/days";
 import { LatestAnnouncement } from "../news/latest";
 import { ReportReminder } from "./admin/reports/reminder";
@@ -22,6 +23,7 @@ import { GoTo } from "./go-to";
 import { MenuRow } from "./menu-row";
 import { Confirmed, MissionPaper } from "./mission-paper";
 import { PairCard } from "./pair-card";
+import { RevealDoor } from "./reveal/door";
 import { NoPartner, NotJoined, PairOver } from "./partner/waiting";
 import { buddyTabs } from "./tabs";
 import { Tapes } from "./tapes";
@@ -287,6 +289,7 @@ export async function Home({
       </BuddyPage>
     );
   const partners = await partnersIfKnown();
+  const account = (await getMe())?.account;
   const partner =
     partners?.find(({ my_role }) => my_role === as) ??
     partners?.find(({ state }) => state === "ready") ??
@@ -316,6 +319,9 @@ export async function Home({
         name={partner ? undefined : unknown}
       />
       <Reminder />
+      {partners && account && (
+        <RevealDoor partners={partners} account={account} />
+      )}
       {partner ? (
         <Suspense fallback={loadingMission}>
           <Part
