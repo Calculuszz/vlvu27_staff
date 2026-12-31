@@ -10,6 +10,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { Rolling } from "@/components/rolling";
 import { scenePaper } from "@/components/scene";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
@@ -27,6 +28,7 @@ import { signedOut } from "@/lib/staff/messages";
 import { shortDay } from "@/lib/support/days";
 import { confirmMission, unconfirmMission } from "./actions";
 import { TapeOnPaper } from "./parts";
+import { Scraps } from "./scraps";
 
 type MissionProps = {
   mission: MyMission;
@@ -46,6 +48,18 @@ const news: Partial<Record<MissionState, string>> = {
   missed: "ภารกิจนี้หมดเวลาแล้ว",
 };
 
+/** The sticker on the paper of a mission that is done. */
+const DoneSticker = ({ isNew }: { isNew: boolean }) => (
+  <Image
+    src="/done.png"
+    alt=""
+    width={400}
+    height={177}
+    loading="eager"
+    className={`${sticker} relative z-2 mt-1 -mb-1.5 ml-auto w-[112px] origin-right -rotate-4 ${isNew ? "motion-safe:animate-stamp" : ""}`}
+  />
+);
+
 function Done({
   mission: { points, streakPoints },
   isNew,
@@ -54,7 +68,7 @@ function Done({
   isNew: boolean;
 }) {
   return (
-    <div className="-mx-2.5 mt-3 flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
+    <div className="relative -mx-2.5 mt-3 flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
       <Image
         src="/star.png"
         alt=""
@@ -63,18 +77,27 @@ function Done({
         loading="eager"
         className={`${sticker} mx-[5px] -my-3 w-20 shrink-0 -rotate-10 ${isNew ? "motion-safe:animate-land" : "idle-twinkle"}`}
       />
-      <p className="mt-1 min-w-0 self-start text-[15px] leading-[23px]">
-        <b className="block text-[21px] leading-7">
-          ภารกิจสำเร็จ ได้{" "}
-          <span className="font-head font-bold">{points + streakPoints}</span>{" "}
-          คะแนน
-        </b>
-        <span className="mt-0.5 block">
-          {streakPoints > 0
-            ? `ทำครบทั้งคู่ ${points} และทำต่อเนื่อง ${streakPoints}`
-            : "ทำครบทั้งคู่"}
-        </span>
-      </p>
+      <div className="min-w-0 flex-1">
+        <p className="mt-1 text-[15px] leading-[23px]">
+          <b className="block text-[21px] leading-7">
+            ภารกิจสำเร็จ ได้{" "}
+            <span className="font-head font-bold">
+              <Rolling
+                value={points + streakPoints}
+                from={isNew ? 0 : undefined}
+              />
+            </span>{" "}
+            คะแนน
+          </b>
+          <span className="mt-0.5 block">
+            {streakPoints > 0
+              ? `ทำครบทั้งคู่ ${points} และทำต่อเนื่อง ${streakPoints}`
+              : "ทำครบทั้งคู่"}
+          </span>
+        </p>
+        <DoneSticker isNew={isNew} />
+      </div>
+      {isNew && <Scraps />}
     </div>
   );
 }
@@ -175,7 +198,9 @@ function MissionView({ mission, state, chat, letters }: MissionProps) {
     </div>
   );
   return (
-    <div className="-mt-[17px] flex flex-col">
+    <div
+      className={`-mt-[17px] flex flex-col ${changed && state === "done" ? "motion-safe:animate-thud" : ""}`}
+    >
       <p>
         {mission.kind === "special" ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${mission.weekNo}`}{" "}
         {mission.open ? "ทำได้ถึง" : "ปิดเมื่อ"} {shortDay(mission.endsOn)}

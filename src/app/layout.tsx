@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { firstToday } from "@/components/first-today";
 import { OfflineGuard } from "@/components/offline";
 import { PageMotion } from "@/components/page-motion";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { fonts } from "./fonts";
 import "./globals.css";
 import { LiveNotifications } from "./notifications/live";
@@ -13,11 +15,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" data-system="main" className={fonts}>
+    <html
+      lang="th"
+      data-system="main"
+      className={fonts}
+      suppressHydrationWarning
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: firstToday }} />
         {children}
         <OfflineGuard />
         <PageMotion />
+        <PullToRefresh />
         <LiveNotifications />
       </body>
     </html>

@@ -22,7 +22,7 @@ export function LatestCard({
         alt=""
         width={92}
         height={28}
-        className="absolute top-0 right-[-10px] h-7 w-[92px] rotate-20 opacity-94"
+        className="sticks-tape absolute top-0 right-[-10px] h-7 w-[92px] rotate-20 opacity-94 [--n:10]"
       />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] leading-[23px]">
@@ -36,7 +36,7 @@ export function LatestCard({
     </>
   );
   return href ? (
-    <Link href={href} className={card}>
+    <Link data-card href={href} className={card}>
       {content}
     </Link>
   ) : (

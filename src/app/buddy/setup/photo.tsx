@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { Developing } from "@/components/developing";
 import { TicketPaper } from "@/components/ticket";
 import { focusRing, sticker } from "@/components/ui";
 import { MAX_FILE_BYTES } from "@/lib/buddy-profile/schema";
@@ -52,6 +53,8 @@ export function PhotoPicker({
 }) {
   const [problem, setProblem] = useState<string>();
   const [reading, startReading] = useTransition();
+  /** Came out of the camera on this page, so it still has to show up. */
+  const [taken, setTaken] = useState(false);
   const off = disabled || reading;
 
   // Shown when the connection drops, which is too late to fetch it.
@@ -69,6 +72,7 @@ export function PhotoPicker({
         const redrawn = await redrawPicture(file, MAX_SIDE);
         startReading(() => {
           onChange(redrawn);
+          setTaken(true);
           onStuck(false);
         });
       } catch {
@@ -87,13 +91,15 @@ export function PhotoPicker({
           >
             <span className="sr-only">{photo ? "เปลี่ยนรูป" : "แปะรูปคุณ"}</span>
             {photo && !problem ? (
-              <Image
-                src={`data:image/jpeg;base64,${photo}`}
-                alt=""
-                fill
-                unoptimized
-                className="object-cover"
-              />
+              <Developing key={photo} on={taken}>
+                <Image
+                  src={`data:image/jpeg;base64,${photo}`}
+                  alt=""
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </Developing>
             ) : (
               <span
                 aria-hidden

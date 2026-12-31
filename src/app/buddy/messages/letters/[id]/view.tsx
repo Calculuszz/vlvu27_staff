@@ -11,6 +11,7 @@ import { hrCard } from "../../hr-card";
 import { reportLetter } from "../actions";
 import { isComingOut, letterIsOut } from "../coming-out";
 import { OpenEnvelope } from "../pictures";
+import { Unsealing } from "./unsealing";
 
 const notShown = {
   hidden: "จดหมายฉบับนี้ถูกซ่อน หลัง Admin ตรวจแล้ว",
@@ -68,24 +69,30 @@ export function LetterView({
       <h1 className="sr-only">
         {is_mine ? `จดหมายที่คุณส่งถึง ${partner}` : `จดหมายจาก ${signed_as}`}
       </h1>
-      <article
-        className={`surface-page-ruled relative z-10 -mt-1.5 min-h-[306px] pt-[67px] pr-6 pb-[35px] pl-[66px] font-hand text-lg leading-[34px] ${moving ? "motion-safe:animate-letter-out" : ""}`}
-        onAnimationEnd={stop}
-      >
-        <p className="wrap-anywhere whitespace-pre-line">{body}</p>
-        {/* Leaves room for the heart. */}
-        <p className="pr-10 wrap-anywhere">จาก {signed_as}</p>
-        {real_name && <p className="pr-10 wrap-anywhere">ชื่อจริง {real_name}</p>}
-        <Image
-          src="/heart-small.png"
-          alt=""
-          width={64}
-          height={64}
-          className={`idle-beat ${sticker} absolute right-[10px] -bottom-3 rotate-9`}
-        />
-      </article>
+      <Unsealing moving={moving}>
+        <article
+          className={`surface-page-ruled relative -mt-1.5 min-h-[306px] pt-[67px] pr-6 pb-[35px] pl-[66px] font-hand text-lg leading-[34px] ${moving ? "motion-safe:animate-letter-out" : ""}`}
+          onAnimationEnd={stop}
+        >
+          <p className="wrap-anywhere whitespace-pre-line">{body}</p>
+          {/* Leaves room for the heart. */}
+          <p className="pr-10 wrap-anywhere">จาก {signed_as}</p>
+          {real_name && (
+            <p className="pr-10 wrap-anywhere">ชื่อจริง {real_name}</p>
+          )}
+          <Image
+            src="/heart-small.png"
+            alt=""
+            width={64}
+            height={64}
+            className={`idle-beat ${sticker} absolute right-[10px] -bottom-3 rotate-9`}
+          />
+        </article>
+      </Unsealing>
       <div aria-hidden className="relative -mt-[136px] h-[417px]">
-        <OpenEnvelope className="absolute top-0 left-[calc(50%-201px)] w-[402px] -rotate-2" />
+        <OpenEnvelope
+          className={`absolute top-0 left-[calc(50%-201px)] w-[402px] -rotate-2 ${moving ? "motion-safe:invisible" : ""}`}
+        />
       </div>
       <div className="relative mt-auto flex flex-col items-center gap-2 pt-[59px] pb-1">
         {is_mine ? (

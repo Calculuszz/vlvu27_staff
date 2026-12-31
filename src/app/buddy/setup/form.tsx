@@ -1,7 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import {
+  addTransitionType,
+  startTransition,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  ViewTransition,
+} from "react";
 import { preload } from "react-dom";
 import { saveFoods } from "@/app/profile/foods/actions";
 import { type Foods, FoodsField, withTyped } from "@/components/foods-field";
@@ -23,6 +32,18 @@ import { saveBuddyProfile } from "./actions";
 import { PhotoPicker } from "./photo";
 
 const titles = ["คู่จะเรียกคุณว่าอะไร", "ของที่ชอบกิน", "อีกนิดเดียวก็ครบเล่ม"];
+
+/** Turns like a book, see globals.css. The first page is just there. */
+const leafIn = {
+  "leaf-next": "leaf-under",
+  "leaf-back": "leaf-lands",
+  default: "none",
+};
+const leafOut = {
+  "leaf-next": "leaf-turns",
+  "leaf-back": "leaf-under",
+  default: "none",
+};
 
 const empty: BuddyProfile = {
   alias: "",
@@ -113,13 +134,18 @@ export function SetupForm({
   }
 
   function turnTo(other: number) {
-    setPage(other);
-    setProblem(undefined);
-    setDone(false);
+    // In a transition, because only then the leaf can turn.
+    startTransition(() => {
+      if (other !== page)
+        addTransitionType(other > page ? "leaf-next" : "leaf-back");
+      setPage(other);
+      setProblem(undefined);
+      setDone(false);
+    });
   }
 
   function refuseAlias(message: string) {
-    setPage(1);
+    turnTo(1);
     setAliasProblem(message);
   }
 
@@ -175,134 +201,151 @@ export function SetupForm({
   return (
     <>
       <form noValidate onSubmit={save} className="flex flex-1 flex-col">
-        <p className="-mt-[13.8px] flex items-center gap-2.5 text-sm leading-[22px] text-ink-muted">
-          หน้า {page} จาก {titles.length}
-          <span aria-hidden className="flex gap-2">
-            {titles.map((title, index) => (
-              <PixelArt
-                key={title}
-                {...(index < page ? stepDone : stepLeft)}
-                side={3}
-              />
-            ))}
-          </span>
-        </p>
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="mt-[1.5px] text-[28px] leading-[42px] font-bold outline-none"
-        >
-          {titles[page - 1]}
-        </h1>
+        <ViewTransition key={page} default="none" enter={leafIn} exit={leafOut}>
+          <div className="-mx-6 -mt-7 -mb-6 flex flex-1 flex-col px-6 pt-7 pb-6">
+            <p className="-mt-[13.8px] flex items-center gap-2.5 text-sm leading-[22px] text-ink-muted">
+              หน้า {page} จาก {titles.length}
+              <span aria-hidden className="flex gap-2">
+                {titles.map((title, index) => (
+                  <PixelArt
+                    key={title}
+                    {...(index < page ? stepDone : stepLeft)}
+                    side={3}
+                  />
+                ))}
+              </span>
+            </p>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="mt-[1.5px] text-[28px] leading-[42px] font-bold outline-none"
+            >
+              {titles[page - 1]}
+            </h1>
 
-        {page === 1 && (
-          <>
-            <PhotoPicker
-              photo={profile.photo}
-              alias={profile.alias}
-              disabled={saving}
-              onChange={(photo) => change({ photo })}
-              onStuck={setPhotoStuck}
-            />
-            <div ref={aliasBox} className="mt-3.5 flex">
-              <Field
-                label="ชื่อในวงการ"
-                placeholder="เช่น นักซิ่งสะพานลอย"
-                value={profile.alias}
-                autoComplete="off"
-                readOnly={saving}
-                error={aliasProblem}
-                hint={
-                  unchanged
-                    ? "ใช้ชื่อนี้ได้"
-                    : savedAlias
-                      ? "เปลี่ยนแล้ว แชทเก่าจะขึ้นชื่อใหม่ด้วย"
-                      : "2 ถึง 20 ตัวอักษร เปลี่ยนทีหลังได้"
-                }
-                onChange={(event) => {
-                  setAliasProblem(undefined);
-                  change({ alias: event.target.value });
-                }}
-              />
-            </div>
-          </>
-        )}
-
-        {page === 2 && (
-          <>
-            <p className="mb-2">คู่เห็นรายการนี้ เผื่ออยากซื้ออะไรมาฝาก</p>
-            <FoodsField value={foods} disabled={saving} onChange={setFoods} />
-          </>
-        )}
-
-        {page === 3 && (
-          <>
-            <div className="-mx-2.5 mt-3 px-[22px] pt-[59px] pb-6 surface-page">
-              <Writing
-                label="อยากได้อะไรจากโครงการนี้"
-                hint="ไม่มีคำตอบถูกผิด ข้ามได้"
-                placeholder="เช่น อยากมีเพื่อนต่างฝ่ายไว้กินข้าวด้วย"
-                value={profile.expectation ?? ""}
-                maxLength={MAX_EXPECTATION}
-                readOnly={saving}
-                onChange={(event) =>
-                  change({ expectation: event.target.value })
-                }
-              />
-            </div>
-            <div className="mt-6 flex">
-              <Field
-                label="วันเกิด"
-                type="date"
-                min={FIRST_BIRTHDAY}
-                max={today()}
-                value={profile.birthday ?? ""}
-                readOnly={saving}
-                hint="HR ยังไม่มีข้อมูลนี้ ข้ามได้"
-                onChange={(event) =>
-                  change({ birthday: event.target.value || null })
-                }
-              />
-            </div>
-          </>
-        )}
-
-        <div className="mt-auto pt-8 pb-3">
-          <p role="status" className="mb-2 text-center font-bold empty:hidden">
-            {done && "บันทึกแล้ว"}
-          </p>
-          <div role="alert" className="mb-3 empty:hidden">
-            {problem && problem !== signedOut && (
-              <div className="surface-outline bg-danger-soft p-3 text-[15px] leading-[23px] [border-image-source:url(/textures/outline-error.png)]!">
-                <p className="text-base leading-7 font-bold">ยังบันทึกไม่สำเร็จ</p>
-                <p>{problem}</p>
-              </div>
+            {page === 1 && (
+              <>
+                <PhotoPicker
+                  photo={profile.photo}
+                  alias={profile.alias}
+                  disabled={saving}
+                  onChange={(photo) => change({ photo })}
+                  onStuck={setPhotoStuck}
+                />
+                <div ref={aliasBox} className="mt-3.5 flex">
+                  <Field
+                    label="ชื่อในวงการ"
+                    placeholder="เช่น นักซิ่งสะพานลอย"
+                    value={profile.alias}
+                    autoComplete="off"
+                    readOnly={saving}
+                    error={aliasProblem}
+                    hint={
+                      unchanged
+                        ? "ใช้ชื่อนี้ได้"
+                        : savedAlias
+                          ? "เปลี่ยนแล้ว แชทเก่าจะขึ้นชื่อใหม่ด้วย"
+                          : "2 ถึง 20 ตัวอักษร เปลี่ยนทีหลังได้"
+                    }
+                    onChange={(event) => {
+                      setAliasProblem(undefined);
+                      change({ alias: event.target.value });
+                    }}
+                  />
+                </div>
+              </>
             )}
+
+            {page === 2 && (
+              <>
+                <p className="mb-2">คู่เห็นรายการนี้ เผื่ออยากซื้ออะไรมาฝาก</p>
+                <FoodsField
+                  value={foods}
+                  disabled={saving}
+                  onChange={setFoods}
+                />
+              </>
+            )}
+
+            {page === 3 && (
+              <>
+                <div className="-mx-2.5 mt-3 px-[22px] pt-[59px] pb-6 surface-page">
+                  <Writing
+                    label="อยากได้อะไรจากโครงการนี้"
+                    hint="ไม่มีคำตอบถูกผิด ข้ามได้"
+                    placeholder="เช่น อยากมีเพื่อนต่างฝ่ายไว้กินข้าวด้วย"
+                    value={profile.expectation ?? ""}
+                    maxLength={MAX_EXPECTATION}
+                    readOnly={saving}
+                    onChange={(event) =>
+                      change({ expectation: event.target.value })
+                    }
+                  />
+                </div>
+                <div className="mt-6 flex">
+                  <Field
+                    label="วันเกิด"
+                    type="date"
+                    min={FIRST_BIRTHDAY}
+                    max={today()}
+                    value={profile.birthday ?? ""}
+                    readOnly={saving}
+                    hint="HR ยังไม่มีข้อมูลนี้ ข้ามได้"
+                    onChange={(event) =>
+                      change({ birthday: event.target.value || null })
+                    }
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="mt-auto pt-8 pb-3">
+              <p
+                role="status"
+                className="mb-2 text-center font-bold empty:hidden"
+              >
+                {done && "บันทึกแล้ว"}
+              </p>
+              <div role="alert" className="mb-3 empty:hidden">
+                {problem && problem !== signedOut && (
+                  <div className="surface-outline bg-danger-soft p-3 text-[15px] leading-[23px] [border-image-source:url(/textures/outline-error.png)]!">
+                    <p className="text-base leading-7 font-bold">
+                      ยังบันทึกไม่สำเร็จ
+                    </p>
+                    <p>{problem}</p>
+                  </div>
+                )}
+              </div>
+              {photoStuck ? (
+                <button
+                  type="submit"
+                  disabled
+                  className="flex min-h-[58px] w-full items-center justify-center surface-outline bg-surface leading-6 font-bold text-ink-muted"
+                >
+                  หน้าต่อไป
+                </button>
+              ) : (
+                <SendButton
+                  sending={saving}
+                  done={done}
+                  sendingText="กำลังบันทึก…"
+                >
+                  {last ? "บันทึก" : "หน้าต่อไป"}
+                </SendButton>
+              )}
+              {page > 1 && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  className={`${quietButton} mx-auto mt-2 flex!`}
+                  onClick={() => turnTo(page - 1)}
+                >
+                  หน้าก่อนหน้า
+                </button>
+              )}
+            </div>
           </div>
-          {photoStuck ? (
-            <button
-              type="submit"
-              disabled
-              className="flex min-h-[58px] w-full items-center justify-center surface-outline bg-surface leading-6 font-bold text-ink-muted"
-            >
-              หน้าต่อไป
-            </button>
-          ) : (
-            <SendButton sending={saving} sendingText="กำลังบันทึก…">
-              {last ? "บันทึก" : "หน้าต่อไป"}
-            </SendButton>
-          )}
-          {page > 1 && (
-            <button
-              type="button"
-              disabled={saving}
-              className={`${quietButton} mx-auto mt-2 flex!`}
-              onClick={() => turnTo(page - 1)}
-            >
-              หน้าก่อนหน้า
-            </button>
-          )}
-        </div>
+        </ViewTransition>
       </form>
       {/* Not in the form, because it has a form of its own. */}
       {problem === signedOut && (

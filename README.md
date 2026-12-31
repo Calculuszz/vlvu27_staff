@@ -249,7 +249,7 @@ update private.partner_fields set shown = 'always' where field = 'faculty';
 
 ## Notifications
 
-The photo of the visitor on the Overview and the home of Buddy&Budder shows how many things are new: a message from their partner, a mission that began, or a letter. It opens a menu with `/notifications`, where all of them are, and the profile. When something new comes in while the web is open, a slip also drops in at the top of the page, once. Nothing is sent by email or to the phone.
+The photo of the visitor on the Overview and the home of Buddy&Budder shows how many things are new: a message from their partner, a mission that began, or a letter. It opens a menu with `/notifications`, where all of them are, and the profile. When something new comes in while the web is open, a dark pill at the top of the page also stretches into a slip about it, once. It goes away after ten seconds, or when it is thrown up or to a side. Nothing is sent by email or to the phone.
 
 A notification names the partner by alias and never shows what a message or a letter says. Opening the chat, the mission or the letter marks it as read. Slips never come up in Mental Health, because those pages are anonymous.
 

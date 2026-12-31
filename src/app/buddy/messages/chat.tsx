@@ -17,11 +17,13 @@ import {
 import { useRead } from "../../notifications/mark-read";
 import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
-import { Bubbles, UnsentBubble } from "./bubbles";
+import { Bubbles, HeldPaper, TypingBubble, UnsentBubble } from "./bubbles";
 import { Composer } from "./composer";
 import { MessagesFrame } from "./frame";
+import { type Held, HeldMessage } from "./held-message";
 import { hrCard } from "./hr-card";
 import { useMessages } from "./use-messages";
+import { useTyping } from "./use-typing";
 import { useScreen } from "./use-screen";
 
 /** The HR card stays while a hidden message is among the last ones. */
@@ -102,6 +104,7 @@ export function Chat({
   const slot = outboxOf(chat);
   const { draft } = useOutbox(slot);
   const [open, setOpen] = useState<"picker" | "choosing">();
+  const [held, setHeld] = useState<Held>();
   const [reporting, setReporting] = useState<Message>();
   /** The last message that was on the screen, once someone scrolls up. */
   const [seenUntil, setSeenUntil] = useState<string>();
@@ -110,12 +113,18 @@ export function Chat({
   const top = useRef<HTMLButtonElement>(null);
   useScreen();
   const lastOfPartner = messages.findLast(({ is_mine }) => !is_mine)?.sent_at;
+  const { typing, tell } = useTyping(
+    chat.id,
+    chat.state === "open",
+    lastOfPartner,
+  );
   useRead(lastOfPartner ? [chat.id] : [], lastOfPartner);
 
   // Next.js keeps a page that someone left, and these would still be open.
   useLayoutEffect(
     () => () => {
       setOpen(undefined);
+      setHeld(undefined);
       setReporting(undefined);
     },
     [],
@@ -228,6 +237,8 @@ export function Chat({
                 partner={name}
                 chat={chat.id}
                 openedWith={openedWith}
+                held={held?.message.id}
+                onHold={setHeld}
                 onPick={choosing ? setReporting : undefined}
               />
               {unsent.map((item) => (
@@ -237,6 +248,7 @@ export function Chat({
                   onAgain={isOpen ? () => void send(item) : undefined}
                 />
               ))}
+              {typing && <TypingBubble partner={name} />}
             </ul>
             {messages
               .slice(-RECENT)
@@ -275,7 +287,10 @@ export function Chat({
       {chat.state === "open" ? (
         <Composer
           draft={draft}
-          onDraft={(text) => setDraft(slot, text)}
+          onDraft={(text) => {
+            setDraft(slot, text);
+            tell(text);
+          }}
           onSend={(body) => {
             void send({ id: crypto.randomUUID(), body });
             toBottom();
@@ -294,6 +309,18 @@ export function Chat({
           current={chat.id}
           onClose={() => setOpen(undefined)}
         />
+      )}
+      {held && (
+        <HeldMessage
+          held={held}
+          onReport={() => {
+            setReporting(held.message);
+            setHeld(undefined);
+          }}
+          onClose={() => setHeld(undefined)}
+        >
+          <HeldPaper message={held.message} chat={chat.id} />
+        </HeldMessage>
       )}
       {reporting && (
         <ReportSheet

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { preload } from "react-dom";
+import { Developing } from "@/components/developing";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
 import {
@@ -174,14 +175,20 @@ function PicturePicker({
   return (
     <div>
       {picture && (
-        <Image
-          src={`data:image/jpeg;base64,${picture}`}
-          alt="รูปที่เลือก"
-          width={320}
-          height={240}
-          unoptimized
-          className="mb-2 h-auto max-h-[300px] w-auto max-w-full rounded-control"
-        />
+        <Developing
+          key={picture}
+          on
+          className="mb-2 block w-fit rounded-control"
+        >
+          <Image
+            src={`data:image/jpeg;base64,${picture}`}
+            alt="รูปที่เลือก"
+            width={320}
+            height={240}
+            unoptimized
+            className="h-auto max-h-[300px] w-auto max-w-full"
+          />
+        </Developing>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <label

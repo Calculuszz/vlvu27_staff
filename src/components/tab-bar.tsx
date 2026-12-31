@@ -82,13 +82,13 @@ function Tabs({
                   />
                 </span>
                 <span
-                  className={
-                    on
-                      ? "min-w-16 bg-[url(/textures/crayon-underline.png)] bg-size-[100%_4.4px] bg-bottom bg-no-repeat px-1 pb-1.5 text-center font-bold"
-                      : "px-1 pb-1.5"
-                  }
+                  className={`relative px-1 pb-1.5 ${on ? "min-w-16 text-center font-bold" : ""}`}
                 >
                   {tab.label}
+                  {on && (
+                    // Named, so that it slides over from the last tab.
+                    <span className="absolute inset-x-0 bottom-0 h-[4.4px] bg-[url(/textures/crayon-underline.png)] bg-size-[100%_100%] [view-transition-name:tab-mark]" />
+                  )}
                 </span>
               </Link>
             </li>

@@ -119,7 +119,7 @@ export function HintsForm({
               <ErrorText>{problem}</ErrorText>
             )}
           </div>
-          <SendButton sending={saving} sendingText="กำลังบันทึก…">
+          <SendButton sending={saving} done={done} sendingText="กำลังบันทึก…">
             บันทึกคำใบ้
           </SendButton>
           {next && (

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Developing } from "@/components/developing";
 import { ErrorText, focusRing, quietButton } from "@/components/ui";
 import { BUCKET, pictureUrl } from "@/lib/announcements/picture-url";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +24,8 @@ export function PicturePicker({
   onChange: (picture: string | null) => void;
 }) {
   const [problem, setProblem] = useState<string>();
+  /** Chosen on this page, so it still has to show up. */
+  const [taken, setTaken] = useState(false);
 
   async function upload(file: File) {
     setProblem(undefined);
@@ -38,7 +41,10 @@ export function PicturePicker({
           { contentType: "image/jpeg" },
         );
       if (error) setProblem("อัปโหลดรูปไม่สำเร็จ ลองอีกครั้ง");
-      else onChange(name);
+      else {
+        setTaken(true);
+        onChange(name);
+      }
     } catch {
       setProblem("เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG");
     }
@@ -53,13 +59,15 @@ export function PicturePicker({
         <span className="relative grid h-[148.5px] w-[198px] place-items-center overflow-hidden bg-ci-lilac font-semibold">
           {uploading ? "กำลังอัปโหลด…" : "รูปกิจกรรม"}
           {picture && !uploading && (
-            <Image
-              src={pictureUrl(picture)}
-              alt=""
-              fill
-              unoptimized
-              className="object-cover"
-            />
+            <Developing key={picture} on={taken}>
+              <Image
+                src={pictureUrl(picture)}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            </Developing>
           )}
         </span>
         <input

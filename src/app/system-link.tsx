@@ -30,5 +30,5 @@ export function SystemLink({
       gone = true;
     };
   }, [better]);
-  return <Link {...link} href={known ?? href} />;
+  return <Link data-card {...link} href={known ?? href} />;
 }

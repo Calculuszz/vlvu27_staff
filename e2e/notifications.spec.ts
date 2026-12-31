@@ -89,6 +89,31 @@ test("a slip comes once, also after loading the page again", async ({
   await expect(page.getByRole("link", { name: /แตะเพื่อเปิดซอง/ })).toHaveCount(0);
 });
 
+test("a slip follows the finger, and goes away when it is thrown up", async ({
+  page,
+}) => {
+  await answer(page, letter);
+  await page.goto("/");
+  const slip = page.getByRole("link", { name: /แตะเพื่อเปิดซอง/ });
+  // Once it has stretched.
+  await slip.click({ trial: true });
+  const { x, y, height } = (await slip.boundingBox())!;
+  const pull = async (up: number) => {
+    await page.mouse.move(x + 90, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y + height / 2 - up, { steps: 6 });
+    // It stands still before it is let go, so only how far counts.
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+  };
+  await pull(12);
+  await expect(slip).toBeVisible();
+  await expect(page).toHaveURL("/");
+  await pull(70);
+  await expect(slip).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});
+
 test("Mental Health never asks for notifications", async ({ page }) => {
   let asked = false;
   await page.route("**/rest/v1/rpc/my_notifications", (route) => {

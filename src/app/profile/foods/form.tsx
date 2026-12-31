@@ -63,7 +63,7 @@ export function FoodsForm({ saved }: { saved: string[] }) {
               </div>
             )}
           </div>
-          <SendButton sending={saving} sendingText="กำลังบันทึก…">
+          <SendButton sending={saving} done={done} sendingText="กำลังบันทึก…">
             บันทึก
           </SendButton>
         </div>

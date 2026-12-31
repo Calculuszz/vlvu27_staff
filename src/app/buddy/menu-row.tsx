@@ -24,6 +24,7 @@ export function MenuRow({
   const { idle, ...image } = pictures[picture];
   return (
     <Link
+      data-card
       href={href}
       className="flex min-h-[116px] items-center gap-3.5 pt-[19px] pr-[21px] pb-[21px] pl-[19px] surface-paper"
     >

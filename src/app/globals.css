@@ -107,15 +107,73 @@
     }
   }
 
-  /* A letter comes out of its envelope. */
-  --animate-letter-out: letter-out 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  @keyframes letter-out {
+  --animate-stamp: stamp 0.42s cubic-bezier(0.6, 0, 0.9, 0.5) 0.45s backwards;
+  --animate-thud: thud 0.36s ease-out 0.82s;
+  @keyframes stamp {
     from {
-      transform: translateY(160px) scale(0.86);
+      scale: 2;
+      rotate: 14deg;
       opacity: 0;
     }
-    30% {
+    55% {
       opacity: 1;
+    }
+    88% {
+      scale: 0.94;
+      animation-timing-function: ease-out;
+    }
+  }
+  /* The page takes the blow of the sticker. */
+  @keyframes thud {
+    20% {
+      translate: 0 5px;
+    }
+    45% {
+      translate: -3px -2px;
+    }
+    70% {
+      translate: 2px 1px;
+    }
+  }
+
+  /*
+   * A letter comes out of its envelope: the flap turns up, the folded letter rises
+   * from behind the pocket, and then it folds open. A long
+   * letter keeps the envelope near the top until then.
+   */
+  --animate-letter-rises: letter-rises 2.1s both;
+  --animate-letter-out: letter-out 2.1s both;
+  --animate-envelope-settles: envelope-settles 2.1s both;
+  @keyframes letter-rises {
+    0%,
+    36% {
+      transform: translateY(calc(min(100% - 136px, 250px) + 176px)) scale(0.88);
+      animation-timing-function: cubic-bezier(0.25, 0.9, 0.3, 1);
+    }
+    66% {
+      transform: none;
+    }
+  }
+  @keyframes letter-out {
+    0%,
+    90% {
+      clip-path: inset(-20px -20px calc(100% - min(50%, 215px)));
+    }
+    90.1% {
+      clip-path: inset(-20px -20px calc(100% - min(100%, 430px)));
+    }
+    to {
+      clip-path: inset(-20px);
+    }
+  }
+  @keyframes envelope-settles {
+    0%,
+    66% {
+      top: min(100% - 136px, 250px);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    to {
+      top: calc(100% - 136px);
     }
   }
 
@@ -148,6 +206,111 @@
     }
   }
 
+  /* Three dots while the partner is writing. */
+  --animate-typing: typing 1.1s ease-in-out infinite;
+  @keyframes typing {
+    0%,
+    55%,
+    100% {
+      translate: 0 2px;
+      opacity: 0.6;
+    }
+    25% {
+      translate: 0 -6px;
+      opacity: 1;
+    }
+  }
+
+  /*
+   * After saving: the ring and the check mark are drawn where the reel was, and
+   * then the button grows back around its words. All of them take the same time.
+   */
+  --animate-button-back: button-back 1.9s backwards;
+  @keyframes button-back {
+    from,
+    78% {
+      max-width: 62px;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    to {
+      max-width: 100%;
+    }
+  }
+  --animate-paper-back: paper-back 1.9s backwards;
+  @keyframes paper-back {
+    from,
+    76% {
+      opacity: 0;
+    }
+    86% {
+      opacity: 1;
+    }
+  }
+  --animate-words-back: words-back 1.9s backwards;
+  @keyframes words-back {
+    from,
+    86% {
+      opacity: 0;
+    }
+  }
+  --animate-check-ring: check-ring 1.9s both;
+  @keyframes check-ring {
+    from {
+      scale: 0.7;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    14%,
+    76% {
+      scale: 1;
+      opacity: 1;
+    }
+    84%,
+    to {
+      scale: 0.8;
+      opacity: 0;
+    }
+  }
+  /* From left to right, the way it is drawn. */
+  --animate-check-drawn: check-drawn 0.38s 0.2s cubic-bezier(0.5, 0, 0.3, 1)
+    backwards;
+  @keyframes check-drawn {
+    from {
+      clip-path: inset(-10% 100% -10% -10%);
+    }
+    to {
+      clip-path: inset(-10%);
+    }
+  }
+
+  /* A photo slides out of the camera and shows up slowly, see developing.tsx. */
+  --animate-photo-out: photo-out 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
+  @keyframes photo-out {
+    from {
+      translate: 0 -100%;
+    }
+  }
+  --animate-photo-colors: photo-colors 3.4s 0.35s ease-out backwards;
+  @keyframes photo-colors {
+    from {
+      filter: blur(5px) grayscale(1) contrast(0.4) brightness(0.7);
+    }
+    55% {
+      filter: blur(1px) sepia(0.6) contrast(0.7) brightness(1.1) saturate(0.7);
+    }
+    to {
+      filter: none;
+    }
+  }
+  --animate-photo-film: photo-film 3s 0.35s ease-in-out both;
+  @keyframes photo-film {
+    to {
+      opacity: 0;
+    }
+  }
+
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+
   /* What was just chosen. */
   --animate-pop: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
   @keyframes pop {
@@ -174,11 +337,59 @@
     }
   }
 
-  /* A slip that drops in from under the bar. */
-  --animate-slip-in: slip-in 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
-  @keyframes slip-in {
+  /* A pill pops up in the bar, waits a moment and stretches into a message. */
+  --animate-island-in: island-in 0.95s backwards;
+  @keyframes island-in {
     from {
-      translate: 0 -190px;
+      clip-path: inset(
+        0 calc(50% - 17px) calc(100% - 34px) calc(50% - 17px) round 17px
+      );
+      translate: 0 -58px;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    22%,
+    38% {
+      clip-path: inset(
+        0 calc(50% - 56px) calc(100% - 34px) calc(50% - 56px) round 17px
+      );
+      translate: 0 -58px;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 32px);
+    }
+  }
+  --animate-island-words: island-words 0.4s 0.5s ease-out backwards;
+  @keyframes island-words {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  /* A message that is held comes up, and what to do with it pops out of it. */
+  --animate-lift: lift 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+  @keyframes lift {
+    from {
+      translate: 0 var(--from);
+      scale: 0.95;
+    }
+  }
+  --animate-menu-in: menu-in 0.38s 0.06s cubic-bezier(0.3, 1.45, 0.5, 1)
+    backwards;
+  @keyframes menu-in {
+    from {
+      scale: 0.3;
+      opacity: 0;
+    }
+  }
+
+  /* Each digit runs up to its new place, see rolling.tsx. */
+  @keyframes roll {
+    to {
+      translate: 0 calc(var(--steps) * -1lh);
     }
   }
 
@@ -197,6 +408,17 @@
 }
 
 @layer base {
+  /* PullToRefresh does this, so the browser must not do it too. */
+  html {
+    overscroll-behavior-y: contain;
+  }
+  html[data-pulling] main {
+    translate: 0 var(--pull);
+  }
+  html[data-pulling="let-go"] main {
+    transition: translate 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
   body {
     @apply bg-ground font-sans leading-7 font-medium text-ink;
   }
@@ -330,12 +552,106 @@
 ::view-transition-old(.page) {
   animation: page-out 0.14s ease-out both;
 }
+
+/*
+ * A card that becomes a page, or a page that goes back into its card (opening.tsx).
+ * The paper of the page is on it, because the page itself is only what is on top.
+ */
+[data-opening="page"] {
+  background: var(--page) var(--ground);
+}
+[data-going="still"],
+[data-going="open"],
+[data-going="shut"] {
+  --page-shift: 0px;
+  --page-rise: 0px;
+}
+::view-transition-group(opening) {
+  z-index: 1;
+  overflow: clip;
+  /* Tape and photos may hang over the edge of a card. */
+  overflow-clip-margin: 16px;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 1, 0.3, 1);
+}
+/* What opens is there at once, and what was there fades out on top of it. */
+::view-transition-new(opening) {
+  animation: none;
+}
+::view-transition-old(opening) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: opened 0.24s ease-in-out both;
+}
+@keyframes opened {
+  to {
+    opacity: 0;
+  }
+}
+/* The other one never came, so it leaves like any page. */
+::view-transition-old(opening):only-child {
+  animation: page-out 0.14s ease-out both;
+}
+/* The rest of the old page stays, and dims behind what comes over it. */
+[data-going="open"]::view-transition-old(.page) {
+  animation: page-behind 0.4s ease-out both;
+}
+@keyframes page-behind {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes page-out {
   to {
     transform: translateX(calc(var(--page-shift) / -1.5));
     opacity: 0;
   }
 }
+/* The mark of a menu slides to what was chosen, under the words. */
+::view-transition-group(tab-mark),
+::view-transition-group(part-mark) {
+  z-index: 3;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+::view-transition-group(part-chat),
+::view-transition-group(part-letters) {
+  z-index: 4;
+}
+
+/* A leaf of the book turns around its left edge, over the one below it. */
+::view-transition-group(.leaf-turns),
+::view-transition-group(.leaf-lands) {
+  z-index: 1;
+}
+::view-transition-old(.leaf-under),
+::view-transition-new(.leaf-under) {
+  animation: none;
+}
+::view-transition-old(.leaf-turns),
+::view-transition-new(.leaf-lands) {
+  background: url("/textures/page-buddy.webp") 0 0 / 512px 575px #fdf3f1;
+  box-shadow: 6px 0 14px #3a22304d;
+  transform-origin: left 40vh;
+  animation: leaf-turns 0.62s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+::view-transition-new(.leaf-lands) {
+  animation-direction: reverse;
+}
+@keyframes leaf-turns {
+  from {
+    transform: perspective(1100px) rotateY(0) skewY(0);
+  }
+  45% {
+    filter: brightness(0.94);
+    transform: perspective(1100px) rotateY(-38deg) skewY(-2.5deg);
+  }
+  to {
+    filter: brightness(0.8);
+    transform: perspective(1100px) rotateY(-91deg) skewY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -344,6 +660,55 @@
   }
   ::view-transition-old(*) {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A box that is wrong says no, like the passcode of a phone. */
+  [aria-invalid="true"] {
+    animation: shake 0.42s ease-out;
+  }
+  @keyframes shake {
+    15%,
+    55% {
+      translate: -7px 0;
+    }
+    35%,
+    75% {
+      translate: 7px 0;
+    }
+    90% {
+      translate: -3px 0;
+    }
+  }
+
+  /* The first time each day, everything on the front page is stuck on again. */
+  [data-first-today] .sticks {
+    animation: stick-on 0.42s calc(0.55s + var(--n, 0) * 0.17s)
+      cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  }
+  @keyframes stick-on {
+    from {
+      transform: rotate(-16deg);
+      scale: 1.7;
+      opacity: 0;
+    }
+    60% {
+      scale: 0.94;
+      opacity: 1;
+    }
+  }
+  [data-first-today] .sticks-tape {
+    animation: tape-on 0.4s calc(0.55s + var(--n, 0) * 0.17s) ease-in-out
+      backwards;
+  }
+  @keyframes tape-on {
+    from {
+      clip-path: inset(-10px 100% -10px 0);
+    }
+    to {
+      clip-path: inset(-10px 0);
+    }
   }
 }
 
@@ -536,6 +901,30 @@
   }
   &:disabled {
     border-image-source: url("/textures/outline-disabled.png");
+  }
+}
+
+/*
+ * A digit that runs up to a new one. What it passes is not in the page, so that
+ * the number is read, found and copied as it is.
+ */
+@utility rolling-digit {
+  @media (prefers-reduced-motion: no-preference) {
+    position: relative;
+    display: inline-block;
+    clip-path: inset(0);
+    -webkit-text-fill-color: transparent;
+
+    &::before {
+      position: absolute;
+      inset: 0 0 auto;
+      content: attr(data-passes);
+      content: attr(data-passes) / "";
+      text-align: center;
+      white-space: pre;
+      -webkit-text-fill-color: currentColor;
+      animation: roll 1.1s var(--wait) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
   }
 }
 
@@ -903,12 +1292,150 @@
     animation: reveal-bit 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) 0.45s;
   }
 }
+/* A scrap of paper under the sticker of a mission. It flutters down at the end. */
+@utility scrap {
+  background: url("/textures/scraps.png") 0 0 / 600% 100%;
+  filter: drop-shadow(0 1px 1px #3a223047);
+  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scrap 1.5s 0.84s;
+  }
+}
+@keyframes scrap {
+  from {
+    opacity: 1;
+    scale: 0.5;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  35% {
+    translate: var(--x) var(--y);
+    rotate: calc(var(--turn) * 0.6);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.7);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--x) * 1.12) calc(var(--y) + 92px);
+    rotate: var(--turn);
+  }
+}
 /* A hand that shows which way to pull. */
 @utility pull-hand {
   @media (prefers-reduced-motion: no-preference) {
     animation: pull-hand 2.6s ease-in-out infinite;
   }
 }
+/* The two reels behind a page that is pulled down, with the tape between them. */
+@utility pull-reels {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--pull-from, 70px) + (var(--pull, 0px) - 34px) / 2);
+  left: calc(50% - 40px);
+  display: none;
+  width: 80px;
+  height: 34px;
+  justify-content: space-between;
+  opacity: clamp(0, (var(--pull, 0px) - 12px) / 30px, 1);
+  pointer-events: none;
+
+  html[data-pulling] & {
+    display: flex;
+  }
+  html[data-pulling="let-go"] & {
+    transition:
+      top 0.42s cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity 0.3s;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 17px auto;
+    border-top: 3px solid var(--color-ink);
+  }
+  & img {
+    position: relative;
+    rotate: calc(var(--pull, 0px) / 1px * -3.4deg);
+  }
+  & .winding {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: winding 0.7s linear infinite;
+    }
+  }
+}
+@keyframes winding {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* The flap of an envelope: its outside turns up to the edge, then its inside. */
+@utility unseal-flap {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    97.5% 12%,
+    58.5% 57%,
+    58% 64%,
+    50% 75%,
+    42% 64%,
+    41% 57%,
+    2.5% 12%
+  );
+  transform-origin: top;
+  animation: unseal-flap 0.36s cubic-bezier(0.5, 0, 0.9, 0.6) 0.2s both;
+}
+@utility unseal-inside {
+  clip-path: inset(0 0 59.5%);
+  transform-origin: 50% 40%;
+  animation: unseal-inside 0.34s cubic-bezier(0.1, 0.5, 0.3, 1.2) 0.56s both;
+}
+@utility unseal-pocket {
+  clip-path: inset(40% 0 0);
+}
+@keyframes unseal-flap {
+  from {
+    transform: perspective(900px);
+  }
+  to {
+    transform: perspective(900px) rotateX(90deg);
+  }
+}
+@keyframes unseal-inside {
+  from {
+    transform: perspective(900px) rotateX(-90deg);
+  }
+  to {
+    transform: perspective(900px) rotateX(0deg);
+  }
+}
+/* The half of a letter that is folded over the other one, on its blank side. */
+@utility unfolding {
+  position: absolute;
+  inset: calc(min(50%, 215px) + 1px) 2px auto;
+  height: min(50% - 14px, 215px);
+  transform-origin: top;
+  background: linear-gradient(#ece3d2, #faf5e8 30%);
+  box-shadow: 0 0 6px #3a223040;
+  animation: unfolding 2.1s both;
+}
+@keyframes unfolding {
+  0%,
+  62% {
+    transform: perspective(900px) rotateX(180deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  90% {
+    transform: perspective(900px) rotateX(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: perspective(900px) rotateX(0deg);
+    opacity: 0;
+  }
+}
+
 @keyframes strip-off {
   from {
     translate: 5px -5px;

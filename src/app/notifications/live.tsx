@@ -1,22 +1,17 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { wordsOf } from "@/lib/notifications/schema";
 import {
   closeSlip,
   refreshNotifications,
   useNotifications,
 } from "@/lib/notifications/store";
 import { createClient } from "@/lib/supabase/client";
-import { Picture } from "./pictures";
+import { Slip } from "./slip";
 
 /** How often to ask while Realtime does not work. */
 const POLL_MS = 60_000;
-/** The list still has it after that. */
-const SHOW_MS = 10_000;
 
 /**
  * Not for admins at work, and never in Mental Health: a request that names the
@@ -84,13 +79,6 @@ function Live() {
   const path = usePathname();
   const on = useLive(path);
   const slip = useNotifications()?.slip;
-  const words = slip && wordsOf(slip);
-
-  useEffect(() => {
-    if (!slip) return;
-    const timer = setTimeout(closeSlip, SHOW_MS);
-    return () => clearTimeout(timer);
-  }, [slip]);
 
   return (
     <div
@@ -98,35 +86,12 @@ function Live() {
       className="pointer-events-none fixed inset-x-0 top-[72px] z-30 mx-auto max-w-[480px] px-2.5"
     >
       {/* The list is already about the same. */}
-      {on && words && path !== "/notifications" && (
-        <div
+      {on && slip && path !== "/notifications" && (
+        <Slip
           key={`${slip.id} ${slip.happened_at}`}
-          className="pointer-events-auto grid grid-cols-[minmax(0,1fr)_48px] items-center pr-1.5 surface-paper motion-safe:animate-slip-in"
-        >
-          <Link
-            href={words.href}
-            onClick={closeSlip}
-            className="grid min-h-[88px] grid-cols-[76px_minmax(0,1fr)] items-center gap-3 py-3 pl-3.5"
-          >
-            <Picture kind={slip.kind} className="justify-self-center" />
-            <span className="min-w-0">
-              <b className="line-clamp-2 text-lg leading-[27px] wrap-anywhere">
-                {words.title}
-              </b>
-              <span className="block text-[15px] leading-[23px]">
-                {words.invitation}
-              </span>
-            </span>
-          </Link>
-          <button
-            type="button"
-            aria-label="ปิดแจ้งเตือนนี้"
-            className="grid size-12 place-items-center rounded-control"
-            onClick={closeSlip}
-          >
-            <Image src="/icons/x.svg" alt="" width={22} height={22} />
-          </button>
-        </div>
+          item={slip}
+          onClose={closeSlip}
+        />
       )}
     </div>
   );

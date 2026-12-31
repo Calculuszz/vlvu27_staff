@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { listMessages } from "@/lib/messages/list";
@@ -22,13 +23,18 @@ vi.mock("next/navigation", () => ({
 vi.mock("./actions", () => ({ sendMessage: vi.fn(), reportMessage: vi.fn() }));
 vi.mock("@/lib/messages/list", () => ({ PAGE: 30, listMessages: vi.fn() }));
 let signal: () => void;
+/** What the partner says while they write, and what the visitor says. */
+let partnerTypes: () => void;
+const said = vi.fn();
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
     realtime: { setAuth: () => Promise.resolve() },
-    channel: () => ({
+    channel: (topic: string) => ({
       on: (_type: string, _filter: object, heard: () => void) => {
-        signal = heard;
+        if (topic === `typing:${chat.id}`) partnerTypes = heard;
+        else signal = heard;
       },
+      send: said,
       subscribe: (tell: (status: string) => void) => tell("SUBSCRIBED"),
     }),
     removeChannel: vi.fn(),
@@ -68,6 +74,7 @@ function write(text: string) {
 beforeEach(() => {
   forgetOutboxes();
   refreshPage.mockReset();
+  said.mockReset();
   stored = [message(1)];
   vi.mocked(reportMessage).mockReset();
   vi.mocked(listMessages).mockReset();
@@ -273,4 +280,113 @@ test("the page asks again when the pair ended in the meantime", async () => {
   open();
   write("hello");
   await waitFor(() => expect(refreshPage).toHaveBeenCalled());
+});
+
+const hold = (text: string, how = {}) =>
+  fireEvent.pointerDown(screen.getByText(text), {
+    pointerType: "touch",
+    isPrimary: true,
+    ...how,
+  });
+
+test("a held message can be copied or reported", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  vi.useFakeTimers();
+  try {
+    open();
+    hold("message 1");
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(/message 1/);
+    // Lifting the finger is not a tap next to it.
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    press("คัดลอก");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(writeText).toHaveBeenCalledWith("message 1");
+    expect(
+      screen.getByRole("button", { name: "คัดลอกแล้ว" }),
+    ).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    hold("message 1");
+    act(() => vi.advanceTimersByTime(500));
+    // The other one is in the bar, which cannot be pressed behind a dialog.
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "รายงานข้อความ",
+      }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByRole("dialog")).toHaveTextContent("รายงานข้อความนี้");
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+test("scrolling is not holding, and one's own message is only copied", () => {
+  vi.useFakeTimers();
+  try {
+    open(chat, [message(1, { is_mine: true })]);
+    hold("message 1");
+    fireEvent.pointerCancel(screen.getByText("message 1"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.contextMenu(screen.getByText("message 1"));
+    const menu = screen.getByRole("dialog");
+    expect(menu).toHaveTextContent("คัดลอก");
+    expect(menu).not.toHaveTextContent("รายงาน");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("the partner hears that someone is writing, but not what", async () => {
+  open();
+  await act(async () => {});
+  fireEvent.change(box(), { target: { value: "h" } });
+  fireEvent.change(box(), { target: { value: "hi" } });
+  expect(said).toHaveBeenCalledExactlyOnceWith({
+    type: "broadcast",
+    event: "typing",
+    payload: {},
+  });
+});
+
+test("three dots show that the partner is writing, until it stops", async () => {
+  vi.useFakeTimers();
+  try {
+    open();
+    await act(async () => {});
+    expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+    act(() => partnerTypes());
+    expect(screen.getAllByText("Mango กำลังพิมพ์")).not.toHaveLength(0);
+    act(() => vi.advanceTimersByTime(5_000));
+    expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("the dots go when the message is there", async () => {
+  open();
+  await act(async () => {});
+  act(() => partnerTypes());
+  stored = [message(1), message(2)];
+  act(() => signal());
+  await screen.findByText("message 2");
+  expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+});
+
+test("nobody is told about a chat that has ended", async () => {
+  open({ ...chat, state: "ended" });
+  await act(async () => {});
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(said).not.toHaveBeenCalled();
 });

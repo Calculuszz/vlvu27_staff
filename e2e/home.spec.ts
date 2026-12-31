@@ -200,6 +200,28 @@ test("choosing an alias leads back to the overview, not into a circle", async ({
 test.describe("with a pair", () => {
   test.beforeEach(({ context }) => signIn(context, "paired"));
 
+  test("a held message can be copied or reported, on every screen", async ({
+    page,
+  }) => {
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto("/buddy/messages");
+      await page.getByText("Hello").first().click({ button: "right" });
+      const menu = page.getByRole("dialog");
+      const copy = menu.getByRole("button", { name: "คัดลอก" });
+      await expect(copy).toBeInViewport({ ratio: 1 });
+      expect(await findViolations(page)).toEqual([]);
+      await page.mouse.click(4, 4);
+      await expect(menu).toHaveCount(0);
+    }
+    await page
+      .getByText(/^https:\/\/example/)
+      .first()
+      .click({ button: "right" });
+    await page.getByRole("button", { name: "รายงานข้อความ" }).last().click();
+    await expect(page.getByRole("dialog")).toContainText("รายงานข้อความนี้");
+  });
+
   for (const path of [
     "/buddy/messages",
     "/buddy/messages/letters",
@@ -355,4 +377,34 @@ test("a button that goes down is still pressed at its edge", async ({
     .toBe("0.93");
   await page.mouse.up();
   await expect(page).toHaveURL("/");
+});
+
+test("pulling the page down fetches it again", async ({
+  page,
+  context,
+  hasTouch,
+}) => {
+  test.skip(!hasTouch, "Only a finger can pull.");
+  await signIn(context, "paired");
+  await page.goto("/buddy");
+  const status = page.getByRole("status").filter({ hasText: "กำลังโหลดใหม่" });
+  const finger = await context.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+    finger.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: y === undefined ? [] : [{ x: 200, y }],
+    });
+  // The page may still be waking up.
+  await expect(async () => {
+    await touch("touchStart", 200);
+    for (let y = 220; y <= 400; y += 20) await touch("touchMove", y);
+    // Links are fetched ahead with the same address, so that alone says nothing.
+    const pulled = await page.locator("html").getAttribute("style");
+    const asked = page.waitForRequest(/_rsc=/, { timeout: 2000 });
+    await touch("touchEnd");
+    await asked;
+    expect(pulled).toMatch(/--pull/);
+  }).toPass();
+  await expect(status).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("style", /--pull: 0px/);
 });

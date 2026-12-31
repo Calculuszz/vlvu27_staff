@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { Part } from "@/components/part";
+import { RollingPoints } from "@/components/rolling";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, getMyAlias } from "@/lib/buddy-profile/data";
@@ -177,7 +178,14 @@ async function Rank({ pair_id, my_role }: PartnerProfile) {
   const mine = (await getLeaderboard()).find((row) => row.my_role === my_role);
   return (
     <RankRow chat={pair_id} rank={mine?.rank}>
-      {mine ? `คู่ของคุณมี ${mine.score} คะแนน` : "ยังไม่มีอันดับ"}
+      {mine ? (
+        <>
+          คู่ของคุณมี <RollingPoints value={mine.score} name={`rank ${pair_id}`} />{" "}
+          คะแนน
+        </>
+      ) : (
+        "ยังไม่มีอันดับ"
+      )}
     </RankRow>
   );
 }

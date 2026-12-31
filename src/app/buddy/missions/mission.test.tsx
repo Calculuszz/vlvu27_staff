@@ -177,3 +177,14 @@ test("each line of the details is a step", () => {
     "1.5 กม.",
   ]);
 });
+
+test("the sticker lands only on a mission that was finished just now", () => {
+  const sticker = () => document.querySelector('img[src*="done.png"]');
+  const { rerender, unmount } = render(view({ byPartner: true }));
+  expect(sticker()).toBeNull();
+  rerender(view(both));
+  expect(sticker()).toHaveClass("motion-safe:animate-stamp");
+  unmount();
+  render(view(both));
+  expect(sticker()).not.toHaveClass("motion-safe:animate-stamp");
+});

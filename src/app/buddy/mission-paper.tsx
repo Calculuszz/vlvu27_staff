@@ -44,7 +44,11 @@ export function MissionPaper({
 }) {
   const hearts = "absolute top-[29px] stroke-[#fffbef]";
   return (
-    <section aria-label="ภารกิจ" className="relative -mx-2 mt-11 px-6 py-[15px]">
+    <section
+      data-card
+      aria-label="ภารกิจ"
+      className="relative -mx-2 mt-11 px-6 py-[15px]"
+    >
       <TicketPaper className="bg-[#e6705a]" />
       <div className="relative bg-[#fffbef]">
         <div className="relative h-[92px] overflow-hidden bg-[#bcdad5] creased">

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(58);
+select plan(64);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-00000000000' || n)::uuid;
@@ -215,9 +215,31 @@ select results_eq(
   $$ values (null::text, 'hidden') $$, 'a message that an admin hid is hidden for the sender too'
 );
 
+-- Who can say that they are typing
+select set_config('realtime.topic', 'typing:' || a, true) from pair;
+select lives_ok(
+  $$ insert into realtime.messages (topic, extension, event, private)
+     select realtime.topic(), 'broadcast', 'typing', true $$, 'someone can say that they are typing to their partner'
+);
+select set_config('realtime.topic', 'pair:' || a, true) from pair;
+select throws_ok(
+  $$ insert into realtime.messages (topic, extension, event, private)
+     select realtime.topic(), 'broadcast', 'new', true $$, '42501', null, 'but cannot pretend that there is a message'
+);
+select pg_temp.sign_in(4);
+select set_config('realtime.topic', 'typing:' || a, true) from pair;
+select throws_ok(
+  $$ insert into realtime.messages (topic, extension, event, private)
+     select realtime.topic(), 'broadcast', 'typing', true $$, '42501', null, 'someone else cannot say it there'
+);
+select is((select private.can_type('typing:' || a) from pair), false, 'and cannot hear it');
+select pg_temp.sign_in(2);
+select set_config('realtime.topic', '', true);
+
 -- Someone leaves, or the pair ends
 reset role;
 update private.staff set active = false where id = pg_temp.id(1);
+select is((select private.can_type('typing:' || a) from pair), false, 'nobody types to someone who left');
 set local role authenticated;
 select is((select state from public.my_chats() where my_role = 'budder'), 'left', 'a chat with someone who left says so');
 select throws_ok(
@@ -237,13 +259,14 @@ select throws_ok(
 
 -- Who can listen, and what they hear
 reset role;
+select is((select private.can_type('typing:' || a) from pair), false, 'or in a pair that ended');
 select results_eq(
   $$ select private.can_hear('pair:' || a), private.can_hear('pair:' || b), private.can_hear('pair:') from pair $$,
   'values (true, true, false)', 'the two of a pair can listen'
 );
 select results_eq(
   $$ select distinct topic, event, private, (payload - 'id')::text from realtime.messages
-     where topic in (select 'pair:' || a from pair) $$,
+     where event = 'new' and topic in (select 'pair:' || a from pair) $$,
   $$ select 'pair:' || a, 'new', true, '{}' from pair $$, 'they hear nothing of what was written'
 );
 

@@ -41,6 +41,7 @@ export function PairCard({
 }) {
   return (
     <Link
+      data-card
       href={`/buddy/partner${partner ? (`?as=${partner.my_role}` as const) : ""}`}
       className="relative -mt-4 block min-h-[142px] pt-[22.8px] pb-4 pl-[188px]"
     >
