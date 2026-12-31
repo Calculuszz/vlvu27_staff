@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { PaperBits } from "@/components/paper-bits";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { heart, PixelArt } from "@/components/pixel-art";
@@ -25,6 +24,22 @@ const looks = {
   Buddy: { color: "bg-[#a585ae]", tone: "blush" },
   Budder: { color: "bg-[#5fa39f]", tone: "sun" },
 } as const;
+
+/** Paper that flies out of the ticket: the color, and how far to go. */
+const bits: [string, number, number][] = [
+  ["#d9553e", -170, -60],
+  ["#a585ae", -120, -130],
+  ["#f3c453", -60, -150],
+  ["#5fa39f", 20, -160],
+  ["#d9553e", 80, -140],
+  ["#a585ae", 140, -100],
+  ["#f3c453", 170, -30],
+  ["#5fa39f", -160, 50],
+  ["#f3c453", -110, 120],
+  ["#a585ae", 160, 70],
+  ["#d9553e", 110, 130],
+  ["#5fa39f", -20, 150],
+];
 
 /** The picture at the top of a ticket, on its green paper. */
 const Art = ({ children }: { children: React.ReactNode }) => (
@@ -187,7 +202,20 @@ function Photo({ ticket, fresh }: { ticket: PartnerProfile; fresh: boolean }) {
         height={68}
         className={`idle-beat ${sticker} absolute top-[150px] left-7 z-3 -rotate-12 max-[350px]:left-2`}
       />
-      {fresh && <PaperBits className="top-28 left-1/2 z-3" />}
+      {fresh &&
+        bits.map(([color, x, y]) => (
+          <span
+            key={`${x} ${y}`}
+            className="absolute top-28 left-1/2 z-3 size-3 reveal-bit"
+            style={
+              {
+                background: color,
+                "--x": `${x}px`,
+                "--y": `${y}px`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
     </div>
   );
 }

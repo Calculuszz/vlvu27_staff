@@ -178,14 +178,13 @@ test("each line of the details is a step", () => {
   ]);
 });
 
-test("the stamp lands only on a mission that was finished just now", () => {
+test("the sticker lands only on a mission that was finished just now", () => {
+  const sticker = () => document.querySelector('img[src*="done.png"]');
   const { rerender, unmount } = render(view({ byPartner: true }));
-  expect(screen.queryByText("สำเร็จ")).toBeNull();
+  expect(sticker()).toBeNull();
   rerender(view(both));
-  expect(screen.getByText("สำเร็จ")).toHaveClass("motion-safe:animate-stamp");
+  expect(sticker()).toHaveClass("motion-safe:animate-stamp");
   unmount();
   render(view(both));
-  expect(screen.getByText("สำเร็จ")).not.toHaveClass(
-    "motion-safe:animate-stamp",
-  );
+  expect(sticker()).not.toHaveClass("motion-safe:animate-stamp");
 });

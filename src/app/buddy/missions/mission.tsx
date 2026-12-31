@@ -10,7 +10,6 @@ import {
   useState,
   useTransition,
 } from "react";
-import { PaperBits } from "@/components/paper-bits";
 import { Rolling } from "@/components/rolling";
 import { scenePaper } from "@/components/scene";
 import { SendButton } from "@/components/send-button";
@@ -29,6 +28,7 @@ import { signedOut } from "@/lib/staff/messages";
 import { shortDay } from "@/lib/support/days";
 import { confirmMission, unconfirmMission } from "./actions";
 import { TapeOnPaper } from "./parts";
+import { Scraps } from "./scraps";
 
 type MissionProps = {
   mission: MyMission;
@@ -48,14 +48,16 @@ const news: Partial<Record<MissionState, string>> = {
   missed: "ภารกิจนี้หมดเวลาแล้ว",
 };
 
-/** The rubber stamp on the paper of a mission that is done. */
-const Stamp = ({ isNew }: { isNew: boolean }) => (
-  <span
-    aria-hidden
-    className={`absolute right-4 bottom-3.5 -rotate-9 rounded-[9px] border-[3px] border-danger px-2.5 pt-px font-head text-xl leading-8 font-bold text-danger opacity-85 mix-blend-multiply outline-1 -outline-offset-[6px] outline-danger ${isNew ? "motion-safe:animate-stamp" : ""}`}
-  >
-    สำเร็จ
-  </span>
+/** The sticker on the paper of a mission that is done. */
+const DoneSticker = ({ isNew }: { isNew: boolean }) => (
+  <Image
+    src="/done.png"
+    alt=""
+    width={400}
+    height={177}
+    loading="eager"
+    className={`${sticker} absolute right-1 -bottom-4 z-2 w-[124px] -rotate-5 ${isNew ? "motion-safe:animate-stamp" : ""}`}
+  />
 );
 
 function Done({
@@ -92,8 +94,8 @@ function Done({
             : "ทำครบทั้งคู่"}
         </span>
       </p>
-      <Stamp isNew={isNew} />
-      {isNew && <PaperBits className="right-14 bottom-7 z-3 [--wait:0.84s]" />}
+      <DoneSticker isNew={isNew} />
+      {isNew && <Scraps />}
     </div>
   );
 }
