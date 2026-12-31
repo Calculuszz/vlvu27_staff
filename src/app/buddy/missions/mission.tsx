@@ -56,7 +56,7 @@ const DoneSticker = ({ isNew }: { isNew: boolean }) => (
     width={400}
     height={177}
     loading="eager"
-    className={`${sticker} absolute right-1 -bottom-4 z-2 w-[124px] -rotate-5 ${isNew ? "motion-safe:animate-stamp" : ""}`}
+    className={`${sticker} relative z-2 mt-1 -mb-1.5 ml-auto w-[112px] origin-right -rotate-4 ${isNew ? "motion-safe:animate-stamp" : ""}`}
   />
 );
 
@@ -77,24 +77,26 @@ function Done({
         loading="eager"
         className={`${sticker} mx-[5px] -my-3 w-20 shrink-0 -rotate-10 ${isNew ? "motion-safe:animate-land" : "idle-twinkle"}`}
       />
-      <p className="mt-1 min-w-0 self-start text-[15px] leading-[23px]">
-        <b className="block text-[21px] leading-7">
-          ภารกิจสำเร็จ ได้{" "}
-          <span className="font-head font-bold">
-            <Rolling
-              value={points + streakPoints}
-              from={isNew ? 0 : undefined}
-            />
-          </span>{" "}
-          คะแนน
-        </b>
-        <span className="mt-0.5 block">
-          {streakPoints > 0
-            ? `ทำครบทั้งคู่ ${points} และทำต่อเนื่อง ${streakPoints}`
-            : "ทำครบทั้งคู่"}
-        </span>
-      </p>
-      <DoneSticker isNew={isNew} />
+      <div className="min-w-0 flex-1">
+        <p className="mt-1 text-[15px] leading-[23px]">
+          <b className="block text-[21px] leading-7">
+            ภารกิจสำเร็จ ได้{" "}
+            <span className="font-head font-bold">
+              <Rolling
+                value={points + streakPoints}
+                from={isNew ? 0 : undefined}
+              />
+            </span>{" "}
+            คะแนน
+          </b>
+          <span className="mt-0.5 block">
+            {streakPoints > 0
+              ? `ทำครบทั้งคู่ ${points} และทำต่อเนื่อง ${streakPoints}`
+              : "ทำครบทั้งคู่"}
+          </span>
+        </p>
+        <DoneSticker isNew={isNew} />
+      </div>
       {isNew && <Scraps />}
     </div>
   );
