@@ -7,6 +7,7 @@ import { heart, smile } from "@/components/pixel-art";
 import { Cassette } from "@/components/state-screen";
 import { Paper, wideColumn } from "@/components/ui";
 import { ProfileMenu } from "./notifications/profile-menu";
+import type { Better } from "./system-link";
 import { SystemTicket } from "./system-ticket";
 
 /** What is new in one of the systems, on its ticket. */
@@ -45,7 +46,7 @@ export function Overview({
   pager: React.ReactNode;
   reminders?: React.ReactNode;
   /** See SystemLink. */
-  buddyAddress?: Promise<string | undefined>;
+  buddyAddress?: Promise<Better>;
   buddyTag: React.ReactNode;
   careTag: React.ReactNode;
   latest: React.ReactNode;

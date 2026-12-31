@@ -97,7 +97,7 @@ function Welcome({
         <>
           <GoogleButton next={next} className="w-full" />
           <p className="pt-[8.2px] pb-[25.8px] text-sm leading-[22px] text-ink-muted">
-            ใช้อีเมลที่ให้ไว้ตอนสมัคร Staff
+            ใช้อีเมล @student.chula.ac.th
           </p>
         </>
       }

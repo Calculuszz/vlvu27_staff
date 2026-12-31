@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { Part } from "@/components/part";
 import { RollingPoints } from "@/components/rolling";
-import { Bar, SlowNotice } from "@/components/state-screen";
+import { Bar, Loading, SlowNotice } from "@/components/state-screen";
 import { BuddyPage } from "@/components/ui";
 import { getMyBuddyProfile, getMyAlias } from "@/lib/buddy-profile/data";
 import { listClips } from "@/lib/clips/data";
@@ -14,7 +14,11 @@ import { starterOf } from "@/lib/messages/starters";
 import { getNextMission, listMyMissions } from "@/lib/missions/data";
 import { missionsHref } from "@/lib/missions/mine";
 import { listPartners } from "@/lib/partner/data";
-import { calledPartner, type PartnerProfile } from "@/lib/partner/schema";
+import {
+  calledPartner,
+  opensWith,
+  type PartnerProfile,
+} from "@/lib/partner/schema";
 import { initial } from "@/lib/staff/initial";
 import { getMe } from "@/lib/staff/me";
 import { dayName, shortDay, today } from "@/lib/support/days";
@@ -24,9 +28,15 @@ import { ReportReminder } from "./admin/reports/reminder";
 import { GoTo } from "./go-to";
 import { MenuRow } from "./menu-row";
 import { Confirmed, MissionPaper } from "./mission-paper";
+import { RememberOpens } from "./opens";
 import { PairCard } from "./pair-card";
 import { RevealDoor } from "./reveal/door";
-import { NoPartner, NotJoined, PairOver } from "./partner/waiting";
+import {
+  LoadingWaiting,
+  NoPartner,
+  NotJoined,
+  PairOver,
+} from "./partner/waiting";
 import { buddyTabs } from "./tabs";
 import { Tapes } from "./tapes";
 import { ToOther } from "./to-other";
@@ -261,9 +271,26 @@ const TapesOf = async ({ chat }: { chat: string }) => (
 const columns =
   "flex flex-col *:flex *:min-w-0 *:flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14";
 
+// Two pages in one, of which globals.css shows the one that is coming.
 const loading = (
-  <BuddyPage title={title} action={<BlankMenu />} tabs={buddyTabs} waiting wide>
-    <div className={columns}>
+  <BuddyPage
+    title={title}
+    action={<BlankMenu />}
+    tabs={
+      <div data-loading="home" className="contents">
+        {buddyTabs}
+      </div>
+    }
+    waiting
+    wide
+  >
+    <div data-loading="unknown" className="contents">
+      <Loading />
+    </div>
+    <div data-loading="waiting" className="contents">
+      <LoadingWaiting />
+    </div>
+    <div data-loading="home" className={columns}>
       <div>
         {" "}
         <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
@@ -313,6 +340,7 @@ export async function Home({
   if (!alias)
     return (
       <BuddyPage title={title} waiting>
+        <RememberOpens />
         <GoTo href="/buddy/setup?next=%2Fbuddy" />
       </BuddyPage>
     );
@@ -337,6 +365,7 @@ export async function Home({
         title={name}
         action={action}
       >
+        <RememberOpens opens={opensWith(partners)} />
         <Reminder />
         <Waiting alias={alias} partner={partner} />
       </BuddyPage>
@@ -345,6 +374,7 @@ export async function Home({
   const chat = partner?.pair_id;
   return (
     <BuddyPage title={title} action={action} tabs={buddyTabs} wide>
+      {partners && <RememberOpens opens="home" />}
       <div className={columns}>
         <div>
           <PairCard

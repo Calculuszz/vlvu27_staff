@@ -42,3 +42,9 @@ export type PartnerProfile = z.infer<typeof partnerProfile>;
 /** Someone who never came has no alias, also after the reveal. */
 export const calledPartner = ({ alias, nickname, my_role }: PartnerProfile) =>
   alias ?? nickname ?? partnerRole(my_role);
+
+/** What /buddy is: the home, or a page without a menu while there is no partner. */
+export type Opens = "home" | "waiting";
+
+export const opensWith = (partners: Pick<PartnerProfile, "state">[]): Opens =>
+  partners.some(({ state }) => state === "ready") ? "home" : "waiting";

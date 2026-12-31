@@ -1543,3 +1543,10 @@
   paint-order: stroke fill;
   filter: drop-shadow(0 0 2px #fffdf5) drop-shadow(0 0 3px #fffdf5);
 }
+
+/* While /buddy loads, only the parts of the page that is coming (opens.tsx). */
+html:not([data-buddy="home"]) [data-loading="home"],
+html:not([data-buddy="waiting"]) [data-loading="waiting"],
+html[data-buddy] [data-loading="unknown"] {
+  display: none;
+}

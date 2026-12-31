@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import Home from "./page";
 
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 vi.mock("@/lib/staff/me", () => ({ getMe: () => new Promise(() => {}) }));
 vi.mock("@/lib/surveys/mood-check", () => ({
