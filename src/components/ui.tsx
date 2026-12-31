@@ -83,6 +83,7 @@ export function Page({
         </header>
         <OfflineStrip />
         <main
+          data-fixed={fixed || undefined}
           className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
         >
           {children}

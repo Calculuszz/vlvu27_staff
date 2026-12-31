@@ -17,9 +17,10 @@ import {
 import { useRead } from "../../notifications/mark-read";
 import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
-import { Bubbles, UnsentBubble } from "./bubbles";
+import { Bubbles, HeldPaper, UnsentBubble } from "./bubbles";
 import { Composer } from "./composer";
 import { MessagesFrame } from "./frame";
+import { type Held, HeldMessage } from "./held-message";
 import { hrCard } from "./hr-card";
 import { useMessages } from "./use-messages";
 import { useScreen } from "./use-screen";
@@ -102,6 +103,7 @@ export function Chat({
   const slot = outboxOf(chat);
   const { draft } = useOutbox(slot);
   const [open, setOpen] = useState<"picker" | "choosing">();
+  const [held, setHeld] = useState<Held>();
   const [reporting, setReporting] = useState<Message>();
   /** The last message that was on the screen, once someone scrolls up. */
   const [seenUntil, setSeenUntil] = useState<string>();
@@ -116,6 +118,7 @@ export function Chat({
   useLayoutEffect(
     () => () => {
       setOpen(undefined);
+      setHeld(undefined);
       setReporting(undefined);
     },
     [],
@@ -228,6 +231,8 @@ export function Chat({
                 partner={name}
                 chat={chat.id}
                 openedWith={openedWith}
+                held={held?.message.id}
+                onHold={setHeld}
                 onPick={choosing ? setReporting : undefined}
               />
               {unsent.map((item) => (
@@ -294,6 +299,18 @@ export function Chat({
           current={chat.id}
           onClose={() => setOpen(undefined)}
         />
+      )}
+      {held && (
+        <HeldMessage
+          held={held}
+          onReport={() => {
+            setReporting(held.message);
+            setHeld(undefined);
+          }}
+          onClose={() => setHeld(undefined)}
+        >
+          <HeldPaper message={held.message} chat={chat.id} />
+        </HeldMessage>
       )}
       {reporting && (
         <ReportSheet

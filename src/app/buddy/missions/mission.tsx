@@ -10,6 +10,8 @@ import {
   useState,
   useTransition,
 } from "react";
+import { PaperBits } from "@/components/paper-bits";
+import { Rolling } from "@/components/rolling";
 import { scenePaper } from "@/components/scene";
 import { SendButton } from "@/components/send-button";
 import { SessionExpired } from "@/components/session-expired";
@@ -46,6 +48,16 @@ const news: Partial<Record<MissionState, string>> = {
   missed: "ภารกิจนี้หมดเวลาแล้ว",
 };
 
+/** The rubber stamp on the paper of a mission that is done. */
+const Stamp = ({ isNew }: { isNew: boolean }) => (
+  <span
+    aria-hidden
+    className={`absolute right-4 bottom-3.5 -rotate-9 rounded-[9px] border-[3px] border-danger px-2.5 pt-px font-head text-xl leading-8 font-bold text-danger opacity-85 mix-blend-multiply outline-1 -outline-offset-[6px] outline-danger ${isNew ? "motion-safe:animate-stamp" : ""}`}
+  >
+    สำเร็จ
+  </span>
+);
+
 function Done({
   mission: { points, streakPoints },
   isNew,
@@ -54,7 +66,7 @@ function Done({
   isNew: boolean;
 }) {
   return (
-    <div className="-mx-2.5 mt-3 flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
+    <div className="relative -mx-2.5 mt-3 flex min-h-[135px] items-center gap-2 py-7 pr-4 pl-2 surface-paper-sun">
       <Image
         src="/star.png"
         alt=""
@@ -66,7 +78,12 @@ function Done({
       <p className="mt-1 min-w-0 self-start text-[15px] leading-[23px]">
         <b className="block text-[21px] leading-7">
           ภารกิจสำเร็จ ได้{" "}
-          <span className="font-head font-bold">{points + streakPoints}</span>{" "}
+          <span className="font-head font-bold">
+            <Rolling
+              value={points + streakPoints}
+              from={isNew ? 0 : undefined}
+            />
+          </span>{" "}
           คะแนน
         </b>
         <span className="mt-0.5 block">
@@ -75,6 +92,8 @@ function Done({
             : "ทำครบทั้งคู่"}
         </span>
       </p>
+      <Stamp isNew={isNew} />
+      {isNew && <PaperBits className="right-14 bottom-7 z-3 [--wait:0.84s]" />}
     </div>
   );
 }
@@ -175,7 +194,9 @@ function MissionView({ mission, state, chat, letters }: MissionProps) {
     </div>
   );
   return (
-    <div className="-mt-[17px] flex flex-col">
+    <div
+      className={`-mt-[17px] flex flex-col ${changed && state === "done" ? "motion-safe:animate-thud" : ""}`}
+    >
       <p>
         {mission.kind === "special" ? "ภารกิจพิเศษ" : `สัปดาห์ที่ ${mission.weekNo}`}{" "}
         {mission.open ? "ทำได้ถึง" : "ปิดเมื่อ"} {shortDay(mission.endsOn)}

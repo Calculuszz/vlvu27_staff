@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OfflineGuard } from "@/components/offline";
 import { PageMotion } from "@/components/page-motion";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { fonts } from "./fonts";
 import "./globals.css";
 import { LiveNotifications } from "./notifications/live";
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <OfflineGuard />
         <PageMotion />
+        <PullToRefresh />
         <LiveNotifications />
       </body>
     </html>

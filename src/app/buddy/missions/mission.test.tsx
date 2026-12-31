@@ -177,3 +177,15 @@ test("each line of the details is a step", () => {
     "1.5 กม.",
   ]);
 });
+
+test("the stamp lands only on a mission that was finished just now", () => {
+  const { rerender, unmount } = render(view({ byPartner: true }));
+  expect(screen.queryByText("สำเร็จ")).toBeNull();
+  rerender(view(both));
+  expect(screen.getByText("สำเร็จ")).toHaveClass("motion-safe:animate-stamp");
+  unmount();
+  render(view(both));
+  expect(screen.getByText("สำเร็จ")).not.toHaveClass(
+    "motion-safe:animate-stamp",
+  );
+});

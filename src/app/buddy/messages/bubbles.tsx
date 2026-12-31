@@ -4,10 +4,14 @@ import { Fragment } from "react";
 import type { Unsent } from "@/lib/messages/outbox";
 import { type Message, wordsOf } from "@/lib/messages/schema";
 import { dayOf, timeOf } from "@/lib/messages/time";
+import { type Held, useHold } from "./held-message";
 
 // The paper is 4px larger than the bubble on every side, as in the design.
 const paper =
   "-m-1 block w-fit max-w-[294px] px-[23px] py-3.5 text-left wrap-anywhere whitespace-pre-wrap";
+/** Goes down a little under the finger, before it comes up. */
+const holdable =
+  "[-webkit-touch-callout:none] motion-safe:transition-[scale] motion-safe:duration-300 motion-safe:data-holding:scale-95 pointer-coarse:select-none";
 const meta = "mt-0.5 px-2.5 text-sm leading-[22px] text-ink-muted";
 
 const notShown = {
@@ -66,33 +70,74 @@ function ClipCard({
   );
 }
 
-function Bubble({
-  message,
-  partner,
+/** What a message says, also while it is held. */
+function Content({
+  message: { body, clip_id, clip_caption },
   chat,
-  onPick,
+  plain,
 }: {
   message: Message;
-  partner: string;
-  /** The ID of the chat, to come back to it. */
   chat: string;
-  /** Set while the partner's messages can be picked. */
-  onPick?: () => void;
+  plain: boolean;
 }) {
-  const { body, sent_at, is_mine, status, clip_id, clip_caption } = message;
-  const content = (
+  return (
     <>
       {clip_id && (
         <ClipCard
           id={clip_id}
           caption={clip_caption}
           chat={chat}
-          plain={Boolean(onPick) && !is_mine}
+          plain={plain}
         />
       )}
       {body && <span className={clip_id ? "mt-1 block" : ""}>{body}</span>}
     </>
   );
+}
+
+/** The paper of a message that is held, in the same size as in the chat. */
+export const HeldPaper = ({
+  message,
+  chat,
+}: {
+  message: Message;
+  chat: string;
+}) => (
+  <p
+    className={`${paper} m-0! w-full! max-w-none! ${message.is_mine ? "surface-paper-blush" : "surface-paper"}`}
+  >
+    <Content message={message} chat={chat} plain />
+  </p>
+);
+
+function Bubble({
+  message,
+  partner,
+  chat,
+  held,
+  onHold,
+  onPick,
+}: {
+  message: Message;
+  partner: string;
+  /** The ID of the chat, to come back to it. */
+  chat: string;
+  /** It is above the chat for now. */
+  held: boolean;
+  onHold?: (held: Held) => void;
+  /** Set while the partner's messages can be picked. */
+  onPick?: () => void;
+}) {
+  const { sent_at, is_mine, status } = message;
+  const hold = useHold(message, onHold);
+  const content = (
+    <Content
+      message={message}
+      chat={chat}
+      plain={Boolean(onPick) && !is_mine}
+    />
+  );
+  const hidden = held ? "invisible" : "";
   if (status !== "shown") {
     return (
       <p
@@ -112,7 +157,10 @@ function Bubble({
   if (is_mine) {
     return (
       <div className="flex flex-col items-end">
-        <p className={`${paper} surface-paper-blush`}>
+        <p
+          {...hold}
+          className={`${paper} ${holdable} ${hidden} surface-paper-blush`}
+        >
           <span className="sr-only">คุณ: </span>
           {content}
         </p>
@@ -132,7 +180,9 @@ function Bubble({
           {content}
         </button>
       ) : (
-        <p className={`${paper} surface-paper`}>{content}</p>
+        <p {...hold} className={`${paper} ${holdable} ${hidden} surface-paper`}>
+          {content}
+        </p>
       )}
       <p className={meta}>
         {partner} {timeOf(sent_at)}
@@ -148,6 +198,8 @@ export function Bubbles({
   partner,
   chat,
   openedWith,
+  held,
+  onHold,
   onPick,
 }: {
   messages: Message[];
@@ -156,6 +208,9 @@ export function Bubbles({
   chat: string;
   /** When the last message was sent that was there at first. Later ones slide in. */
   openedWith: string;
+  /** The ID of the message that is held. */
+  held?: string;
+  onHold?: (held: Held) => void;
   onPick?: (message: Message) => void;
 }) {
   return messages.map((message, index) => {
@@ -178,6 +233,8 @@ export function Bubbles({
             message={message}
             partner={partner}
             chat={chat}
+            held={message.id === held}
+            onHold={onPick ? undefined : onHold}
             onPick={onPick && (() => onPick(message))}
           />
         </li>

@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { listMessages } from "@/lib/messages/list";
@@ -273,4 +274,69 @@ test("the page asks again when the pair ended in the meantime", async () => {
   open();
   write("hello");
   await waitFor(() => expect(refreshPage).toHaveBeenCalled());
+});
+
+const hold = (text: string, how = {}) =>
+  fireEvent.pointerDown(screen.getByText(text), {
+    pointerType: "touch",
+    isPrimary: true,
+    ...how,
+  });
+
+test("a held message can be copied or reported", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  vi.useFakeTimers();
+  try {
+    open();
+    hold("message 1");
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(/message 1/);
+    // Lifting the finger is not a tap next to it.
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    press("คัดลอก");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(writeText).toHaveBeenCalledWith("message 1");
+    expect(
+      screen.getByRole("button", { name: "คัดลอกแล้ว" }),
+    ).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    hold("message 1");
+    act(() => vi.advanceTimersByTime(500));
+    // The other one is in the bar, which cannot be pressed behind a dialog.
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "รายงานข้อความ",
+      }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByRole("dialog")).toHaveTextContent("รายงานข้อความนี้");
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+test("scrolling is not holding, and one's own message is only copied", () => {
+  vi.useFakeTimers();
+  try {
+    open(chat, [message(1, { is_mine: true })]);
+    hold("message 1");
+    fireEvent.pointerCancel(screen.getByText("message 1"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.contextMenu(screen.getByText("message 1"));
+    const menu = screen.getByRole("dialog");
+    expect(menu).toHaveTextContent("คัดลอก");
+    expect(menu).not.toHaveTextContent("รายงาน");
+  } finally {
+    vi.useRealTimers();
+  }
 });

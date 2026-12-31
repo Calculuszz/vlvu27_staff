@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { RollingPoints } from "@/components/rolling";
 import { quietButton, sticker } from "@/components/ui";
 import { missionsHref } from "@/lib/missions/mine";
 import {
@@ -71,7 +72,7 @@ const Figure = ({
   unit,
 }: {
   label: string;
-  value: number;
+  value: React.ReactNode;
   unit: string;
 }) => (
   <div className="flex-1">
@@ -132,7 +133,11 @@ export function Progress({
       {total > 0 ? (
         <>
           <dl className="mt-3.5 flex gap-3 px-2">
-            <Figure label="คะแนนสะสม" value={total} unit="คะแนน" />
+            <Figure
+              label="คะแนนสะสม"
+              value={<RollingPoints value={total} name={chat} />}
+              unit="คะแนน"
+            />
             <Figure label="ทำต่อเนื่อง" value={streak} unit="สัปดาห์" />
           </dl>
           <div className="mt-1.5 px-2 text-sm leading-[22px] text-ink-muted">
