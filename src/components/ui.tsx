@@ -22,7 +22,10 @@ export const sticker = "h-auto drop-shadow-[0_2px_2px_#3a223047]";
 
 type System = "main" | "buddy" | "care";
 
-/** A phone-width page with the bar of its system on top. */
+/** Makes `max-w-column` wide enough for two columns next to each other. */
+export const wideColumn = "lg:[--column:960px]";
+
+/** One column, a little wider on a tablet, with the bar of its system on top. */
 export function Page({
   title,
   back,
@@ -30,6 +33,7 @@ export function Page({
   tabs,
   fixed = false,
   waiting = false,
+  wide = false,
   children,
 }: {
   title: React.ReactNode;
@@ -53,17 +57,19 @@ export function Page({
    * and the menu are there, or it would flash before the real page.
    */
   waiting?: boolean;
+  /** Has room for two columns on a tablet on its side, from `lg` on. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <Leaving waiting={waiting}>
-      <div>
+      <div className={wide ? wideColumn : undefined}>
         <div
           data-page
           className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
         >
-          <header className="relative z-20 h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
-            <div className="mx-auto flex max-w-[480px] items-center gap-1">
+          <header className="relative z-20 h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar] short:h-[58px] short:pt-0.5">
+            <div className="mx-auto flex max-w-column items-center gap-1">
               <Link
                 href={back.href}
                 aria-label={back.label}
@@ -87,7 +93,7 @@ export function Page({
           <OfflineStrip />
           <main
             data-fixed={fixed || undefined}
-            className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
+            className={`mx-auto flex w-full max-w-column flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6 tablet:flex-none"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
           >
             {children}
           </main>

@@ -38,7 +38,7 @@ export function MessagesFrame({
       back={{ href: "/buddy", label: "กลับไปหน้าแรกของ Buddy&Budder" }}
       action={action}
       // A keyboard on the screen leaves no room for these (see use-screen.ts).
-      tabs={<div className="in-data-typing:hidden">{tabs}</div>}
+      tabs={<div className="contents in-data-typing:hidden">{tabs}</div>}
     >
       <nav
         data-parts
@@ -50,7 +50,7 @@ export function MessagesFrame({
             key={id}
             href={href}
             aria-current={id === current ? "page" : undefined}
-            className={`relative flex min-h-[54px] flex-1 items-center justify-center leading-6 surface-label-plain before:filter-none! ${id === current ? "font-bold" : "font-semibold"}`}
+            className={`relative flex min-h-[54px] flex-1 items-center justify-center leading-6 surface-label-plain before:filter-none! short:min-h-11 ${id === current ? "font-bold" : "font-semibold"}`}
           >
             {id === current && (
               // Named, so that it slides over from the other part, under the words.

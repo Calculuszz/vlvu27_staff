@@ -33,7 +33,24 @@
   --page: url("/textures/page-care.png") 0 0 / 600px 210px;
 }
 
+/* How wide the pages for Staff are. `wide` pages (see Page) go further. */
+:root {
+  --column: 480px;
+
+  @variant tablet {
+    --column: 640px;
+  }
+}
+
+/* A phone on its side, where every line of height counts. */
+@custom-variant short (@media (height < 500px) and (orientation: landscape));
+
+/* A tablet on its side: wide, but lower than the collages were drawn for. */
+@custom-variant low-tablet (@media (width >= 43.75rem) and (500px <= height < 900px));
+
 @theme inline {
+  --container-column: var(--column);
+
   --color-ground: var(--ground);
   --color-accent: var(--accent);
   --color-accent-press: var(--accent-press);
@@ -46,6 +63,9 @@
 }
 
 @theme static {
+  /* The smallest iPad is 744px wide. */
+  --breakpoint-tablet: 43.75rem;
+
   --color-surface: #ffffff;
   --color-ink: #3a2230;
   --color-ink-muted: #6b5260;

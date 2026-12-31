@@ -30,8 +30,8 @@ export function Scene({
 }) {
   return (
     <Paper system="main">
-      <div className="overflow-x-clip">
-        <Tag className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-6">
+      <div className="overflow-x-clip tablet:flex tablet:min-h-dvh tablet:flex-col tablet:justify-center tablet:pt-14 tablet:pb-4">
+        <Tag className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 tablet:min-h-0 low-tablet:[zoom:0.8]">
           <div
             aria-hidden
             className={`relative left-1/2 w-[390px] shrink-0 -translate-x-1/2 ${pictureClassName}`}
@@ -40,7 +40,7 @@ export function Scene({
           </div>
           {children}
           {front}
-          <div className="mt-auto flex flex-col items-center pt-3">
+          <div className="mt-auto flex flex-col items-center pt-3 tablet:pt-6">
             {actions}
           </div>
         </Tag>

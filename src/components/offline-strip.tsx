@@ -38,7 +38,7 @@ export function OfflineStrip() {
   }, []);
 
   return (
-    <div role="status" className="relative mx-auto w-full max-w-[480px]">
+    <div role="status" className="relative mx-auto w-full max-w-column">
       {!online && (
         <p className="flex min-h-11 items-center justify-center gap-2 bg-[url(/textures/strip-kraft.png)] bg-size-[100%_100%] px-4 pt-3 pb-2 text-[15px] leading-[22px]">
           <Image

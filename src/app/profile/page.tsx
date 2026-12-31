@@ -88,7 +88,7 @@ async function Profile() {
   return (
     <>
       <section className="relative -mt-7 min-h-[269px] pt-[73px] pb-4 pl-[198px] max-[380px]:pl-[190px]">
-        <div className="absolute top-[45px] -right-[52px] left-[-56px] h-[202px] -rotate-2 surface-paper-blush min-[480px]:inset-x-[calc(216px-50vw)]" />
+        <div className="absolute top-[45px] -right-[52px] left-[-56px] h-[202px] -rotate-2 surface-paper-blush min-[480px]:inset-x-[calc(var(--column)/2-24px-50vw)]" />
         <Polaroid
           size="large"
           letter={initial(name)}

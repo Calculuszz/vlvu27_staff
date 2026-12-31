@@ -13,15 +13,18 @@ export function Columns({
 }) {
   const most = Math.max(1, ...Object.values(counts));
   return (
-    <ul className="flex items-end justify-between gap-1 px-1 pt-6">
+    <ul
+      className={`grid auto-cols-fr grid-flow-col gap-x-1 gap-y-1.5 px-1 pt-6 ${levels[0]?.image ? "grid-rows-[repeat(3,auto)]" : "grid-rows-[repeat(2,auto)]"}`}
+    >
       {levels.map(({ key, label, image }) => {
         const count = counts[key] ?? 0;
         return (
           <li
             key={key}
-            className="flex min-w-0 flex-1 flex-col-reverse items-center gap-1.5 text-center"
+            // The rows are shared, so a name of two lines does not lift its column.
+            className={`grid min-w-0 grid-rows-subgrid justify-items-center text-center ${image ? "row-span-3" : "row-span-2"}`}
           >
-            <span className="max-w-full text-sm leading-5 font-semibold wrap-break-word">
+            <span className="-row-start-2 max-w-full text-sm leading-5 font-semibold wrap-break-word">
               {label}
             </span>
             {image && (
@@ -31,18 +34,20 @@ export function Columns({
                 loading="eager"
                 width={28}
                 height={58}
-                className="h-[58px] w-auto"
+                className="row-start-2 h-[58px] w-auto"
               />
             )}
-            <span
-              aria-hidden
-              className="w-full max-w-11 rounded-t bg-accent"
-              style={{ height: (count / most) * 108 }}
-            />
-            <strong className="whitespace-nowrap">
-              {count}
-              <span className={levels.length > 5 ? "sr-only" : ""}> คน</span>
-            </strong>
+            <span className="row-start-1 flex w-full flex-col-reverse items-center gap-1.5 self-end">
+              <span
+                aria-hidden
+                className="w-full max-w-11 rounded-t bg-accent"
+                style={{ height: (count / most) * 108 }}
+              />
+              <strong className="whitespace-nowrap">
+                {count}
+                <span className={levels.length > 5 ? "sr-only" : ""}> คน</span>
+              </strong>
+            </span>
           </li>
         );
       })}
