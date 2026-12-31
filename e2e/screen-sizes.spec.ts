@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./session";
 
+type Box = { x: number; y: number; width: number };
+
 const phones = [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
@@ -41,25 +43,24 @@ test("the home of Buddy&Budder has two columns on a tablet on its side", async (
   const [upright, side] = tablets;
   const mission = page.getByRole("region", { name: "ภารกิจ" });
   const menu = page.getByRole("navigation", { name: "ทำอะไรกับคู่ได้บ้าง" });
-  const places = async () => {
-    await expect(menu).toBeVisible();
-    return {
-      mission: (await mission.boundingBox())!,
-      menu: (await menu.boundingBox())!,
-    };
-  };
+  // Again when the page that loads makes way for the real one in between.
+  const placed = (check: (mission: Box, menu: Box) => void) =>
+    expect(async () => {
+      const boxes = [await mission.boundingBox(), await menu.boundingBox()];
+      check(boxes[0]!, boxes[1]!);
+    }).toPass({ timeout: 5000 });
 
   await page.setViewportSize(upright!);
   await page.goto("/buddy");
-  const below = await places();
-  expect(below.mission.width).toBeGreaterThan(560);
-  expect(below.menu.y).toBeGreaterThan(below.mission.y);
+  await placed((mission, menu) => {
+    expect(mission.width).toBeGreaterThan(560);
+    expect(menu.y).toBeGreaterThan(mission.y);
+  });
 
   await page.setViewportSize(side!);
-  const beside = await places();
-  expect(beside.menu.x).toBeGreaterThan(
-    beside.mission.x + beside.mission.width,
-  );
+  await placed((mission, menu) => {
+    expect(menu.x).toBeGreaterThan(mission.x + mission.width);
+  });
 });
 
 test("the button to sign in is on the screen of a tablet on its side", async ({
