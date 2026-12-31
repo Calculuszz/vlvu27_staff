@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useNotifications } from "@/lib/notifications/store";
+import { closeMenu, openMenu, useMenuOpen } from "./open-menu";
 
 const badge =
   "min-w-[22px] rounded-full bg-danger px-[5px] text-center font-head text-sm leading-[22px] font-bold text-white";
@@ -18,25 +19,21 @@ export function ProfileMenu({
   /** The photo. */
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const open = useMenuOpen();
   const menu = useId();
   const all = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const count =
     useNotifications()?.items.filter(({ is_unread }) => is_unread).length ?? 0;
 
-  // Next.js keeps a page that someone left, and this would still be open.
-  useLayoutEffect(() => () => setOpen(false), []);
-
   useEffect(() => {
     if (!open) return;
     const outside = ({ target }: Event) => {
-      if (target instanceof Node && !all.current?.contains(target))
-        setOpen(false);
+      if (target instanceof Node && !all.current?.contains(target)) closeMenu();
     };
     const escape = ({ key }: KeyboardEvent) => {
       if (key !== "Escape") return;
-      setOpen(false);
+      closeMenu();
       button.current?.focus();
     };
     addEventListener("pointerdown", outside);
@@ -57,7 +54,13 @@ export function ProfileMenu({
         aria-expanded={open}
         aria-controls={menu}
         className="relative block"
-        onClick={() => setOpen(!open)}
+        data-menu
+        onClick={(event) => {
+          // Tells early-press.tsx that this was heard.
+          event.preventDefault();
+          if (open) closeMenu();
+          else openMenu();
+        }}
       >
         <span className="sr-only">
           เมนูของฉัน{count > 0 && ` มีแจ้งเตือนใหม่ ${count} เรื่อง`}
@@ -78,7 +81,7 @@ export function ProfileMenu({
         className="absolute! top-[88px] right-0 w-[214px] px-[18px] pt-2 pb-3 text-[17px] leading-[26px] surface-paper motion-safe:animate-fade-in"
       >
         <li>
-          <Link href="/notifications" className={row}>
+          <Link href="/notifications" className={row} onClick={closeMenu}>
             แจ้งเตือน{" "}
             {count > 0 && (
               <span className={badge}>
@@ -88,7 +91,7 @@ export function ProfileMenu({
           </Link>
         </li>
         <li className="border-t-2 border-dashed border-[#d9c6be]">
-          <Link href="/profile" className={row}>
+          <Link href="/profile" className={row} onClick={closeMenu}>
             โปรไฟล์ของฉัน
           </Link>
         </li>

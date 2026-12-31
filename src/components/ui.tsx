@@ -75,7 +75,8 @@ export function Page({
                 aria-label={back.label}
                 data-back
                 onClick={back.onClick}
-                className="grid size-11 place-items-center rounded-control"
+                // Larger than it looks, up to the corner of the screen.
+                className="relative grid size-11 place-items-center rounded-control before:absolute before:-top-[7px] before:-right-1 before:-bottom-3 before:-left-2 active:bg-[#3a223014]"
               >
                 <Image
                   src="/icons/caret-left.svg"

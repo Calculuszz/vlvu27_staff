@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EarlyPress } from "@/components/early-press";
 import { firstToday } from "@/components/first-today";
 import { OfflineGuard } from "@/components/offline";
 import { PageMotion } from "@/components/page-motion";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <OfflineGuard />
         <PageMotion />
+        <EarlyPress />
         <PullToRefresh />
         <LiveNotifications />
       </body>
