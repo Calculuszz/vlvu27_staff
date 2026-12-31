@@ -33,7 +33,7 @@ function MenuRow({
   );
   return (
     <li className="-mt-1.5">
-      <Link href={href} className={row}>
+      <Link data-card href={href} className={row}>
         {content}
         {arrow}
       </Link>

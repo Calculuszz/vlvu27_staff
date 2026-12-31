@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { forgetToday } from "@/components/first-today";
 import { forgetPoints } from "@/components/rolling";
 import { forgetOutboxes } from "@/lib/messages/outbox";
 
@@ -9,6 +10,7 @@ export function ForgetMessages() {
   useEffect(() => {
     forgetOutboxes();
     forgetPoints();
+    forgetToday();
   }, []);
   return null;
 }

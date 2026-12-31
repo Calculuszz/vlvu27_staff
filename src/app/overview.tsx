@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { FirstToday } from "@/components/first-today";
 import { Leaving } from "@/components/leaving";
 import { OfflineStrip } from "@/components/offline-strip";
+import { Opening } from "@/components/opening";
 import { heart, smile } from "@/components/pixel-art";
 import { Cassette } from "@/components/state-screen";
 import { Paper } from "@/components/ui";
@@ -53,7 +55,7 @@ export function Overview({
   return (
     <Leaving>
       <Paper system="main">
-        <div className="overflow-x-clip">
+        <div data-page className="overflow-x-clip">
           <div className="relative mx-auto max-w-[480px] px-6 pb-9">
             <div className="absolute top-[28px] left-[calc(50%-13px)] h-[213px] w-[272px] rotate-[2.5deg] surface-paper-sun" />
 
@@ -65,9 +67,9 @@ export function Overview({
                 width={57}
                 height={59}
                 priority
-                className="absolute top-[5px] left-[17px] h-auto w-[57px] -rotate-4 drop-shadow-[0_2px_2px_#3a223047]"
+                className="sticks absolute top-[5px] left-[17px] h-auto w-[57px] -rotate-4 drop-shadow-[0_2px_2px_#3a223047]"
               />
-              <ProfileMenu className="absolute top-1 right-[17px]">
+              <ProfileMenu className="sticks absolute top-1 right-[17px] [--n:1]">
                 {photo}
               </ProfileMenu>
             </header>
@@ -102,6 +104,7 @@ export function Overview({
                   paper="bg-[#e6705a]"
                   frame="bg-[#bcdad5]"
                   pixels={heart}
+                  sticks={2}
                   picture={
                     <>
                       <Image
@@ -110,11 +113,11 @@ export function Overview({
                         width={96}
                         height={68}
                         loading="eager"
-                        className={`idle-float ${object} top-[70px] left-[30px] w-24 rotate-9`}
+                        className={`sticks idle-float [--n:3] ${object} top-[70px] left-[30px] w-24 rotate-9`}
                       />
                       <Cassette
                         empty
-                        className="absolute! top-[92px] -left-1.5 w-[118px] -rotate-7"
+                        className="sticks absolute! top-[92px] -left-1.5 w-[118px] -rotate-7 [--n:4]"
                       />
                     </>
                   }
@@ -127,6 +130,7 @@ export function Overview({
                   paper="bg-[#5fa39f]"
                   frame="bg-[#f3c453]"
                   pixels={smile}
+                  sticks={6}
                   picture={
                     <Image
                       src="/mailbox.png"
@@ -134,7 +138,7 @@ export function Overview({
                       width={102}
                       height={99}
                       loading="eager"
-                      className={`idle-sway ${object} top-[70px] left-2.5 w-[102px] -rotate-3`}
+                      className={`sticks idle-sway [--n:7] ${object} top-[70px] left-2.5 w-[102px] -rotate-3`}
                     />
                   }
                 />
@@ -150,6 +154,8 @@ export function Overview({
 
             {children}
           </div>
+          <Opening />
+          <FirstToday />
         </div>
       </Paper>
     </Leaving>

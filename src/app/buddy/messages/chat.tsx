@@ -17,12 +17,13 @@ import {
 import { useRead } from "../../notifications/mark-read";
 import { ChatPicker } from "../chat-picker";
 import { reportMessage } from "./actions";
-import { Bubbles, HeldPaper, UnsentBubble } from "./bubbles";
+import { Bubbles, HeldPaper, TypingBubble, UnsentBubble } from "./bubbles";
 import { Composer } from "./composer";
 import { MessagesFrame } from "./frame";
 import { type Held, HeldMessage } from "./held-message";
 import { hrCard } from "./hr-card";
 import { useMessages } from "./use-messages";
+import { useTyping } from "./use-typing";
 import { useScreen } from "./use-screen";
 
 /** The HR card stays while a hidden message is among the last ones. */
@@ -112,6 +113,11 @@ export function Chat({
   const top = useRef<HTMLButtonElement>(null);
   useScreen();
   const lastOfPartner = messages.findLast(({ is_mine }) => !is_mine)?.sent_at;
+  const { typing, tell } = useTyping(
+    chat.id,
+    chat.state === "open",
+    lastOfPartner,
+  );
   useRead(lastOfPartner ? [chat.id] : [], lastOfPartner);
 
   // Next.js keeps a page that someone left, and these would still be open.
@@ -242,6 +248,7 @@ export function Chat({
                   onAgain={isOpen ? () => void send(item) : undefined}
                 />
               ))}
+              {typing && <TypingBubble partner={name} />}
             </ul>
             {messages
               .slice(-RECENT)
@@ -280,7 +287,10 @@ export function Chat({
       {chat.state === "open" ? (
         <Composer
           draft={draft}
-          onDraft={(text) => setDraft(slot, text)}
+          onDraft={(text) => {
+            setDraft(slot, text);
+            tell(text);
+          }}
           onSend={(body) => {
             void send({ id: crypto.randomUUID(), body });
             toBottom();

@@ -206,6 +206,111 @@
     }
   }
 
+  /* Three dots while the partner is writing. */
+  --animate-typing: typing 1.1s ease-in-out infinite;
+  @keyframes typing {
+    0%,
+    55%,
+    100% {
+      translate: 0 2px;
+      opacity: 0.6;
+    }
+    25% {
+      translate: 0 -6px;
+      opacity: 1;
+    }
+  }
+
+  /*
+   * After saving: the ring and the check mark are drawn where the reel was, and
+   * then the button grows back around its words. All of them take the same time.
+   */
+  --animate-button-back: button-back 1.9s backwards;
+  @keyframes button-back {
+    from,
+    78% {
+      max-width: 62px;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    to {
+      max-width: 100%;
+    }
+  }
+  --animate-paper-back: paper-back 1.9s backwards;
+  @keyframes paper-back {
+    from,
+    76% {
+      opacity: 0;
+    }
+    86% {
+      opacity: 1;
+    }
+  }
+  --animate-words-back: words-back 1.9s backwards;
+  @keyframes words-back {
+    from,
+    86% {
+      opacity: 0;
+    }
+  }
+  --animate-check-ring: check-ring 1.9s both;
+  @keyframes check-ring {
+    from {
+      scale: 0.7;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    14%,
+    76% {
+      scale: 1;
+      opacity: 1;
+    }
+    84%,
+    to {
+      scale: 0.8;
+      opacity: 0;
+    }
+  }
+  /* From left to right, the way it is drawn. */
+  --animate-check-drawn: check-drawn 0.38s 0.2s cubic-bezier(0.5, 0, 0.3, 1)
+    backwards;
+  @keyframes check-drawn {
+    from {
+      clip-path: inset(-10% 100% -10% -10%);
+    }
+    to {
+      clip-path: inset(-10%);
+    }
+  }
+
+  /* A photo slides out of the camera and shows up slowly, see developing.tsx. */
+  --animate-photo-out: photo-out 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
+  @keyframes photo-out {
+    from {
+      translate: 0 -100%;
+    }
+  }
+  --animate-photo-colors: photo-colors 3.4s 0.35s ease-out backwards;
+  @keyframes photo-colors {
+    from {
+      filter: blur(5px) grayscale(1) contrast(0.4) brightness(0.7);
+    }
+    55% {
+      filter: blur(1px) sepia(0.6) contrast(0.7) brightness(1.1) saturate(0.7);
+    }
+    to {
+      filter: none;
+    }
+  }
+  --animate-photo-film: photo-film 3s 0.35s ease-in-out both;
+  @keyframes photo-film {
+    to {
+      opacity: 0;
+    }
+  }
+
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+
   /* What was just chosen. */
   --animate-pop: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
   @keyframes pop {
@@ -447,12 +552,106 @@
 ::view-transition-old(.page) {
   animation: page-out 0.14s ease-out both;
 }
+
+/*
+ * A card that becomes a page, or a page that goes back into its card (opening.tsx).
+ * The paper of the page is on it, because the page itself is only what is on top.
+ */
+[data-opening="page"] {
+  background: var(--page) var(--ground);
+}
+[data-going="still"],
+[data-going="open"],
+[data-going="shut"] {
+  --page-shift: 0px;
+  --page-rise: 0px;
+}
+::view-transition-group(opening) {
+  z-index: 1;
+  overflow: clip;
+  /* Tape and photos may hang over the edge of a card. */
+  overflow-clip-margin: 16px;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 1, 0.3, 1);
+}
+/* What opens is there at once, and what was there fades out on top of it. */
+::view-transition-new(opening) {
+  animation: none;
+}
+::view-transition-old(opening) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: opened 0.24s ease-in-out both;
+}
+@keyframes opened {
+  to {
+    opacity: 0;
+  }
+}
+/* The other one never came, so it leaves like any page. */
+::view-transition-old(opening):only-child {
+  animation: page-out 0.14s ease-out both;
+}
+/* The rest of the old page stays, and dims behind what comes over it. */
+[data-going="open"]::view-transition-old(.page) {
+  animation: page-behind 0.4s ease-out both;
+}
+@keyframes page-behind {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes page-out {
   to {
     transform: translateX(calc(var(--page-shift) / -1.5));
     opacity: 0;
   }
 }
+/* The mark of a menu slides to what was chosen, under the words. */
+::view-transition-group(tab-mark),
+::view-transition-group(part-mark) {
+  z-index: 3;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+::view-transition-group(part-chat),
+::view-transition-group(part-letters) {
+  z-index: 4;
+}
+
+/* A leaf of the book turns around its left edge, over the one below it. */
+::view-transition-group(.leaf-turns),
+::view-transition-group(.leaf-lands) {
+  z-index: 1;
+}
+::view-transition-old(.leaf-under),
+::view-transition-new(.leaf-under) {
+  animation: none;
+}
+::view-transition-old(.leaf-turns),
+::view-transition-new(.leaf-lands) {
+  background: url("/textures/page-buddy.webp") 0 0 / 512px 575px #fdf3f1;
+  box-shadow: 6px 0 14px #3a22304d;
+  transform-origin: left 40vh;
+  animation: leaf-turns 0.62s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+::view-transition-new(.leaf-lands) {
+  animation-direction: reverse;
+}
+@keyframes leaf-turns {
+  from {
+    transform: perspective(1100px) rotateY(0) skewY(0);
+  }
+  45% {
+    filter: brightness(0.94);
+    transform: perspective(1100px) rotateY(-38deg) skewY(-2.5deg);
+  }
+  to {
+    filter: brightness(0.8);
+    transform: perspective(1100px) rotateY(-91deg) skewY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -461,6 +660,55 @@
   }
   ::view-transition-old(*) {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A box that is wrong says no, like the passcode of a phone. */
+  [aria-invalid="true"] {
+    animation: shake 0.42s ease-out;
+  }
+  @keyframes shake {
+    15%,
+    55% {
+      translate: -7px 0;
+    }
+    35%,
+    75% {
+      translate: 7px 0;
+    }
+    90% {
+      translate: -3px 0;
+    }
+  }
+
+  /* The first time each day, everything on the front page is stuck on again. */
+  [data-first-today] .sticks {
+    animation: stick-on 0.42s calc(0.55s + var(--n, 0) * 0.17s)
+      cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  }
+  @keyframes stick-on {
+    from {
+      transform: rotate(-16deg);
+      scale: 1.7;
+      opacity: 0;
+    }
+    60% {
+      scale: 0.94;
+      opacity: 1;
+    }
+  }
+  [data-first-today] .sticks-tape {
+    animation: tape-on 0.4s calc(0.55s + var(--n, 0) * 0.17s) ease-in-out
+      backwards;
+  }
+  @keyframes tape-on {
+    from {
+      clip-path: inset(-10px 100% -10px 0);
+    }
+    to {
+      clip-path: inset(-10px 0);
+    }
   }
 }
 

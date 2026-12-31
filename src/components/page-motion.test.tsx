@@ -1,5 +1,6 @@
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { directionOf } from "./page-motion";
+import { directionOf, PageMotion } from "./page-motion";
 
 function link(href: string, inMenu = false) {
   document.body.innerHTML = inMenu
@@ -26,4 +27,33 @@ test("the back button goes back, wherever it leads", () => {
 
 test("the pages of a menu are next to each other", () => {
   expect(directionOf(link("/buddy", true), "/buddy/missions")).toBe("beside");
+});
+
+test("the parts of one page stay where they are", () => {
+  const part = link("/buddy/messages/letters", true);
+  part.closest("nav")!.dataset.parts = "";
+  expect(directionOf(part, "/buddy/messages")).toBe("still");
+});
+
+test("a box that is still wrong shakes again", async () => {
+  const { container } = render(
+    <>
+      <PageMotion />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <input aria-invalid="true" />
+        <input aria-invalid="false" />
+      </form>
+    </>,
+  );
+  const [wrong, right] = container.querySelectorAll("input");
+  const changed: Element[] = [];
+  const observer = new MutationObserver((records) =>
+    changed.push(...records.map(({ target }) => target as Element)),
+  );
+  observer.observe(container, { subtree: true, attributeFilter: ["style"] });
+  fireEvent.submit(container.querySelector("form")!);
+  await waitFor(() => expect(changed).toContain(wrong));
+  expect(changed).not.toContain(right);
+  expect(wrong!.style.animation).toBe("");
+  observer.disconnect();
 });

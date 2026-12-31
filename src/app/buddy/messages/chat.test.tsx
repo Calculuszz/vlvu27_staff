@@ -23,13 +23,18 @@ vi.mock("next/navigation", () => ({
 vi.mock("./actions", () => ({ sendMessage: vi.fn(), reportMessage: vi.fn() }));
 vi.mock("@/lib/messages/list", () => ({ PAGE: 30, listMessages: vi.fn() }));
 let signal: () => void;
+/** What the partner says while they write, and what the visitor says. */
+let partnerTypes: () => void;
+const said = vi.fn();
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
     realtime: { setAuth: () => Promise.resolve() },
-    channel: () => ({
+    channel: (topic: string) => ({
       on: (_type: string, _filter: object, heard: () => void) => {
-        signal = heard;
+        if (topic === `typing:${chat.id}`) partnerTypes = heard;
+        else signal = heard;
       },
+      send: said,
       subscribe: (tell: (status: string) => void) => tell("SUBSCRIBED"),
     }),
     removeChannel: vi.fn(),
@@ -69,6 +74,7 @@ function write(text: string) {
 beforeEach(() => {
   forgetOutboxes();
   refreshPage.mockReset();
+  said.mockReset();
   stored = [message(1)];
   vi.mocked(reportMessage).mockReset();
   vi.mocked(listMessages).mockReset();
@@ -339,4 +345,48 @@ test("scrolling is not holding, and one's own message is only copied", () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+test("the partner hears that someone is writing, but not what", async () => {
+  open();
+  await act(async () => {});
+  fireEvent.change(box(), { target: { value: "h" } });
+  fireEvent.change(box(), { target: { value: "hi" } });
+  expect(said).toHaveBeenCalledExactlyOnceWith({
+    type: "broadcast",
+    event: "typing",
+    payload: {},
+  });
+});
+
+test("three dots show that the partner is writing, until it stops", async () => {
+  vi.useFakeTimers();
+  try {
+    open();
+    await act(async () => {});
+    expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+    act(() => partnerTypes());
+    expect(screen.getAllByText("Mango กำลังพิมพ์")).not.toHaveLength(0);
+    act(() => vi.advanceTimersByTime(5_000));
+    expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("the dots go when the message is there", async () => {
+  open();
+  await act(async () => {});
+  act(() => partnerTypes());
+  stored = [message(1), message(2)];
+  act(() => signal());
+  await screen.findByText("message 2");
+  expect(screen.queryAllByText("Mango กำลังพิมพ์")).toHaveLength(0);
+});
+
+test("nobody is told about a chat that has ended", async () => {
+  open({ ...chat, state: "ended" });
+  await act(async () => {});
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(said).not.toHaveBeenCalled();
 });

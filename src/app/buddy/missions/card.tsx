@@ -19,6 +19,7 @@ export function MissionCard({
   const special = kind === "special";
   return (
     <Link
+      data-card
       href={missionsHref({ chat, mission: id })}
       className={`-mx-2.5 mt-[9px] flex min-h-[136px] items-center gap-2 py-7 pr-4 pl-[11px] ${tones[tone]}`}
     >

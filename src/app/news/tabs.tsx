@@ -18,21 +18,23 @@ export function NewsTabs({
       <div
         role="group"
         aria-label="เลือกประกาศ"
-        className="-mx-1.5 -mt-3.5 flex gap-1"
+        className="relative -mx-1.5 -mt-3.5 flex gap-1"
       >
         {names.map((name, index) => (
           <button
             key={name}
             type="button"
             aria-pressed={shown === index}
-            className={`min-h-[52px] flex-1 px-2 leading-6 ${
-              shown === index
-                ? "font-bold drop-shadow-[0_3px_2px_#3a223052] surface-label-sun"
-                : "font-semibold surface-label-plain before:filter-none!"
-            }`}
+            className={`relative min-h-[52px] flex-1 px-2 leading-6 surface-label-plain before:filter-none! ${shown === index ? "font-bold" : "font-semibold"}`}
             onClick={() => setShown(index)}
           >
-            {name}
+            {index === 0 && (
+              // One paper that slides to the button that is chosen.
+              <span
+                className={`absolute! -inset-px drop-shadow-[0_3px_2px_#3a223052] surface-label-sun motion-safe:transition-[translate] motion-safe:duration-450 motion-safe:ease-spring ${shown === 1 ? "translate-x-[calc(100%+4px)]" : ""}`}
+              />
+            )}
+            <span className="relative">{name}</span>
           </button>
         ))}
       </div>

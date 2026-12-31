@@ -13,6 +13,7 @@ export function SystemTicket({
   frame,
   pixels,
   picture,
+  sticks,
 }: {
   href: string;
   /** See SystemLink. */
@@ -26,7 +27,10 @@ export function SystemTicket({
   frame: string;
   pixels: Pixels;
   picture: React.ReactNode;
+  /** Where its stickers come in the order they go on, see FirstToday. */
+  sticks: number;
 }) {
+  const nth = (n: number) => ({ "--n": sticks + n }) as React.CSSProperties;
   return (
     <SystemLink
       href={href}
@@ -36,11 +40,12 @@ export function SystemTicket({
       <span className={`absolute inset-0 creased ticket-edge ${paper}`} />
       <span className="absolute inset-x-6 inset-y-[15px] flex bg-[#fffbef]">
         <span
+          style={nth(0)}
           className={`relative w-[122px] shrink-0 overflow-hidden creased max-[350px]:w-[92px] ${frame}`}
         >
           <PixelArt
             {...pixels}
-            className="absolute top-2 left-4 origin-top-left stroke-[#fffbef] max-[350px]:scale-75"
+            className="sticks absolute top-2 left-4 origin-top-left stroke-[#fffbef] max-[350px]:scale-75"
           />
           {picture}
         </span>
@@ -53,7 +58,9 @@ export function SystemTicket({
           <span className="mt-[7px] block leading-6 max-[380px]:text-sm max-[380px]:leading-5">
             {about}
           </span>
-          <span className="mt-auto block min-h-10">{tag}</span>
+          <span style={nth(3)} className="sticks mt-auto block min-h-10">
+            {tag}
+          </span>
         </span>
       </span>
       <span className="absolute top-6 right-8">{arrow}</span>

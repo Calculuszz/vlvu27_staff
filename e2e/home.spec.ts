@@ -398,6 +398,10 @@ test("pulling the page down fetches it again", async ({
   await expect(async () => {
     await touch("touchStart", 200);
     for (let y = 220; y <= 400; y += 20) await touch("touchMove", y);
+    // Links are fetched ahead with the same address, so that alone says nothing.
+    await expect(page.locator("html")).toHaveAttribute("style", /--pull/, {
+      timeout: 1000,
+    });
     const asked = page.waitForRequest(/_rsc=/, { timeout: 2000 });
     await touch("touchEnd");
     await asked;

@@ -192,6 +192,7 @@ export function Profile({
 
       {hints && (
         <Link
+          data-card
           href={`/buddy/partner/hints?as=${partner.my_role}`}
           className="relative -mx-1.5 mt-5 flex min-h-[100px] -rotate-1 items-center gap-2 px-[23px] py-[18px]"
         >

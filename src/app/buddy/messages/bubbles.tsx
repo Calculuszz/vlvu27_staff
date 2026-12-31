@@ -243,6 +243,38 @@ export function Bubbles({
   });
 }
 
+/** Three dots in crayon that go up and down one after another. */
+export function TypingBubble({ partner }: { partner: string }) {
+  return (
+    <li className="flex origin-bottom-left flex-col items-start motion-safe:animate-message-in">
+      <p className={`${paper} surface-paper`}>
+        <span className="sr-only">{partner} กำลังพิมพ์</span>
+        <span aria-hidden className="flex h-7 items-center gap-1.5">
+          {["-rotate-12", "rotate-45", "rotate-[100deg]"].map((turn, index) => (
+            <span
+              key={turn}
+              className="motion-safe:animate-typing"
+              style={{ animationDelay: `${index * 0.16}s` }}
+            >
+              <Image
+                src="/textures/crayon-dot.png"
+                alt=""
+                width={12}
+                height={12}
+                loading="eager"
+                className={turn}
+              />
+            </span>
+          ))}
+        </span>
+      </p>
+      <p aria-hidden className={meta}>
+        {partner} กำลังพิมพ์
+      </p>
+    </li>
+  );
+}
+
 const slideIn = "origin-bottom-right motion-safe:animate-message-in";
 
 /** What is on its way, faint, and what did not arrive. */

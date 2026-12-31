@@ -46,6 +46,7 @@ function Card({ item, index }: { item: Announcement; index: number }) {
   return (
     <li>
       <Link
+        data-card
         href={`/news/${item.id}`}
         className={`relative -mx-2.5 flex min-h-[149px] items-center gap-2 py-6 pr-[17px] pl-[25px] ${papers[index % papers.length]}`}
       >
@@ -86,6 +87,7 @@ function NextCard({ item }: { item: Announcement }) {
   return (
     <li className="mb-[7px]">
       <Link
+        data-card
         href={`/news/${item.id}`}
         className="relative -mx-3.5 flex min-h-[174.5px] items-center gap-1 pt-6 pr-[17px] pb-10 pl-[153px] surface-paper-sun"
       >

@@ -41,6 +41,7 @@ export function MessagesFrame({
       tabs={<div className="in-data-typing:hidden">{tabs}</div>}
     >
       <nav
+        data-parts
         aria-label="ข้อความ"
         className={`flex shrink-0 gap-1 px-4 in-data-typing:hidden ${scrolls ? "-mx-6 -mt-[18px]" : ""}`}
       >
@@ -49,13 +50,18 @@ export function MessagesFrame({
             key={id}
             href={href}
             aria-current={id === current ? "page" : undefined}
-            className={`flex min-h-[54px] flex-1 items-center justify-center leading-6 ${
-              id === current
-                ? "font-bold surface-label-main"
-                : "font-semibold surface-label-plain before:filter-none!"
-            }`}
+            className={`relative flex min-h-[54px] flex-1 items-center justify-center leading-6 surface-label-plain before:filter-none! ${id === current ? "font-bold" : "font-semibold"}`}
           >
-            {label}
+            {id === current && (
+              // Named, so that it slides over from the other part, under the words.
+              <span className="absolute! -inset-px surface-label-main [view-transition-name:part-mark]" />
+            )}
+            <span
+              className="relative"
+              style={{ viewTransitionName: `part-${id}` }}
+            >
+              {label}
+            </span>
           </Link>
         ))}
       </nav>

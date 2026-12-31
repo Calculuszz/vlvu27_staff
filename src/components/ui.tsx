@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { Leaving } from "./leaving";
 import { OfflineStrip } from "./offline-strip";
+import { Opening } from "./opening";
 
 export const mainButton =
   "surface-label-main flex min-h-[58px] items-center justify-center gap-2 px-6 leading-6 font-bold disabled:opacity-60";
@@ -56,39 +57,43 @@ export function Page({
 }) {
   return (
     <Leaving waiting={waiting}>
-      <div
-        className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
-      >
-        <header className="relative z-20 h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
-          <div className="mx-auto flex max-w-[480px] items-center gap-1">
-            <Link
-              href={back.href}
-              aria-label={back.label}
-              data-back
-              onClick={back.onClick}
-              className="grid size-11 place-items-center rounded-control"
-            >
-              <Image
-                src="/icons/caret-left.svg"
-                alt=""
-                width={22}
-                height={22}
-              />
-            </Link>
-            <div className="min-w-0 flex-1 truncate text-[21px] leading-8 font-bold">
-              {title}
-            </div>
-            {action}
-          </div>
-        </header>
-        <OfflineStrip />
-        <main
-          data-fixed={fixed || undefined}
-          className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
+      <div>
+        <div
+          data-page
+          className={`flex flex-col overflow-clip ${fixed ? "h-(--screen,100dvh)" : "min-h-dvh"}`}
         >
-          {children}
-        </main>
-        {tabs}
+          <header className="relative z-20 h-[70px] shrink-0 bg-(image:--bar) bg-size-[100%_100%] px-2 pt-[7px] [view-transition-name:page-bar]">
+            <div className="mx-auto flex max-w-[480px] items-center gap-1">
+              <Link
+                href={back.href}
+                aria-label={back.label}
+                data-back
+                onClick={back.onClick}
+                className="grid size-11 place-items-center rounded-control"
+              >
+                <Image
+                  src="/icons/caret-left.svg"
+                  alt=""
+                  width={22}
+                  height={22}
+                />
+              </Link>
+              <div className="min-w-0 flex-1 truncate text-[21px] leading-8 font-bold">
+                {title}
+              </div>
+              {action}
+            </div>
+          </header>
+          <OfflineStrip />
+          <main
+            data-fixed={fixed || undefined}
+            className={`mx-auto flex w-full max-w-[480px] flex-1 flex-col ${fixed ? "min-h-0 pt-2.5" : "px-6 pt-7 pb-6"} ${waiting ? "animate-appear-late" : "motion-safe:animate-page-in"}`}
+          >
+            {children}
+          </main>
+          {tabs}
+          <Opening />
+        </div>
       </div>
     </Leaving>
   );
