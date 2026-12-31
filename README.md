@@ -129,6 +129,15 @@ Do not edit a migration after it has been merged. Add a new one instead.
 
 See [Database Design](docs/database.md) for how the tables fit together.
 
+## Deployment
+
+The app runs on Vercel, in the project `vlvu27-staff`. Every merge into `main` builds and releases it, with no token in GitHub. Pull requests get no preview, because a preview would use the production database.
+
+- The functions run in Dublin (`dub1`), next to the database.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set for production in Vercel. Never set `DEV_LOGIN_PASSWORD` there.
+- A release has to wait for the database. In Vercel, under **Settings > Build and Deployment > Deployment Checks**, require the GitHub check **Apply migrations to production**. Without it, new code can go live a few minutes before its migrations, and also when a test fails.
+- To go back to the version before, use **Instant Rollback** in Vercel. It does not undo migrations, and new merges stay offline until a deployment is promoted again.
+
 ## Signing In with Google
 
 People sign in with Google, and only those on the Staff list get in. A student email is matched by the student ID before the @, any other account by its whole email.
