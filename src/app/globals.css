@@ -591,7 +591,7 @@
   overflow: clip;
   /* Tape and photos may hang over the edge of a card. */
   overflow-clip-margin: 16px;
-  animation-duration: 0.5s;
+  animation-duration: 0.36s;
   animation-timing-function: cubic-bezier(0.3, 1, 0.3, 1);
 }
 /* What opens is there at once, and what was there fades out on top of it. */
@@ -631,7 +631,7 @@
 ::view-transition-group(tab-mark),
 ::view-transition-group(part-mark) {
   z-index: 3;
-  animation-duration: 0.45s;
+  animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 ::view-transition-group(part-chat),
@@ -669,6 +669,18 @@
   to {
     filter: brightness(0.8);
     transform: perspective(1100px) rotateY(-91deg) skewY(0);
+  }
+}
+
+/* The real page takes the place of the one that was loading (opening.tsx). */
+[data-going="arrived"] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+  &::view-transition-old(*) {
+    display: none;
   }
 }
 

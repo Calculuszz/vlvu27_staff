@@ -10,6 +10,8 @@ const NAME = "opening";
 
 let pressed: { going: "open" | "back"; from: string } | undefined;
 let named: HTMLElement[] = [];
+/** The address of the page that was put there last. */
+let here: string | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function forget() {
@@ -80,10 +82,16 @@ export function noteOpening(link: HTMLAnchorElement, going: string) {
 
 /** Gives the page that was just put there its part, before the browser looks at it. */
 function arrive() {
+  const address = location.pathname + location.search;
+  // The page that was loading has moved in already. Nothing moves again when the
+  // real one takes its place, because everything would wait for that.
+  if (address === here && !pressed)
+    document.documentElement.dataset.going = "arrived";
+  here = address;
   if (!pressed) return;
   const { going, from } = pressed;
   // Not there yet, for example because only a part of the old page changed.
-  if (location.pathname + location.search === from && going === "open") return;
+  if (address === from && going === "open") return;
   pressed = undefined;
   if (going === "open") {
     const page = shownPage();
