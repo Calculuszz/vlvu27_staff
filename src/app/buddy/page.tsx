@@ -257,12 +257,24 @@ const TapesOf = async ({ chat }: { chat: string }) => (
   <Tapes missions={await listMyMissions(chat)} next={await getNextMission()} />
 );
 
+/** Next to each other on a tablet on its side. */
+const columns =
+  "flex flex-col *:flex *:min-w-0 *:flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14";
+
 const loading = (
-  <BuddyPage title={title} action={<BlankMenu />} tabs={buddyTabs} waiting>
-    <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
-    {loadingMission}
-    <SlowNotice />
-    <Menu />
+  <BuddyPage title={title} action={<BlankMenu />} tabs={buddyTabs} waiting wide>
+    <div className={columns}>
+      <div>
+        {" "}
+        <PairCard name={<Bar className="my-1 h-[22px] w-28" />} />
+        {loadingMission}
+        <SlowNotice />
+      </div>
+      <div>
+        {" "}
+        <Menu />
+      </div>
+    </div>{" "}
   </BuddyPage>
 );
 
@@ -332,37 +344,43 @@ export async function Home({
   }
   const chat = partner?.pair_id;
   return (
-    <BuddyPage title={title} action={action} tabs={buddyTabs}>
-      <PairCard
-        alias={alias}
-        partner={partner}
-        several={Boolean(other)}
-        name={partner ? undefined : unknown}
-      />
-      <Reminder />
-      {partners && account && (
-        <RevealDoor partners={partners} account={account} />
-      )}
-      {partner ? (
-        <Suspense fallback={loadingMission}>
-          <Part
-            load={() => Mission({ alias, partner })}
-            failed={noMissionKnown}
+    <BuddyPage title={title} action={action} tabs={buddyTabs} wide>
+      <div className={columns}>
+        <div>
+          <PairCard
+            alias={alias}
+            partner={partner}
+            several={Boolean(other)}
+            name={partner ? undefined : unknown}
           />
-        </Suspense>
-      ) : (
-        noMissionKnown
-      )}
-      <Menu loaded={{ partner, starter: starterOf(today()) }} />
-      {/* Together, and at the end, so that nothing moves when they appear. */}
-      <Suspense>
-        <Part load={() => Tok({ chat })} />
-        {chat && <Part load={() => TapesOf({ chat })} />}
-        {/* Not in the design, so it comes after everything that is. */}
-        <section aria-label="ประกาศ" className="-mx-2 mt-3">
-          <Part load={Latest} />
-        </section>
-      </Suspense>
+          <Reminder />
+          {partners && account && (
+            <RevealDoor partners={partners} account={account} />
+          )}
+          {partner ? (
+            <Suspense fallback={loadingMission}>
+              <Part
+                load={() => Mission({ alias, partner })}
+                failed={noMissionKnown}
+              />
+            </Suspense>
+          ) : (
+            noMissionKnown
+          )}
+        </div>
+        <div>
+          <Menu loaded={{ partner, starter: starterOf(today()) }} />
+          {/* Together, and at the end, so that nothing moves when they appear. */}
+          <Suspense>
+            <Part load={() => Tok({ chat })} />
+            {chat && <Part load={() => TapesOf({ chat })} />}
+            {/* Not in the design, so it comes after everything that is. */}
+            <section aria-label="ประกาศ" className="-mx-2 mt-3">
+              <Part load={Latest} />
+            </section>
+          </Suspense>
+        </div>
+      </div>
     </BuddyPage>
   );
 }

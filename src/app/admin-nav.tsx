@@ -139,7 +139,7 @@ function CurrentTabs({ counts = {}, duties = [] }: NavProps) {
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            className={`flex min-h-[52px] items-center gap-2 px-3 pt-2 pb-3 leading-6 sm:px-4 ${
+            className={`flex min-h-[52px] min-w-11 items-center justify-center gap-2 px-3 pt-2 pb-3 leading-6 sm:px-4 ${
               current
                 ? "bg-[url(/textures/crayon-underline.png)] bg-size-[calc(100%-16px)_10px] bg-position-[center_bottom_2px] bg-no-repeat font-bold"
                 : "font-semibold hover:bg-accent-soft"

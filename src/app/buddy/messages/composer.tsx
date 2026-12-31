@@ -46,7 +46,7 @@ export function Composer({
         ref={row}
         role="group"
         aria-label="คำถามชวนคุย"
-        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3.5"
+        className="flex shrink-0 scrollbar-none gap-1 overflow-x-auto px-3.5 short:hidden"
       >
         {starters.map((starter) => (
           <button

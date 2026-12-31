@@ -51,8 +51,8 @@ const collage = (
 
 const front = (
   <>
-    <div className="absolute inset-x-[-16.5px] -top-[28.9px] h-[115.8px] surface-paper min-[480px]:inset-x-[calc(240px-50vw-16px)]" />
-    <div className="absolute top-[7px] left-1/2 h-[54px] w-[390px] -translate-x-1/2">
+    <div className="absolute inset-x-[-16.5px] -top-[28.9px] h-[115.8px] surface-paper min-[480px]:inset-x-[calc(240px-50vw-16px)] tablet:hidden" />
+    <div className="absolute top-[7px] left-1/2 h-[54px] w-[390px] -translate-x-1/2 tablet:-top-12">
       <Image
         src="/logo-kws.png"
         alt="กวศ."
@@ -68,13 +68,14 @@ const front = (
         className="absolute left-[195.9px] h-[54px] w-[60.4px]"
       />
     </div>
-    <h1 className="absolute top-[398px] left-1/2 w-[390px] -translate-x-1/2">
+    <h1 className="absolute top-[398px] left-1/2 flex h-[186px] w-[min(390px,100vw)] -translate-x-1/2 items-end">
       <Image
         src="/wordmark.png"
         alt="Vid Luv Vid U 2027"
         width={390}
         height={186}
         priority
+        className="h-auto w-full"
       />
     </h1>
   </>

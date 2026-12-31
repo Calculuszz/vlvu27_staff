@@ -129,7 +129,7 @@ export function PhotoPicker({
               <button
                 type="button"
                 disabled={off}
-                className="text-sm leading-[22px] underline"
+                className="relative text-sm leading-[22px] underline after:absolute after:-inset-x-2 after:-inset-y-2.5"
                 onClick={() => onChange(null)}
               >
                 เอารูปออก

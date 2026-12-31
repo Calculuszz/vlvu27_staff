@@ -49,6 +49,7 @@ export function CareHomeView({ moodCheck }: { moodCheck: React.ReactNode }) {
     <CarePage
       title={<span className="font-head font-bold">Mental Health</span>}
       back={{ href: "/", label: "กลับไปหน้าแรก" }}
+      wide
     >
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-[30px] leading-[48px] font-bold whitespace-nowrap max-[360px]:text-[24px] min-[480px]:text-[34px]">
@@ -60,8 +61,8 @@ export function CareHomeView({ moodCheck }: { moodCheck: React.ReactNode }) {
         ไม่จำเป็นต้องเป็นเรื่องงาน เรื่องเล็กแค่ไหนก็เล่าได้ เลือกแบบที่คุณสบายใจ
       </p>
 
-      <ul className="-mx-2.5 mt-3 flex one-by-one flex-col">
-        <li>{moodCheck}</li>
+      <ul className="-mx-2.5 mt-3 flex one-by-one flex-col lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-2">
+        <li className="lg:col-span-2">{moodCheck}</li>
         <MenuRow
           href="/care/support"
           title={

@@ -143,9 +143,9 @@ export function StateScreen({
   return (
     <div
       data-system="main"
-      className="min-h-dvh overflow-x-clip bg-ground texture-page"
+      className="min-h-dvh overflow-x-clip bg-ground texture-page tablet:flex tablet:flex-col tablet:justify-center"
     >
-      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pb-11">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pb-11 tablet:min-h-0">
         {picture === "lost" && (
           <p
             aria-hidden

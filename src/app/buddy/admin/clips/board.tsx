@@ -30,8 +30,8 @@ const linkProblems = {
 const Preview = ({ video, title }: { video?: string; title: string }) => {
   const [failure, setFailure] = useState<"gone" | "stuck">();
   return (
-    <div className="mx-auto w-fit px-[33px] py-[17px] surface-paper">
-      <div className="relative grid h-[450px] w-[240px] place-items-center bg-ci-lilac p-4 text-center leading-7 font-semibold">
+    <div className="mx-auto w-fit max-w-full px-[33px] py-[17px] surface-paper max-[350px]:px-5">
+      <div className="relative grid h-[450px] w-[240px] max-w-full place-items-center bg-ci-lilac p-4 text-center leading-7 font-semibold">
         <p role={failure && "alert"}>
           {!video
             ? "วางลิงก์แล้วคลิปจะขึ้นตรงนี้"

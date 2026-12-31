@@ -60,7 +60,7 @@ function Tabs({
       aria-label={label}
       className="sticky bottom-0 z-10 mt-auto bg-[url(/textures/sheet-top.png)] bg-size-[100%_40px] bg-no-repeat pb-[env(safe-area-inset-bottom)] [view-transition-name:tab-bar] before:absolute before:inset-x-0 before:top-9 before:bottom-0 before:-z-10 before:bg-[#fffdf8]"
     >
-      <ul className="mx-auto flex max-w-[480px] items-end px-1 pt-[22px] pb-1.5">
+      <ul className="mx-auto flex max-w-[480px] items-end px-1 pt-[22px] pb-1.5 tablet:max-w-[640px] short:pt-4 short:pb-0">
         {tabs.map((tab) => {
           const on = tab === current;
           const { src, width, height } = tab.picture;
@@ -69,9 +69,9 @@ function Tabs({
               <Link
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
-                className="flex min-h-11 flex-col items-center text-sm leading-[22px]"
+                className="flex min-h-11 flex-col items-center text-sm leading-[22px] short:flex-row short:justify-center"
               >
-                <span className="grid h-[42px] w-11 place-items-center">
+                <span className="grid h-[42px] w-11 place-items-center short:h-8 short:scale-75">
                   <Image
                     ref={on ? picture : undefined}
                     src={src}
