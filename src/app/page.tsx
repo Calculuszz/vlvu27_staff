@@ -4,6 +4,8 @@ import { Part } from "@/components/part";
 import { Bar, SlowNotice } from "@/components/state-screen";
 import { getMyAlias } from "@/lib/buddy-profile/data";
 import { listChats } from "@/lib/messages/data";
+import { listPartners } from "@/lib/partner/data";
+import { opensWith } from "@/lib/partner/schema";
 import { requireStaff } from "@/lib/staff/current";
 import { getMe } from "@/lib/staff/me";
 import { getCurrentSurvey } from "@/lib/surveys/mood-check";
@@ -17,6 +19,7 @@ import { LatestCard } from "./news/latest-card";
 import { Pager } from "./news/parts";
 import { Overview, Tag } from "./overview";
 import { FirstVisit, TourHint } from "./tour/first-visit";
+import type { Better } from "./system-link";
 import { TOUR_COOKIE } from "./tour/seen";
 
 /** Nothing here waits for this, because the page itself shows nothing private. */
@@ -46,9 +49,11 @@ async function ChatTag() {
 }
 
 /** Without an alias, /buddy would only pass people on to the page to choose one. */
-async function buddyAddress() {
+async function buddyAddress(): Promise<Better> {
   const alias = await getMyAlias("/");
-  return alias ? undefined : "/buddy/setup?next=%2Fbuddy";
+  if (!alias) return { href: "/buddy/setup?next=%2Fbuddy" };
+  const partners = await listPartners();
+  return { opens: opensWith(partners) };
 }
 
 async function MoodCheckTag() {

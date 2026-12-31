@@ -1,6 +1,6 @@
 import { PixelArt, type Pixels } from "@/components/pixel-art";
 import { arrow } from "@/components/ui";
-import { SystemLink } from "./system-link";
+import { SystemLink, type Better } from "./system-link";
 
 /** The way into one of the two systems: a ticket with a picture on it. */
 export function SystemTicket({
@@ -17,7 +17,7 @@ export function SystemTicket({
 }: {
   href: string;
   /** See SystemLink. */
-  better?: Promise<string | undefined>;
+  better?: Promise<Better>;
   /** In two lines. */
   name: [string, string];
   about: string;

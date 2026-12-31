@@ -5,6 +5,7 @@ import { OfflineGuard } from "@/components/offline";
 import { PageMotion } from "@/components/page-motion";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { fonts } from "./fonts";
+import { buddyOpens } from "./buddy/opens";
 import "./globals.css";
 import { LiveNotifications } from "./notifications/live";
 
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: firstToday }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: `${firstToday}${buddyOpens}` }}
+        />
         {children}
         <OfflineGuard />
         <PageMotion />

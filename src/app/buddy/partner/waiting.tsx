@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PixelArt, question } from "@/components/pixel-art";
 import { scenePaper } from "@/components/scene";
+import { Bar, SlowNotice } from "@/components/state-screen";
 import { PairTicket } from "@/components/ticket";
 import { mainButton, plainButton, quietButton, sticker } from "@/components/ui";
 import { hrContact } from "@/lib/hr-contact";
@@ -81,6 +82,20 @@ function HrContact() {
     </>
   );
 }
+
+/** While it is not known yet which of these it will be. */
+export const LoadingWaiting = () => (
+  <>
+    <Tickets me={{ alias: "" }} state="">
+      {null}
+    </Tickets>
+    <div className={`${scenePaper} min-h-[150px] pt-[33px] pb-[26px]`}>
+      <Bar className="h-8 w-56 max-w-full" />
+      <Bar className="mt-4 h-5 w-full" />
+    </div>
+    <SlowNotice />
+  </>
+);
 
 export function NoPartner({ me }: { me: Me }) {
   return (

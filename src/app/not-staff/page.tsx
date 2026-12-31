@@ -86,7 +86,7 @@ export default function NotStaffPage() {
           </Suspense>
         </p>
         <p className="mt-[12.8px]">
-          ลองใช้อีเมลที่ให้ไว้ตอนสมัคร Staff ถ้ายังเข้าไม่ได้ ทัก HR ให้ช่วยตรวจรายชื่อ
+          ลองใช้อีเมล @student.chula.ac.th ถ้ายังเข้าไม่ได้ ทัก HR ให้ช่วยตรวจรายชื่อ
         </p>
       </div>
     </Scene>
