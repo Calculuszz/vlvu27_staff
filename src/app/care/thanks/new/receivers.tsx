@@ -1,6 +1,14 @@
 "use client";
 
-import { Chip, ErrorText, Field, quietButton } from "@/components/ui";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import {
+  Chip,
+  ErrorText,
+  Field,
+  plainButton,
+  quietButton,
+} from "@/components/ui";
 import { findPeople, similarPeople } from "@/lib/thanks/match";
 import {
   type Choice,
@@ -32,6 +40,9 @@ export function Receivers({
   error?: string;
   onChange: (choice: Choice) => void;
 }) {
+  /** The list of departments is long, so it only shows while choosing. */
+  const [picking, setPicking] = useState(false);
+  const bar = useRef<HTMLButtonElement>(null);
   const { open, folded, whole, added, typed, tried } = choice;
   const chosen = chosenFrom(choice, people);
   const all = departments.every((name) => whole.includes(name));
@@ -118,7 +129,20 @@ export function Receivers({
         aria-label={name}
         className="flex flex-col items-start gap-2"
       >
-        <p className="leading-6 font-bold">{name}</p>
+        <div className="flex w-full items-center justify-between gap-3">
+          <p className="leading-6 font-bold">{name}</p>
+          <button
+            type="button"
+            aria-label={`เอาฝ่าย ${name} ออก`}
+            className={quietButton}
+            onClick={() => {
+              toggleDepartment(name);
+              bar.current?.focus();
+            }}
+          >
+            เอาออก
+          </button>
+        </div>
         {members.length === 0 ? (
           <p className="leading-6">
             ยังส่งถึงฝ่ายนี้ไม่ได้ เพราะยังไม่มีใครในฝ่ายเคยเข้าสู่ระบบ
@@ -242,19 +266,47 @@ export function Receivers({
   return (
     <fieldset disabled={disabled} className="flex min-w-0 flex-col gap-5">
       <legend className="mb-1 leading-6 font-bold">ถึงใคร</legend>
-      <div role="group" aria-labelledby="departments">
-        <p id="departments" className="mb-1.5 leading-6">
-          ติ๊กฝ่ายก่อน เลือกได้หลายฝ่าย
-        </p>
-        <div className="flex flex-col gap-4">
-          <div className="flex">
+      <div>
+        <button
+          ref={bar}
+          type="button"
+          aria-expanded={picking}
+          className={`${plainButton} w-full justify-between! py-3.5 text-left`}
+          onClick={() => setPicking(!picking)}
+        >
+          <span className="min-w-0">
+            เลือกฝ่าย{" "}
+            {open.length > 0 && (
+              <span className="block font-normal">
+                {all
+                  ? "ทุกฝ่าย"
+                  : open.length > 3
+                    ? `เลือกแล้ว ${open.length} ฝ่าย`
+                    : departments
+                        .filter((name) => open.includes(name))
+                        .join(", ")}
+              </span>
+            )}
+          </span>
+          <Image
+            src="/icons/caret-right.svg"
+            alt=""
+            width={22}
+            height={22}
+            className={`shrink-0 ${picking ? "-rotate-90" : "rotate-90"}`}
+          />
+        </button>
+        {picking && (
+          <div
+            role="group"
+            aria-label="ฝ่าย"
+            className="mt-4 flex flex-col items-start gap-4"
+          >
             <Chip type="checkbox" checked={all} onChange={toggleAll}>
               ทุกฝ่าย
             </Chip>
-          </div>
-          {inLines(departments).map((line) => (
-            <div key={line[0]} className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-1.5">
+            {inLines(departments).map((line) => (
+              <div key={line[0]} className="flex flex-wrap gap-1.5">
                 {line.map((name) => (
                   <Chip
                     key={name}
@@ -266,13 +318,25 @@ export function Receivers({
                   </Chip>
                 ))}
               </div>
-              {line
-                .filter((name) => open.includes(name) && !folded.includes(name))
-                .map(panel)}
-            </div>
-          ))}
-        </div>
+            ))}
+            <button
+              type="button"
+              className={quietButton}
+              onClick={() => {
+                setPicking(false);
+                // The list above is gone, so go back to where it was opened.
+                bar.current?.focus();
+              }}
+            >
+              เลือกฝ่ายเสร็จแล้ว
+            </button>
+          </div>
+        )}
       </div>
+
+      {departments
+        .filter((name) => open.includes(name) && !folded.includes(name))
+        .map(panel)}
 
       <div>
         <p role="status" className="leading-6 empty:hidden">

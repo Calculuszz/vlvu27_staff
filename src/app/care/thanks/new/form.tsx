@@ -281,7 +281,7 @@ export function ThanksForm({
       return;
     }
     if (to.length === 0) {
-      receivers.current?.querySelector("input")?.focus();
+      receivers.current?.querySelector("button")?.focus();
       return;
     }
     if (empty) {
@@ -295,7 +295,7 @@ export function ThanksForm({
     }
 
     if (tooManyForPicture) {
-      receivers.current?.querySelector("input")?.focus();
+      receivers.current?.querySelector("button")?.focus();
       return;
     }
 

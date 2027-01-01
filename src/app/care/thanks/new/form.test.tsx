@@ -34,6 +34,12 @@ const show = (myName?: string, everyone = people) =>
   );
 const tick = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("checkbox", { name }));
+/** Opens the list of departments, ticks some and closes it again. */
+const pick = (...names: string[]) => {
+  press(/^เลือกฝ่าย/);
+  for (const name of names) tick(name);
+  press("เลือกฝ่ายเสร็จแล้ว");
+};
 const name = (department: string, value: string) =>
   fireEvent.change(screen.getByLabelText(`ชื่อเล่นคนในฝ่าย ${department}`), {
     target: { value },
@@ -56,7 +62,7 @@ beforeEach(() => {
 
 test("sends a signed message to the chosen person", async () => {
   show("มะปราง");
-  tick("Stage");
+  pick("Stage");
   name("Stage", "บีม");
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณ");
@@ -78,14 +84,16 @@ test("sends a signed message to the chosen person", async () => {
 test("does not send to a name nobody has, and suggests who it could be", async () => {
   show("มะปราง");
   write("ขอบคุณนะ");
-  tick("Stage");
+  pick("Stage");
   name("Stage", "ต้นข้าว");
   press("ส่งคำขอบคุณ");
   expect(screen.getByText(/ไม่มีชื่อ “ต้นข้าว” ในฝ่ายนี้/)).toBeInTheDocument();
   expect(sendThanks).not.toHaveBeenCalled();
   // They are in another department, which opens.
   tick("ต้นข้าว (Workshop)");
-  expect(screen.getByRole("checkbox", { name: "Workshop" })).toBeChecked();
+  expect(
+    screen.getByRole("button", { name: "เลือกฝ่าย Workshop, Stage" }),
+  ).toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "ต้นข้าว" })).toBeChecked();
   expect(screen.getByLabelText("ข้อความ")).toHaveValue("ขอบคุณนะ");
   press("ส่งคำขอบคุณ");
@@ -98,7 +106,7 @@ test("asks which one is meant when people share a name", async () => {
   );
   show("มะปราง", twins);
   write("ขอบคุณนะ");
-  tick("Workshop");
+  pick("Workshop");
   name("Workshop", "ต้นข้าว");
   press("ส่งคำขอบคุณ");
   expect(screen.getByText(/มีหลายคนชื่อนี้/)).toBeInTheDocument();
@@ -111,7 +119,7 @@ test("asks which one is meant when people share a name", async () => {
 
 test("says when nobody in a department can be reached", () => {
   show("มะปราง");
-  tick("Event");
+  pick("Event");
   expect(screen.getByText(/ยังส่งถึงฝ่ายนี้ไม่ได้/)).toBeInTheDocument();
 });
 
@@ -126,7 +134,7 @@ test("asks for what is missing", () => {
 test("sends the same message again with the same ID, without a name", async () => {
   vi.mocked(sendThanks).mockRejectedValueOnce(new Error("offline"));
   show("มะปราง");
-  tick("Stage");
+  pick("Stage");
   name("Stage", "บีม");
   write("ขอบคุณนะ");
   fireEvent.click(screen.getByRole("radio", { name: "ไม่ระบุชื่อ" }));
@@ -144,7 +152,7 @@ test("sends the same message again with the same ID, without a name", async () =
 test("sends a picture and a cleaned song link without words", async () => {
   vi.mocked(redrawPicture).mockResolvedValue("/9j/");
   show("มะปราง");
-  tick("Stage");
+  pick("Stage");
   name("Stage", "บีม");
   fireEvent.change(screen.getByLabelText("แนบรูป"), {
     target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
@@ -169,7 +177,7 @@ test("sends a picture and a cleaned song link without words", async () => {
 
 test("only this browser can take back a message without a name", async () => {
   const { unmount } = show();
-  tick("Stage");
+  pick("Stage");
   name("Stage", "บีม");
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณ");
@@ -203,8 +211,7 @@ test("offers no signature to someone without a name in the list", () => {
 
 test("sends to a few people from more than one department", async () => {
   show("มะปราง");
-  tick("Workshop");
-  tick("Stage");
+  pick("Workshop", "Stage");
   name("Workshop", "ต้นข้าว");
   press("เพิ่มอีกคน");
   name("Workshop", "ข้าวฟ่าง");
@@ -220,11 +227,11 @@ test("sends to a few people from more than one department", async () => {
 
 test("sends to a whole department, and drops it when it is unticked", async () => {
   show("มะปราง");
-  tick("Workshop");
+  pick("Workshop");
   tick(/ทุกคนในฝ่ายนี้/);
-  tick("Workshop");
+  pick("Workshop");
   expect(screen.getByRole("button", { name: "ส่งคำขอบคุณ" })).toBeVisible();
-  tick("Workshop");
+  pick("Workshop");
   tick(/ทุกคนในฝ่ายนี้/);
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณถึง 2 คน");
@@ -236,11 +243,15 @@ test("sends to a whole department, and drops it when it is unticked", async () =
 
 test("sends to everyone, and can leave a department out", async () => {
   show("มะปราง");
-  tick("ทุกฝ่าย");
+  pick("ทุกฝ่าย");
   expect(screen.getByText(/ทุกฝ่าย \(3 คน\)/)).toBeInTheDocument();
   expect(screen.queryByText(/ทุกคนในฝ่ายนี้/)).toBeNull();
-  tick("Stage");
-  expect(screen.getByRole("checkbox", { name: "ทุกฝ่าย" })).not.toBeChecked();
+  pick("Stage");
+  expect(
+    screen.getByRole("button", { name: "เลือกฝ่าย Event, Workshop" }),
+  ).toBeInTheDocument();
+  // Closed, the list is out of the way.
+  expect(screen.queryByRole("checkbox", { name: "ทุกฝ่าย" })).toBeNull();
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณถึง 2 คน");
   await screen.findByRole("heading", { name: /ทั้งฝ่าย Workshop/ });
@@ -250,7 +261,7 @@ test("sends to everyone, and can leave a department out", async () => {
 test("says who could not get it", async () => {
   vi.mocked(sendThanks).mockResolvedValueOnce({ reached: [people[0]!.id] });
   show("มะปราง");
-  tick("ทุกฝ่าย");
+  pick("ทุกฝ่าย");
   write("ขอบคุณนะ");
   press("ส่งคำขอบคุณถึง 3 คน");
   await screen.findByRole("heading", { name: "ส่งถึง ต้นข้าว แล้ว" });
