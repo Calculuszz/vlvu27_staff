@@ -1,7 +1,8 @@
 /** Anyone who can be looked up, such as a Person. */
 type Named = { name: string; department?: string | null };
 
-const plain = (text: string) =>
+/** A name without what people type differently. */
+export const plain = (text: string) =>
   text.normalize("NFC").toLowerCase().replace(/\s+/g, "");
 
 /** How many characters in a row two words have in common. */

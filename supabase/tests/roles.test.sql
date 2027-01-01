@@ -81,7 +81,7 @@ select is(
   'announcements ask_data_question cancel_support_request clip_failed clips confirm_mission current_survey event_opened feedback_pass get_announcement leaderboard '
   || 'list_messages list_sent_thanks my_alias my_buddy_profile my_chats my_data_questions my_deletion_duty my_hints my_letters my_missions my_notifications my_partner_profiles my_progress my_sent_thanks my_support_duty my_support_request '
   || 'my_thanks next_mission open_event open_hint open_letter partner_hints published_changes read_letter read_notifications report_letter report_message report_thanks request_support reveal_date save_buddy_profile save_hints send_letter send_message send_thanks send_thanks_to_many '
-  || 'set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_people thanks_picture '
+  || 'set_my_favorite_foods submit_survey support_is_ready survey_reminder_shown take_back_thanks thanks_departments thanks_people thanks_picture '
   || 'unconfirm_mission',
   'every function is for admins or listed here as for all Staff'
 );
@@ -123,7 +123,7 @@ create temporary view for_all_staff as
 select array['announcements', 'ask_data_question', 'cancel_support_request', 'clip_failed', 'clips', 'confirm_mission', 'current_survey', 'feedback_pass', 'get_announcement',
   'list_messages', 'list_sent_thanks', 'my_missions', 'my_sent_thanks', 'my_support_request', 'my_thanks', 'next_mission', 'open_letter', 'report_letter', 'report_message', 'report_thanks',
   'request_support', 'save_buddy_profile', 'send_letter', 'send_message', 'send_thanks', 'send_thanks_to_many', 'submit_survey', 'survey_reminder_shown', 'take_back_thanks',
-  'thanks_people', 'unconfirm_mission'] as names;
+  'thanks_departments', 'thanks_people', 'unconfirm_mission'] as names;
 select pg_temp.sign_in(5);
 select is(
   pg_temp.open_to_me(pg_temp.care() || pg_temp.keepers() || pg_temp.pairing() || pg_temp.buddy() || pg_temp.missions() || pg_temp.system() || pg_temp.duties()), '',

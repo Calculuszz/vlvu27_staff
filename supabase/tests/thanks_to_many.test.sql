@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(36);
 
 create function pg_temp.id(n integer) returns uuid language sql as $$
   select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;
@@ -181,6 +181,27 @@ reset role;
 select pg_temp.sign_in(4);
 set local role authenticated;
 select is(public.thanks_picture(pg_temp.id(42)), null, 'and not once an admin hid another copy');
+reset role;
+
+-- Choosing
+update private.staff set nickname = 'Cat', department = 'Workshop', year = 2, faculty = 'Arts' where user_id = pg_temp.id(3);
+update private.staff set nickname = 'cat', department = 'Workshop', year = 3, faculty = null where user_id = pg_temp.id(4);
+select pg_temp.sign_in(1);
+set local role authenticated;
+select results_eq(
+  'select id, detail from public.thanks_people() order by id',
+  $$ values (pg_temp.id(1), null), (pg_temp.id(3), 'ปี 2 Arts'), (pg_temp.id(4), 'ปี 3') $$,
+  'only people with the same name in one department are told apart'
+);
+select is((select count(*)::integer from public.thanks_departments()), 34, 'every department on the chart can be ticked');
+select is(
+  (select (array_agg(d))[1:2] from public.thanks_departments() d), array['ประธานโครงการ', 'รองประธานโครงการ'],
+  'in its order, without the group that Mood Check uses'
+);
+reset role;
+select pg_temp.visit();
+set local role anon;
+select throws_ok('select public.thanks_departments()', '42501', null, 'visitors do not see them');
 reset role;
 
 select * from finish();

@@ -20,7 +20,13 @@ import {
 import { signedOut } from "@/lib/staff/messages";
 import { keepThanks } from "@/lib/thanks/kept";
 import { redrawPicture } from "@/lib/thanks/picture";
-import { describeReceivers, nameSome } from "@/lib/thanks/receivers";
+import {
+  chosenFrom,
+  describeReceivers,
+  nameSome,
+  noChoice,
+  unclearNames,
+} from "@/lib/thanks/receivers";
 import {
   MAX_MESSAGE,
   MAX_WITH_PICTURE,
@@ -200,14 +206,17 @@ export function ThanksForm({
   pass,
   myName,
   people,
+  departments,
 }: {
   account: string;
   pass: string;
   /** Missing for someone who is not in the Staff list yet. */
   myName?: string;
   people: Person[];
+  departments: string[];
 }) {
-  const [to, setTo] = useState<Person[]>([]);
+  const [choice, setChoice] = useState(noChoice);
+  const [got, setGot] = useState<Person[]>([]);
   const [missed, setMissed] = useState<Person[]>([]);
   const [message, setMessage] = useState("");
   const [picture, setPicture] = useState<string>();
@@ -235,13 +244,13 @@ export function ThanksForm({
   if (sent) {
     return (
       <Sent
-        to={to}
+        to={got}
         people={people}
         missed={missed}
         takeback={sent}
         onAgain={() => {
           forgetIds();
-          setTo([]);
+          setChoice(noChoice);
           setMessage("");
           setPicture(undefined);
           setSongText("");
@@ -253,6 +262,7 @@ export function ThanksForm({
     );
   }
 
+  const to = chosenFrom(choice, people);
   const tooManyForPicture = Boolean(picture) && to.length > MAX_WITH_PICTURE;
   const song = songLink(songText);
   const badSong = Boolean(songText.trim()) && !song;
@@ -261,6 +271,15 @@ export function ThanksForm({
   function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setChecked(true);
+    const [unclear] = unclearNames(choice, people);
+    if (unclear) {
+      setChoice({ ...choice, tried: unclearNames(choice, people) });
+      document
+        .getElementById(`names-${unclear}`)
+        ?.querySelector<HTMLInputElement>("input:not([type])")
+        ?.focus();
+      return;
+    }
     if (to.length === 0) {
       receivers.current?.querySelector("input")?.focus();
       return;
@@ -300,7 +319,7 @@ export function ThanksForm({
         setProblem(undefined);
         const got = to.filter(({ id }) => result.reached.includes(id));
         setMissed(to.filter((person) => !got.includes(person)));
-        setTo(got);
+        setGot(got);
         if (signed) return setSent("anywhere");
         const letterText = message.trim();
         const kept = keepThanks(account, {
@@ -327,7 +346,8 @@ export function ThanksForm({
       <div ref={receivers}>
         <Receivers
           people={people}
-          chosen={to}
+          departments={departments}
+          choice={choice}
           disabled={sending}
           error={
             tooManyForPicture
@@ -336,9 +356,9 @@ export function ThanksForm({
                 ? "เลือกคนรับอย่างน้อย 1 คนก่อนส่ง"
                 : undefined
           }
-          onChange={(chosen) => {
+          onChange={(next) => {
             setProblem(undefined);
-            setTo(chosen);
+            setChoice(next);
           }}
         />
       </div>

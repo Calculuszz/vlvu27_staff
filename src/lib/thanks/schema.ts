@@ -60,6 +60,8 @@ export const person = z.object({
   name: z.string(),
   department: z.string().nullable(),
   is_me: z.boolean(),
+  /** Tells people with one name in one department apart. */
+  detail: z.string().nullable(),
 });
 
 export type Person = z.infer<typeof person>;
