@@ -3,17 +3,22 @@ import { reason } from "@/lib/reports";
 import { songLink } from "./song";
 
 export const MAX_MESSAGE = 500;
+/** Every receiver's copy stores the picture, so it cannot go to everyone. */
+export const MAX_WITH_PICTURE = 20;
 export const MAX_PICTURE_BYTES = 400_000;
 
-/** Mirrors the checks in the private.add_thanks database function. */
+/** Mirrors the checks in the private.add_thanks_to_many database function. */
 export const thanksInput = z
   .object({
     /** From feedback_pass. The same for everyone that day. */
     pass: z.uuid(),
-    id: z.uuid(),
-    /** Takes the message back later. Only used without a name. */
+    /** Takes all copies back later. */
     key: z.uuid(),
-    to: z.guid(),
+    /** A copy for each receiver, who is not told about the others. */
+    copies: z
+      .array(z.object({ id: z.uuid(), to: z.guid() }))
+      .min(1)
+      .max(1000),
     message: z.string().trim().max(MAX_MESSAGE),
     /** From songLink. */
     song: z
@@ -28,7 +33,10 @@ export const thanksInput = z
     /** Whether to show the sender's name. */
     signed: z.boolean(),
   })
-  .refine(({ message, song, picture }) => message || song || picture);
+  .refine(({ message, song, picture }) => message || song || picture)
+  .refine(
+    ({ picture, copies }) => !picture || copies.length <= MAX_WITH_PICTURE,
+  );
 
 export type ThanksInput = z.infer<typeof thanksInput>;
 
@@ -66,9 +74,11 @@ const attached = {
 };
 
 export const sentThanks = z.object({
+  /** One of the copies. */
   id: z.guid(),
-  /** Empty when the receiver is no longer in the Staff list. */
-  to_name: z.string().nullable(),
+  /** Without those who are no longer in the Staff list. */
+  to_names: z.array(z.string()),
+  receivers: z.number(),
   message: z.string(),
   ...attached,
   sent_on: z.string(),

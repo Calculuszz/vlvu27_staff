@@ -22,27 +22,39 @@ const sendMessages: Record<string, string> = {
 };
 
 /**
- * Returns an error message to show, or nothing when the message was sent.
+ * Sends each receiver a copy. Returns the IDs of the people who have one, or an
+ * error message to show when it was not sent to anyone.
  * Without a name, never read the session here, and never log anything: the
  * request must not show who sent the message (see README, Privacy and Security).
  */
-export async function sendThanks(input: ThanksInput) {
+export async function sendThanks(
+  input: ThanksInput,
+): Promise<{ reached: string[] } | { problem: string }> {
   const parsed = thanksInput.safeParse(input);
-  if (!parsed.success) return invalid;
+  if (!parsed.success) return { problem: invalid };
 
-  const { pass, id, key, to, message, song, picture, signed } = parsed.data;
-  const thanks = { thanks_id: id, recipient_id: to, message, song, picture };
-  const { error } = signed
-    ? await (await createClient()).rpc("send_thanks", thanks)
-    : await createAnonymousClient().rpc("send_unnamed_thanks", {
+  const { pass, key, copies, message, song, picture, signed } = parsed.data;
+  const thanks = {
+    thanks_ids: copies.map(({ id }) => id),
+    takeback_key: key,
+    recipient_ids: copies.map(({ to }) => to),
+    message,
+    song,
+    picture,
+  };
+  const { data, error } = signed
+    ? await (await createClient()).rpc("send_thanks_to_many", thanks)
+    : await createAnonymousClient().rpc("send_unnamed_thanks_to_many", {
         pass,
-        takeback_key: key,
         ...thanks,
       });
   if (error) {
-    if (signed && error.code === "42501") return signedOut;
-    return sendMessages[error.code] ?? "ระบบขัดข้อง ข้อความยังอยู่ครบในหน้านี้";
+    if (signed && error.code === "42501") return { problem: signedOut };
+    return {
+      problem: sendMessages[error.code] ?? "ระบบขัดข้อง ข้อความยังอยู่ครบในหน้านี้",
+    };
   }
+  return { reached: z.array(z.guid()).parse(data) };
 }
 
 const notTaken = "ดึงกลับไม่สำเร็จ ลองอีกครั้ง";

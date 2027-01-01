@@ -35,7 +35,7 @@ export async function listSentThanks() {
   if (!account) return null;
   return {
     account,
-    signed: await call("my_sent_thanks", z.array(sentThanks)),
+    signed: await call("list_sent_thanks", z.array(sentThanks)),
   };
 }
 
