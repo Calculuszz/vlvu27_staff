@@ -196,53 +196,35 @@ export function SupportForm({
         submit();
       }}
     >
-      <div className="flex items-start justify-between">
-        <h1 className="text-[34px] leading-[48px] font-bold whitespace-nowrap max-[360px]:text-[28px]">
-          {request ? (
-            <>
-              แก้ช่องทาง
-              <br />
-              ติดต่อ
-            </>
-          ) : (
-            <>
-              อยากให้
-              <br />
-              ใครสักคนฟัง
-            </>
-          )}
+      <div className="flex items-center justify-between gap-2">
+        {/* Smaller on phones, to stay on one line next to the hotline. */}
+        <h1 className="text-[min(5.5vw,24px)] leading-[48px] font-bold whitespace-nowrap min-[480px]:text-[34px]">
+          {request ? "แก้ช่องทางติดต่อ" : "อยากให้ใครสักคนฟัง"}
         </h1>
         <Hotline className="-mr-[42px]!" />
       </div>
-      <div className="mt-4 flex flex-col gap-4">
-        {missing > 0 && (
-          <div
-            ref={summary}
-            tabIndex={-1}
-            role="alert"
-            className="flex gap-3 surface-outline bg-danger-soft px-3 py-2 outline-none [border-image-source:url(/textures/outline-error.png)]!"
-          >
-            <Image
-              src="/icons/warning.svg"
-              alt=""
-              width={22}
-              height={22}
-              className="mt-0.5 self-start"
-            />
-            <div className="text-[15px] leading-[25px]">
-              <p className="text-base font-bold text-danger">
-                ยังส่งไม่ได้ ขาดอีก {missing} ช่อง
-              </p>
-              <p>ช่องที่กรอกแล้วยังอยู่ครบ</p>
-            </div>
+      {missing > 0 && (
+        <div
+          ref={summary}
+          tabIndex={-1}
+          role="alert"
+          className="mt-4 flex gap-3 surface-outline bg-danger-soft px-3 py-2 outline-none [border-image-source:url(/textures/outline-error.png)]!"
+        >
+          <Image
+            src="/icons/warning.svg"
+            alt=""
+            width={22}
+            height={22}
+            className="mt-0.5 self-start"
+          />
+          <div className="text-[15px] leading-[25px]">
+            <p className="text-base font-bold text-danger">
+              ยังส่งไม่ได้ ขาดอีก {missing} ช่อง
+            </p>
+            <p>ช่องที่กรอกแล้วยังอยู่ครบ</p>
           </div>
-        )}
-        <PrivacyNotice form="support" className="-mr-2 -ml-9 pr-5 pl-9">
-          <p className="mt-1.5 text-[15px] leading-6 font-bold">
-            ไม่ใช่ช่องทางฉุกเฉิน ถ้าเร่งด่วนโทร 1323
-          </p>
-        </PrivacyNotice>
-      </div>
+        </div>
+      )}
 
       <fieldset
         disabled={sending}
@@ -296,6 +278,12 @@ export function SupportForm({
           )}
         </div>
       </fieldset>
+
+      <PrivacyNotice form="support" className="-mr-2 mb-6 -ml-9 pr-5 pl-9">
+        <p className="mt-1.5 text-[15px] leading-6 font-bold">
+          ไม่ใช่ช่องทางฉุกเฉิน ถ้าเร่งด่วนโทร 1323
+        </p>
+      </PrivacyNotice>
 
       {problem === signedOut && (
         <SessionExpired onClose={() => setProblem(undefined)} />
