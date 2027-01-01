@@ -2,6 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { withNoDepartment } from "./receivers";
 import { person, receivedThanks, reportedThanks, sentThanks } from "./schema";
 
 async function call<T>(name: string, shape: z.ZodType<T>, args = {}) {
@@ -35,7 +36,7 @@ export async function listSentThanks() {
   if (!account) return null;
   return {
     account,
-    signed: await call("my_sent_thanks", z.array(sentThanks)),
+    signed: await call("list_sent_thanks", z.array(sentThanks)),
   };
 }
 
@@ -54,15 +55,18 @@ export async function getThanksForm() {
   if (!account) return null;
   // The pass is fetched now and not when sending, so nothing ties this account
   // to a message without a name.
-  const [everyone, pass] = await Promise.all([
+  const [everyone, departments, pass] = await Promise.all([
     call("thanks_people", z.array(person)),
+    call("thanks_departments", z.array(z.string())),
     call("feedback_pass", z.uuid()),
   ]);
+  const people = everyone.filter((entry) => !entry.is_me);
   return {
     account,
     pass,
     myName: everyone.find((entry) => entry.is_me)?.name,
-    people: everyone.filter((entry) => !entry.is_me),
+    people,
+    departments: withNoDepartment(departments, people),
   };
 }
 

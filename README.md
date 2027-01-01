@@ -300,6 +300,8 @@ Staff can only thank people who are on the Staff list with a nickname, are not t
 
 A message without a name does not store who sent it, so nobody can look that up later. Admins see the total and the reported messages at `/care/admin/thanks`, without who wrote or received them.
 
+A message can go to several people, to a whole department or to everyone. The sender ticks departments from the chart and types nicknames, and nothing is sent while a typed name is not exactly one person. Each receiver gets a copy of their own and is not told about the others. The copies share a random key, so a sender takes them all back at once, and hiding one reported copy hides the rest. A message with a picture goes to 20 people at most, because every copy stores the picture.
+
 Senders can take a message back at `/care/thanks/sent`. For a message without a name, the only key is in the browser that sent it, so it cannot be taken back from anywhere else. Taking a message back deletes it with its picture, unless it was reported and an admin has not cleared it. Admins then still see it, and the receiver does not.
 
 Pictures are drawn again in the browser before sending, which removes the place, time and phone model from a photo. They are stored in the `thanks` table and not in Supabase Storage, which records who uploads. Song links are rebuilt from the ID of the song, because copied links can tell who shared them.

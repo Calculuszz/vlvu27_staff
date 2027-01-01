@@ -12,6 +12,7 @@ const people: Person[] = [
   name: name!,
   department: department ?? null,
   is_me: false,
+  detail: null,
 }));
 const names = (list: Person[]) => list.map(({ name }) => name);
 

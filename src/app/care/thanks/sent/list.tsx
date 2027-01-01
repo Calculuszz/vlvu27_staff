@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { ErrorText, plainButton, quietButton } from "@/components/ui";
 import { shortDay } from "@/lib/support/days";
 import { forgetThanks, useKeptThanks } from "@/lib/thanks/kept";
+import { nameSome } from "@/lib/thanks/receivers";
 import type { SentThanks as Signed } from "@/lib/thanks/schema";
 import { takeBackThanks, takeBackUnnamedThanks } from "../actions";
 import { Attached } from "../attached";
@@ -56,7 +57,7 @@ function Card({
       {children}
       {asking ? (
         <div className="mt-2">
-          <p>ดึงกลับแล้วคนรับจะไม่เห็นข้อความนี้อีก และกู้คืนไม่ได้</p>
+          <p>ดึงกลับแล้วคนรับทุกคนจะไม่เห็นข้อความนี้อีก และกู้คืนไม่ได้</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button
               ref={(button) => button?.focus()}
@@ -156,7 +157,7 @@ export function SentThanks({
         {signed.map((item) => (
           <Card
             key={item.id}
-            to={item.to_name ?? "คนที่ไม่อยู่ในรายชื่อแล้ว"}
+            to={nameSome(item.to_names, item.receivers)}
             day={item.sent_on}
             message={item.message}
             takeBack={() => takeBackThanks(item.id)}
