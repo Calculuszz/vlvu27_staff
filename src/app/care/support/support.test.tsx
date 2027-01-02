@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Activity } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { OpenRequest } from "@/lib/support/data";
 import { cancelSupportRequest, requestSupport } from "./actions";
@@ -158,4 +159,30 @@ test("asks to sign in again without losing what was written", async () => {
   });
   expect(sheet.querySelector("form")).toHaveAttribute("target", "_blank");
   expect(contact()).toHaveValue("someone");
+});
+
+test("shows the request, and not that it was sent, after coming back", async () => {
+  // Next.js keeps a page like this after leaving it.
+  const page = (mode: "visible" | "hidden", request: OpenRequest | null) => (
+    <Activity mode={mode}>
+      <Support request={request} />
+    </Activity>
+  );
+  const { rerender } = render(page("visible", null));
+  pick("การเรียน");
+  pick("LINE");
+  type("someone");
+  press("ส่งให้ HR");
+  await screen.findByRole("heading", { name: "HR ได้รับคำขอแล้ว" });
+
+  rerender(page("hidden", open));
+  rerender(page("visible", open));
+  expect(screen.getByRole("heading", { name: /กำลังดูแล/ })).toBeInTheDocument();
+
+  // A change that was not saved is still there.
+  press("แก้ช่องทางติดต่อ");
+  type("someone.else");
+  rerender(page("hidden", open));
+  rerender(page("visible", open));
+  expect(contact()).toHaveValue("someone.else");
 });

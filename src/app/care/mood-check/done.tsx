@@ -24,10 +24,11 @@ function HotlineCard() {
 }
 
 /** Asks for contact on another page, which knows nothing about the answers. */
-function SupportCard() {
+function SupportCard({ onLeave }: { onLeave?: () => void }) {
   return (
     <Link
       href="/care/support"
+      onClick={onLeave}
       className="flex items-center gap-4 py-4 pr-8 pl-5 surface-paper-lilac"
     >
       <Image
@@ -98,7 +99,7 @@ export function Done({
       {low && (
         <div className="-mx-2.5 flex flex-col">
           <HotlineCard />
-          <SupportCard />
+          <SupportCard onLeave={onClose} />
         </div>
       )}
       <div className="mt-auto flex flex-col items-center gap-1">
@@ -112,7 +113,7 @@ export function Done({
           </Link>
         )}
         {!low && (
-          <Link href="/care/support" className={quietButton}>
+          <Link href="/care/support" onClick={onClose} className={quietButton}>
             อยากคุยกับ HR
           </Link>
         )}

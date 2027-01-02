@@ -32,6 +32,11 @@ const quietButton =
 
 type Errors = Record<string, string>;
 type Option = { id: string; label: string; image: string };
+/**
+ * Changes the question as it is by then. A picture arrives a while after it was
+ * chosen, and must not bring back what the question was at that time.
+ */
+type ChangeQuestion = (change: (question: Question) => Question) => void;
 
 function findErrors(survey: SurveyInput) {
   const errors: Errors = {};
@@ -99,12 +104,16 @@ function OptionsEditor({
   question: Extract<Question, { type: "image" | "choice" }>;
   path: string;
   errors: Errors;
-  onChange: (question: Question) => void;
+  onChange: ChangeQuestion;
 }) {
   // Choice options carry an unused image field that validation strips.
   const options = question.options as Option[];
-  const setOptions = (next: Option[]) =>
-    onChange({ ...question, options: next });
+  const setOptions = (change: (options: Option[]) => Option[]) =>
+    onChange((current) =>
+      "options" in current
+        ? { ...current, options: change(current.options as Option[]) }
+        : current,
+    );
 
   return (
     <div className="flex flex-col gap-3">
@@ -113,7 +122,7 @@ function OptionsEditor({
           type="button"
           className={`${quietButton} self-start`}
           onClick={() =>
-            setOptions(
+            setOptions(() =>
               batteryLabels.map((label, index) => ({
                 id: crypto.randomUUID(),
                 label,
@@ -129,8 +138,8 @@ function OptionsEditor({
         {options.map((option, index) => {
           const name = `ตัวเลือกที่ ${index + 1}`;
           const change = (patch: Partial<Option>) =>
-            setOptions(
-              options.map((o) => (o.id === option.id ? { ...o, ...patch } : o)),
+            setOptions((current) =>
+              current.map((o) => (o.id === option.id ? { ...o, ...patch } : o)),
             );
           return (
             <li key={option.id} className="flex flex-wrap items-start gap-3">
@@ -157,7 +166,9 @@ function OptionsEditor({
                     type="button"
                     className={quietButton}
                     onClick={() =>
-                      setOptions(options.filter((o) => o.id !== option.id))
+                      setOptions((current) =>
+                        current.filter((o) => o.id !== option.id),
+                      )
                     }
                   >
                     ลบ{name}
@@ -172,7 +183,7 @@ function OptionsEditor({
         <button
           type="button"
           className={`${quietButton} self-start`}
-          onClick={() => setOptions([...options, emptyOption()])}
+          onClick={() => setOptions((current) => [...current, emptyOption()])}
         >
           เพิ่มตัวเลือก
         </button>
@@ -190,7 +201,7 @@ function QuestionEditor({
   question: Question;
   path: string;
   errors: Errors;
-  onChange: (question: Question) => void;
+  onChange: ChangeQuestion;
 }) {
   return (
     <div className="mt-3 flex flex-col gap-4">
@@ -202,7 +213,9 @@ function QuestionEditor({
             type="radio"
             name={`${question.id}-type`}
             checked={question.type === type}
-            onChange={() => onChange(questionOfType(type, question))}
+            onChange={() =>
+              onChange((current) => questionOfType(type, current))
+            }
           >
             {typeLabels[type]}
           </Check>
@@ -214,7 +227,7 @@ function QuestionEditor({
         maxLength={200}
         error={errors[`${path}.prompt`]}
         onChange={(event) =>
-          onChange({ ...question, prompt: event.target.value })
+          onChange((current) => ({ ...current, prompt: event.target.value }))
         }
       />
       {question.type === "score" && (
@@ -226,7 +239,11 @@ function QuestionEditor({
               type="radio"
               name={`${question.id}-max`}
               checked={question.max === max}
-              onChange={() => onChange({ ...question, max })}
+              onChange={() =>
+                onChange((current) =>
+                  current.type === "score" ? { ...current, max } : current,
+                )
+              }
             >
               1 ถึง {max}
             </Check>
@@ -257,7 +274,11 @@ function QuestionEditor({
             type="checkbox"
             checked={question.multiple}
             onChange={(event) =>
-              onChange({ ...question, multiple: event.target.checked })
+              onChange((current) =>
+                current.type === "choice"
+                  ? { ...current, multiple: event.target.checked }
+                  : current,
+              )
             }
           >
             เลือกได้หลายข้อ
@@ -267,7 +288,10 @@ function QuestionEditor({
           type="checkbox"
           checked={question.required}
           onChange={(event) =>
-            onChange({ ...question, required: event.target.checked })
+            onChange((current) => ({
+              ...current,
+              required: event.target.checked,
+            }))
           }
         >
           บังคับตอบ
@@ -296,7 +320,7 @@ function QuestionCard({
   locked: boolean;
   editing: boolean;
   onEdit: () => void;
-  onChange: (question: Question) => void;
+  onChange: ChangeQuestion;
   onMove: (to: number) => void;
   onRemove: () => void;
 }) {
@@ -540,9 +564,11 @@ function SurveyFields({
                     current === question.id ? undefined : question.id,
                   )
                 }
-                onChange={(next) =>
+                onChange={(change) =>
                   setQuestions((questions) =>
-                    questions.map((q) => (q.id === next.id ? next : q)),
+                    questions.map((q) =>
+                      q.id === question.id ? change(q) : q,
+                    ),
                   )
                 }
                 onMove={(to) =>

@@ -1,10 +1,20 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { SurveyInput } from "@/lib/surveys/schema";
 import { saveSurvey } from "./actions";
 import { SurveyForm } from "./survey-form";
 
 vi.mock("./actions", () => ({ saveSurvey: vi.fn() }));
+const upload = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({ storage: { from: () => ({ upload }) } }),
+}));
 
 const empty: SurveyInput = {
   opensOn: "",
@@ -112,4 +122,36 @@ test("locks the questions once someone has answered", () => {
   ).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "เพิ่มคำถาม" })).toBeDisabled();
   expect(screen.getByLabelText("วันปิด")).toBeEnabled();
+});
+
+test("keeps what changed while pictures were uploading", async () => {
+  const finish: (() => void)[] = [];
+  upload.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish.push(() => resolve({ error: null }));
+      }),
+  );
+  show({ ...empty, opensOn: "2027-01-04", closesOn: "2027-01-15" });
+  click("button", "เพิ่มคำถาม");
+  click("radio", "รูปภาพ");
+  for (const n of [1, 2]) {
+    fireEvent.change(screen.getByLabelText(`เลือกรูปของตัวเลือกที่ ${n}`), {
+      target: { files: [new File(["x"], "x.png", { type: "image/png" })] },
+    });
+  }
+  type("คำถาม", "วันนี้เป็นแบบไหน");
+  type("คำบรรยายตัวเลือกที่ 1", "หนึ่ง");
+  type("คำบรรยายตัวเลือกที่ 2", "สอง");
+  await act(async () => finish.forEach((done) => done()));
+  click("button", "บันทึกรอบ");
+
+  await waitFor(() => expect(saveSurvey).toHaveBeenCalledOnce());
+  expect(vi.mocked(saveSurvey).mock.calls[0]?.[1].questions[0]).toMatchObject({
+    prompt: "วันนี้เป็นแบบไหน",
+    options: [
+      { label: "หนึ่ง", image: expect.stringMatching(/\.png$/) },
+      { label: "สอง", image: expect.stringMatching(/\.png$/) },
+    ],
+  });
 });

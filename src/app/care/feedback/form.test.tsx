@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { Activity } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { submitFeedback } from "./actions";
 import { FeedbackForm } from "./form";
@@ -92,7 +99,10 @@ test("treats an edited message as a new one, and can delete it", async () => {
   const [first, second] = sentIds();
   expect(second).not.toBe(first);
 
-  fireEvent.click(await screen.findByRole("button", { name: "ลบข้อความนี้" }));
+  // The button is there while the message is being sent, but does nothing yet.
+  const remove = await screen.findByRole("button", { name: "ลบข้อความนี้" });
+  await waitFor(() => expect(remove).toBeEnabled());
+  fireEvent.click(remove);
   expect(screen.getByRole("textbox")).toHaveValue("");
   expect(screen.getByRole("button", { name: "หย่อนลงกล่อง" })).toBeEnabled();
 });
@@ -123,4 +133,28 @@ test("lets the person write again, with nothing kept from the last message", asy
     category: undefined,
     topic: undefined,
   });
+});
+
+test("starts a new message after leaving, but keeps one that was not sent", async () => {
+  // Next.js keeps a page like this after leaving it.
+  const page = (mode: "visible" | "hidden") => (
+    <Activity mode={mode}>
+      <FeedbackForm pass={pass} />
+    </Activity>
+  );
+  cleanup();
+  const { rerender } = render(page("visible"));
+  const leaveAndReturn = () => {
+    rerender(page("hidden"));
+    rerender(page("visible"));
+  };
+
+  write("ขอปลั๊กเพิ่ม");
+  leaveAndReturn();
+  expect(screen.getByRole("textbox")).toHaveValue("ขอปลั๊กเพิ่ม");
+
+  press("หย่อนลงกล่อง");
+  await screen.findByRole("heading", { name: "ถึงกล่องแล้ว" });
+  leaveAndReturn();
+  expect(screen.getByRole("textbox")).toHaveValue("");
 });
